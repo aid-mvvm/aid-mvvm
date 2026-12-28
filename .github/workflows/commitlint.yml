@@ -24,7 +24,7 @@ jobs:
       - name: Install commitlint
         run: |
           mkdir -p "$RUNNER_TEMP/commitlint"
-          npm --prefix "$RUNNER_TEMP/commitlint" install --no-save @commitlint/cli@21.3.0 @commitlint/config-conventional
+          npm --prefix "$RUNNER_TEMP/commitlint" install --no-save @commitlint/cli@21.3.0 @commitlint/config-conventional@21.3.0
 
       - name: Write commitlint config
         env:
@@ -46,9 +46,9 @@ jobs:
                 esac
                 ;;
               "aid-sync-bot[bot]")
-                case "$PR_HEAD_REF" in
-                  template-sync/sync-base-files|chore/AID-[0-9]*/sync-base-files) is_exempt_bot="true" ;;
-                esac
+                if [[ "$PR_HEAD_REF" =~ ^(template-sync/sync-base-files|chore/AID-[0-9]+/sync-base-files)$ ]]; then
+                  is_exempt_bot="true"
+                fi
                 ;;
             esac
           fi
