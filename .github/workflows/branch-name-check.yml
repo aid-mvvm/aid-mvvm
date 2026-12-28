@@ -3,9 +3,13 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
 
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
 jobs:
   check-branch-name:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Check Branch Name
         run: |
