@@ -9,31 +9,112 @@ concurrency:
 
 jobs:
   commitlint:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - name: Check out repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Fetch main branch
-        run: git fetch origin main
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Create package.json
+      - name: Install commitlint
         run: |
-          echo '{
-            "commitlint": {
-              "extends": [
-                "@commitlint/config-conventional"
-              ]
-            }
-          }' > package.json
+          mkdir -p "$RUNNER_TEMP/commitlint"
+          npm --prefix "$RUNNER_TEMP/commitlint" install --no-save @commitlint/cli@21.3.0 @commitlint/config-conventional
 
-      - name: Install dependencies
+      - name: Write commitlint config
+        env:
+          PR_USER_LOGIN: ${{ github.event.pull_request.user.login }}
+          PR_USER_TYPE: ${{ github.event.pull_request.user.type }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          npm install commitlint @commitlint/config-conventional
-          npm install --save-dev @commitlint/cli @commitlint/config-conventional
+          is_exempt_bot="false"
+          if [ "$PR_USER_TYPE" = "Bot" ]; then
+            case "$PR_USER_LOGIN" in
+              "dependabot[bot]")
+                case "$PR_HEAD_REF" in
+                  dependabot/*) is_exempt_bot="true" ;;
+                esac
+                ;;
+              "aid-gitops-bot[bot]")
+                case "$PR_HEAD_REF" in
+                  chore/image-bump/*) is_exempt_bot="true" ;;
+                esac
+                ;;
+              "aid-sync-bot[bot]")
+                case "$PR_HEAD_REF" in
+                  template-sync/sync-base-files|chore/AID-[0-9]*/sync-base-files) is_exempt_bot="true" ;;
+                esac
+                ;;
+            esac
+          fi
 
-      - name: Lint latest commit
+          if [ "$is_exempt_bot" = "true" ]; then
+            echo "Automated bot PR ($PR_USER_LOGIN on $PR_HEAD_REF); using standard conventional-commit rules."
+            cat <<'EOF' > "$RUNNER_TEMP/commitlint/commitlint.config.js"
+          module.exports = {
+            extends: ["@commitlint/config-conventional"],
+          };
+          EOF
+          else
+            cat <<'EOF' > "$RUNNER_TEMP/commitlint/commitlint.config.js"
+          const SCOPE_RE = /^AID-\d+$/;
+          const BODY_RE = /^Summary of changes:(?:[ \t]*\S|\r?\n[\s\S]*\S)/;
+
+          module.exports = {
+            extends: ["@commitlint/config-conventional"],
+            plugins: [
+              {
+                rules: {
+                  "header-pattern": ({ scope }) => {
+                    if (!scope) {
+                      return [false, "commit scope must be an AID ticket key (e.g., AID-123)"];
+                    }
+                    if (!SCOPE_RE.test(scope)) {
+                      return [false, 'commit scope must match format "AID-123"'];
+                    }
+                    return [true];
+                  },
+                  "body-pattern": ({ body }) => {
+                    if (!body) {
+                      return [false, 'commit body must start with "Summary of changes:"'];
+                    }
+                    if (BODY_RE.test(body.trimStart())) {
+                      return [true];
+                    }
+                    return [
+                      false,
+                      'commit body must start with "Summary of changes:" followed by content',
+                    ];
+                  },
+                },
+              },
+            ],
+            rules: {
+              "header-max-length": [2, "always", 100],
+              "header-pattern": [2, "always"],
+              "scope-case": [2, "always", "upper-case"],
+              "body-leading-blank": [2, "always"],
+              "body-max-line-length": [2, "always", 100],
+              "body-min-length": [2, "always", 20],
+              "body-empty": [2, "never"],
+              "body-pattern": [2, "always"],
+            },
+          };
+          EOF
+          fi
+
+      - name: Run commitlint
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git log -1 --pretty=%B ${{ github.event.pull_request.head.sha }} | npx commitlint
+          "$RUNNER_TEMP/commitlint/node_modules/.bin/commitlint" \
+            --config "$RUNNER_TEMP/commitlint/commitlint.config.js" \
+            --from "$BASE_SHA" \
+            --to "$HEAD_SHA" \
+            --verbose
