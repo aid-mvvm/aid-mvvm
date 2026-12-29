@@ -379,10 +379,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "test" "failed"
   fi
 else
-  if ! cargo build -p aid-mvvm-bindings-spike --lib --locked >"$TMPDIR_WORK/spike-build.log" 2>&1; then
-    cat "$TMPDIR_WORK/spike-build.log"
-    summary "test" "failed"
-  elif cargo test --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
+  if cargo test --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
     parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
     cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
     summary "test" "passed"
@@ -428,6 +425,31 @@ else
   fi
 fi
 
+# Run a cargo command, parse its JSON output, append diagnostics, and
+# return the command's status. Usage: run_cargo_check <name> <tool> <cmd...>
+run_cargo_check() {
+  local name="$1"
+  shift
+  local tool="$1"
+  shift
+  local json_file="$TMPDIR_WORK/${name}.json"
+  local err_file="$TMPDIR_WORK/${name}.err"
+  local diag_file="$TMPDIR_WORK/${name}.diag"
+  if "$@" >"$json_file" 2>"$err_file"; then
+    parse_json "$json_file" "$tool" >"$diag_file"
+    cat "$diag_file" >> "$DIAG_FILE"
+    return 0
+  else
+    parse_json "$json_file" "$tool" >"$diag_file"
+    if [ -s "$diag_file" ]; then
+      cat "$diag_file" >> "$DIAG_FILE"
+    else
+      cat "$err_file" >&2
+    fi
+    return 1
+  fi
+}
+
 # aid-mvvm-core binding feature matrix (full mode only).
 if [ "$FAST" -eq 0 ]; then
   # core-default-deps: default build must have no binding dependencies.
@@ -442,98 +464,36 @@ if [ "$FAST" -eq 0 ]; then
   fi
 
   # core-default-native
-  if cargo clippy -p aid-mvvm-core --all-targets --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/core-default-native-clippy.json" 2>"$TMPDIR_WORK/core-default-native-clippy.err"; then
-    parse_json "$TMPDIR_WORK/core-default-native-clippy.json" "clippy" >"$TMPDIR_WORK/core-default-native-clippy.diag"
-    cat "$TMPDIR_WORK/core-default-native-clippy.diag" >> "$DIAG_FILE"
-    CORE_DEFAULT_NATIVE_CLIPPY=0
-  else
-    parse_json "$TMPDIR_WORK/core-default-native-clippy.json" "clippy" >"$TMPDIR_WORK/core-default-native-clippy.diag"
-    if [ -s "$TMPDIR_WORK/core-default-native-clippy.diag" ]; then
-      cat "$TMPDIR_WORK/core-default-native-clippy.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-default-native-clippy.err" >&2
-    fi
-    CORE_DEFAULT_NATIVE_CLIPPY=1
-  fi
-  if cargo test -p aid-mvvm-core --locked --message-format=json >"$TMPDIR_WORK/core-default-native-test.json" 2>"$TMPDIR_WORK/core-default-native-test.err"; then
-    parse_json "$TMPDIR_WORK/core-default-native-test.json" "test" >"$TMPDIR_WORK/core-default-native-test.diag"
-    cat "$TMPDIR_WORK/core-default-native-test.diag" >> "$DIAG_FILE"
-    CORE_DEFAULT_NATIVE_TEST=0
-  else
-    parse_json "$TMPDIR_WORK/core-default-native-test.json" "test" >"$TMPDIR_WORK/core-default-native-test.diag"
-    if [ -s "$TMPDIR_WORK/core-default-native-test.diag" ]; then
-      cat "$TMPDIR_WORK/core-default-native-test.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-default-native-test.err" >&2
-    fi
-    CORE_DEFAULT_NATIVE_TEST=1
-  fi
-  if [ "$CORE_DEFAULT_NATIVE_CLIPPY" -eq 0 ] && [ "$CORE_DEFAULT_NATIVE_TEST" -eq 0 ]; then
+  core_default_native_status=0
+  run_cargo_check core-default-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --locked --message-format=json -- -D warnings || core_default_native_status=1
+  run_cargo_check core-default-native-test test cargo test -p aid-mvvm-core --locked --message-format=json || core_default_native_status=1
+  if [ "$core_default_native_status" -eq 0 ]; then
     summary "core-default-native" "passed"
   else
     summary "core-default-native" "failed"
   fi
 
   # core-default-wasm
-  if cargo clippy -p aid-mvvm-core --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings >"$TMPDIR_WORK/core-default-wasm.json" 2>"$TMPDIR_WORK/core-default-wasm.err"; then
-    parse_json "$TMPDIR_WORK/core-default-wasm.json" "rustc" >"$TMPDIR_WORK/core-default-wasm.diag"
-    cat "$TMPDIR_WORK/core-default-wasm.diag" >> "$DIAG_FILE"
+  if run_cargo_check core-default-wasm rustc cargo clippy -p aid-mvvm-core --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "core-default-wasm" "passed"
   else
-    parse_json "$TMPDIR_WORK/core-default-wasm.json" "rustc" >"$TMPDIR_WORK/core-default-wasm.diag"
-    if [ -s "$TMPDIR_WORK/core-default-wasm.diag" ]; then
-      cat "$TMPDIR_WORK/core-default-wasm.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-default-wasm.err" >&2
-    fi
     summary "core-default-wasm" "failed"
   fi
 
   # core-uniffi-native
-  if cargo clippy -p aid-mvvm-core --all-targets --features uniffi --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/core-uniffi-native-clippy.json" 2>"$TMPDIR_WORK/core-uniffi-native-clippy.err"; then
-    parse_json "$TMPDIR_WORK/core-uniffi-native-clippy.json" "clippy" >"$TMPDIR_WORK/core-uniffi-native-clippy.diag"
-    cat "$TMPDIR_WORK/core-uniffi-native-clippy.diag" >> "$DIAG_FILE"
-    CORE_UNIFFI_NATIVE_CLIPPY=0
-  else
-    parse_json "$TMPDIR_WORK/core-uniffi-native-clippy.json" "clippy" >"$TMPDIR_WORK/core-uniffi-native-clippy.diag"
-    if [ -s "$TMPDIR_WORK/core-uniffi-native-clippy.diag" ]; then
-      cat "$TMPDIR_WORK/core-uniffi-native-clippy.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-uniffi-native-clippy.err" >&2
-    fi
-    CORE_UNIFFI_NATIVE_CLIPPY=1
-  fi
-  if cargo test -p aid-mvvm-core --features uniffi --locked --message-format=json >"$TMPDIR_WORK/core-uniffi-native-test.json" 2>"$TMPDIR_WORK/core-uniffi-native-test.err"; then
-    parse_json "$TMPDIR_WORK/core-uniffi-native-test.json" "test" >"$TMPDIR_WORK/core-uniffi-native-test.diag"
-    cat "$TMPDIR_WORK/core-uniffi-native-test.diag" >> "$DIAG_FILE"
-    CORE_UNIFFI_NATIVE_TEST=0
-  else
-    parse_json "$TMPDIR_WORK/core-uniffi-native-test.json" "test" >"$TMPDIR_WORK/core-uniffi-native-test.diag"
-    if [ -s "$TMPDIR_WORK/core-uniffi-native-test.diag" ]; then
-      cat "$TMPDIR_WORK/core-uniffi-native-test.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-uniffi-native-test.err" >&2
-    fi
-    CORE_UNIFFI_NATIVE_TEST=1
-  fi
-  if [ "$CORE_UNIFFI_NATIVE_CLIPPY" -eq 0 ] && [ "$CORE_UNIFFI_NATIVE_TEST" -eq 0 ]; then
+  core_uniffi_native_status=0
+  run_cargo_check core-uniffi-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --features uniffi --locked --message-format=json -- -D warnings || core_uniffi_native_status=1
+  run_cargo_check core-uniffi-native-test test cargo test -p aid-mvvm-core --features uniffi --locked --message-format=json || core_uniffi_native_status=1
+  if [ "$core_uniffi_native_status" -eq 0 ]; then
     summary "core-uniffi-native" "passed"
   else
     summary "core-uniffi-native" "failed"
   fi
 
   # core-wasm-feature
-  if cargo clippy -p aid-mvvm-core --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings >"$TMPDIR_WORK/core-wasm-feature.json" 2>"$TMPDIR_WORK/core-wasm-feature.err"; then
-    parse_json "$TMPDIR_WORK/core-wasm-feature.json" "rustc" >"$TMPDIR_WORK/core-wasm-feature.diag"
-    cat "$TMPDIR_WORK/core-wasm-feature.diag" >> "$DIAG_FILE"
+  if run_cargo_check core-wasm-feature rustc cargo clippy -p aid-mvvm-core --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "core-wasm-feature" "passed"
   else
-    parse_json "$TMPDIR_WORK/core-wasm-feature.json" "rustc" >"$TMPDIR_WORK/core-wasm-feature.diag"
-    if [ -s "$TMPDIR_WORK/core-wasm-feature.diag" ]; then
-      cat "$TMPDIR_WORK/core-wasm-feature.diag" >> "$DIAG_FILE"
-    else
-      cat "$TMPDIR_WORK/core-wasm-feature.err" >&2
-    fi
     summary "core-wasm-feature" "failed"
   fi
 fi
