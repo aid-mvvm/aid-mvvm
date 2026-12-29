@@ -4,8 +4,17 @@
 use aid_mvvm_core::{
     CoreError, EffectId, HasEffectId, Reducer, Snapshot, Store, StoreError, Transition,
 };
-use std::cell::{Cell, RefCell};
+#[cfg(target_arch = "wasm32")]
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, MutexGuard};
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    match mutex.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct CounterState {
@@ -144,17 +153,18 @@ fn dispatch_returns_emitted_effects_and_registers_their_ids()
 fn observer_receives_every_transition_snapshot_in_order() -> Result<(), Box<dyn std::error::Error>>
 {
     let store = Store::new(CounterReducer, CounterState::new());
-    let seen: Rc<RefCell<Vec<Snapshot<CounterState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
+    let seen: Arc<Mutex<Vec<Snapshot<CounterState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
     store.add_observer(move |snapshot: &Snapshot<CounterState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
+        let mut guard = lock(&seen_clone);
+        guard.push(snapshot.clone());
     });
 
     store.dispatch(increment(10, "req-1"))?;
     store.dispatch(increment(11, "req-2"))?;
     store.dispatch(increment(12, "req-3"))?;
 
-    let seen = seen.borrow();
+    let seen = lock(&seen);
     assert_eq!(seen.len(), 3);
     let revisions: Vec<u32> = seen.iter().map(|snapshot| snapshot.revision).collect();
     assert_eq!(revisions, vec![1, 2, 3]);
@@ -166,10 +176,11 @@ fn observer_receives_every_transition_snapshot_in_order() -> Result<(), Box<dyn 
 #[test]
 fn remove_observer_stops_further_notifications() -> Result<(), Box<dyn std::error::Error>> {
     let store = Store::new(CounterReducer, CounterState::new());
-    let seen: Rc<RefCell<Vec<Snapshot<CounterState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
+    let seen: Arc<Mutex<Vec<Snapshot<CounterState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
     let observer_id = store.add_observer(move |snapshot: &Snapshot<CounterState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
+        let mut guard = lock(&seen_clone);
+        guard.push(snapshot.clone());
     });
 
     store.dispatch(increment(10, "req-1"))?;
@@ -178,7 +189,7 @@ fn remove_observer_stops_further_notifications() -> Result<(), Box<dyn std::erro
 
     store.dispatch(increment(11, "req-2"))?;
 
-    let seen = seen.borrow();
+    let seen = lock(&seen);
     assert_eq!(seen.len(), 1);
     match seen.first() {
         Some(snapshot) => assert_eq!(snapshot.revision, 1),
@@ -187,20 +198,24 @@ fn remove_observer_stops_further_notifications() -> Result<(), Box<dyn std::erro
     Ok(())
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn reentrant_observer_dispatch_is_serialized_in_revision_order()
 -> Result<(), Box<dyn std::error::Error>> {
-    let store = Rc::new(Store::new(CounterReducer, CounterState::new()));
-    let seen: Rc<RefCell<Vec<Snapshot<CounterState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
-    let dispatched = Rc::new(Cell::new(false));
-    let dispatched_clone = Rc::clone(&dispatched);
-    let store_clone = Rc::clone(&store);
+    let store = Arc::new(Store::new(CounterReducer, CounterState::new()));
+    let seen: Arc<Mutex<Vec<Snapshot<CounterState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
+    let dispatched = Arc::new(AtomicBool::new(false));
+    let dispatched_clone = Arc::clone(&dispatched);
+    let store_clone = Arc::clone(&store);
 
     store.add_observer(move |snapshot: &Snapshot<CounterState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
-        if snapshot.revision == 1 && !dispatched_clone.get() {
-            dispatched_clone.set(true);
+        {
+            let mut guard = lock(&seen_clone);
+            guard.push(snapshot.clone());
+        }
+        if snapshot.revision == 1 && !dispatched_clone.load(Ordering::SeqCst) {
+            dispatched_clone.store(true, Ordering::SeqCst);
             let _ = store_clone.dispatch(increment(99, "follow-up"));
         }
     });
@@ -212,9 +227,49 @@ fn reentrant_observer_dispatch_is_serialized_in_revision_order()
         outcome.snapshot.state.last_request_id.as_deref(),
         Some("follow-up")
     );
-    assert!(dispatched.get());
+    assert!(dispatched.load(Ordering::SeqCst));
 
-    let seen = seen.borrow();
+    let seen = lock(&seen);
+    assert_eq!(seen.len(), 2);
+    let revisions: Vec<u32> = seen.iter().map(|snapshot| snapshot.revision).collect();
+    assert_eq!(revisions, vec![1, 2]);
+    let counts: Vec<i32> = seen.iter().map(|snapshot| snapshot.state.count).collect();
+    assert_eq!(counts, vec![1, 2]);
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+#[test]
+fn reentrant_observer_dispatch_is_serialized_in_revision_order()
+-> Result<(), Box<dyn std::error::Error>> {
+    let store = Rc::new(Store::new(CounterReducer, CounterState::new()));
+    let seen: Arc<Mutex<Vec<Snapshot<CounterState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
+    let dispatched = Arc::new(AtomicBool::new(false));
+    let dispatched_clone = Arc::clone(&dispatched);
+    let store_clone = Rc::clone(&store);
+
+    store.add_observer(move |snapshot: &Snapshot<CounterState>| {
+        {
+            let mut guard = lock(&seen_clone);
+            guard.push(snapshot.clone());
+        }
+        if snapshot.revision == 1 && !dispatched_clone.load(Ordering::SeqCst) {
+            dispatched_clone.store(true, Ordering::SeqCst);
+            let _ = store_clone.dispatch(increment(99, "follow-up"));
+        }
+    });
+
+    let outcome = store.dispatch(increment(10, "initial"))?;
+    assert_eq!(outcome.snapshot.revision, 2);
+    assert_eq!(outcome.snapshot.state.count, 2);
+    assert_eq!(
+        outcome.snapshot.state.last_request_id.as_deref(),
+        Some("follow-up")
+    );
+    assert!(dispatched.load(Ordering::SeqCst));
+
+    let seen = lock(&seen);
     assert_eq!(seen.len(), 2);
     let revisions: Vec<u32> = seen.iter().map(|snapshot| snapshot.revision).collect();
     assert_eq!(revisions, vec![1, 2]);
@@ -227,10 +282,11 @@ fn reentrant_observer_dispatch_is_serialized_in_revision_order()
 fn reducer_error_returns_typed_error_without_mutating_state_or_notifying()
 -> Result<(), Box<dyn std::error::Error>> {
     let store = Store::new(CounterReducer, CounterState::new());
-    let seen: Rc<RefCell<Vec<Snapshot<CounterState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
+    let seen: Arc<Mutex<Vec<Snapshot<CounterState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
     store.add_observer(move |snapshot: &Snapshot<CounterState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
+        let mut guard = lock(&seen_clone);
+        guard.push(snapshot.clone());
     });
 
     store.dispatch(increment(10, "req-1"))?;
@@ -247,7 +303,7 @@ fn reducer_error_returns_typed_error_without_mutating_state_or_notifying()
     assert_eq!(after, before);
     assert_eq!(after.revision, 1);
     assert_eq!(after.state.count, 1);
-    assert_eq!(seen.borrow().len(), 1);
+    assert_eq!(lock(&seen).len(), 1);
     let _ = CoreError::ScreenClosed;
     Ok(())
 }

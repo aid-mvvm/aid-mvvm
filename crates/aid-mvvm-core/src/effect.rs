@@ -1,10 +1,28 @@
 use crate::error::CoreError;
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, de};
 use std::collections::BTreeSet;
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 pub struct EffectId {
     pub value: String,
+}
+
+#[derive(Deserialize)]
+struct EffectIdData {
+    value: String,
+}
+
+impl<'de> Deserialize<'de> for EffectId {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let data = EffectIdData::deserialize(deserializer)?;
+        if data.value.trim().is_empty() {
+            return Err(de::Error::custom("effect id must not be empty"));
+        }
+        Ok(Self { value: data.value })
+    }
 }
 
 impl EffectId {
@@ -19,14 +37,10 @@ impl EffectId {
     pub fn as_str(&self) -> &str {
         &self.value
     }
-}
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(tag = "kind", rename_all = "snake_case")]
-pub enum EffectStatus {
-    Active,
-    Completed,
-    Cancelled,
+    pub fn is_valid(&self) -> bool {
+        !self.value.trim().is_empty()
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -49,6 +63,9 @@ impl EffectTracker {
     }
 
     pub fn register(&mut self, id: EffectId) -> Result<(), CoreError> {
+        if !id.is_valid() {
+            return Err(CoreError::EmptyEffectId);
+        }
         if self.active.contains(&id) {
             return Err(CoreError::DuplicateEffectId {
                 effect_id: id.value.clone(),

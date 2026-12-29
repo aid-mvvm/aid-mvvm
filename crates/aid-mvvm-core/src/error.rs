@@ -13,8 +13,6 @@ pub enum CoreError {
     ResponseParseFailed { message: String },
     #[error("screen is closed")]
     ScreenClosed,
-    #[error("reducer failed: {message}")]
-    ReducerFailed { message: String },
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

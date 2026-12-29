@@ -4,8 +4,14 @@
 use aid_mvvm_core::{
     CoreError, EffectId, HasEffectId, Reducer, Snapshot, Store, StoreError, Transition,
 };
-use std::cell::RefCell;
-use std::rc::Rc;
+use std::sync::{Arc, Mutex, MutexGuard};
+
+fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+    match mutex.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct LifecycleState {
@@ -148,10 +154,11 @@ fn dispatch_effect_result_completes_active_effect_and_applies_event()
 fn dispatch_effect_result_ignores_duplicate_effect_id_without_notifying()
 -> Result<(), Box<dyn std::error::Error>> {
     let store = Store::new(LifecycleReducer, LifecycleState::new());
-    let seen: Rc<RefCell<Vec<Snapshot<LifecycleState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
+    let seen: Arc<Mutex<Vec<Snapshot<LifecycleState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
     store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
+        let mut guard = lock(&seen_clone);
+        guard.push(snapshot.clone());
     });
 
     store.dispatch(emit(&["effect-1"]))?;
@@ -160,7 +167,7 @@ fn dispatch_effect_result_ignores_duplicate_effect_id_without_notifying()
         LifecycleEvent::Set { value: 7 },
     )?;
     let before = store.snapshot();
-    let seen_before = seen.borrow().len();
+    let seen_before = lock(&seen).len();
 
     let outcome = store.dispatch_effect_result(
         &EffectId::new("effect-1")?,
@@ -169,7 +176,7 @@ fn dispatch_effect_result_ignores_duplicate_effect_id_without_notifying()
     assert!(outcome.ignored);
     assert_eq!(outcome.snapshot, before);
     assert_eq!(store.snapshot(), before);
-    assert_eq!(seen.borrow().len(), seen_before);
+    assert_eq!(lock(&seen).len(), seen_before);
     Ok(())
 }
 
@@ -194,10 +201,11 @@ fn dispatch_effect_result_ignores_unknown_effect_id_without_mutating_state()
 fn close_screen_cancels_all_active_effects_in_deterministic_order_and_notifies_closed()
 -> Result<(), Box<dyn std::error::Error>> {
     let store = Store::new(LifecycleReducer, LifecycleState::new());
-    let seen: Rc<RefCell<Vec<Snapshot<LifecycleState>>>> = Rc::new(RefCell::new(Vec::new()));
-    let seen_clone = Rc::clone(&seen);
+    let seen: Arc<Mutex<Vec<Snapshot<LifecycleState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
     store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
-        seen_clone.borrow_mut().push(snapshot.clone());
+        let mut guard = lock(&seen_clone);
+        guard.push(snapshot.clone());
     });
 
     store.dispatch(emit(&["b", "a", "c"]))?;
@@ -214,7 +222,7 @@ fn close_screen_cancels_all_active_effects_in_deterministic_order_and_notifies_c
         .collect();
     assert_eq!(cancelled_ids, vec!["a", "b", "c"]);
 
-    let seen = seen.borrow();
+    let seen = lock(&seen);
     assert_eq!(seen.len(), 2);
     match seen.last() {
         Some(snapshot) => assert!(snapshot.closed),
