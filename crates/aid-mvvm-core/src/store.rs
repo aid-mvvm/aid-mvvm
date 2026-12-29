@@ -25,22 +25,28 @@ pub struct Snapshot<State> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DispatchOutcome<State, Effect> {
+pub struct DispatchOutcome<State, Effect, Error> {
     pub snapshot: Snapshot<State>,
     pub effects: Vec<Effect>,
     pub cancelled_effects: Vec<CancelEffect>,
     pub ignored: bool,
+    pub later_errors: Vec<StoreError<Error>>,
 }
 
 pub type DispatchResult<R> = Result<
-    DispatchOutcome<<R as Reducer>::State, <R as Reducer>::Effect>,
+    DispatchOutcome<<R as Reducer>::State, <R as Reducer>::Effect, <R as Reducer>::Error>,
     StoreError<<R as Reducer>::Error>,
 >;
 
-type TransitionStep<R> = Result<
-    (Snapshot<<R as Reducer>::State>, Vec<<R as Reducer>::Effect>),
-    StoreError<<R as Reducer>::Error>,
->;
+enum ProcessStep<R: Reducer> {
+    Committed {
+        snapshot: Snapshot<R::State>,
+        effects: Vec<R::Effect>,
+    },
+    SkippedClosed,
+    SkippedStale,
+    Failed(StoreError<R::Error>),
+}
 
 #[cfg(not(target_arch = "wasm32"))]
 pub trait Observer<State>: Send + Sync {
@@ -102,6 +108,8 @@ struct Inner<R: Reducer> {
     dispatching: bool,
     pending_results: BTreeSet<EffectId>,
     dispatch_cancelled: Vec<CancelEffect>,
+    notification_queue: VecDeque<Snapshot<R::State>>,
+    notifying: bool,
 }
 
 pub struct Store<R: Reducer> {
@@ -125,6 +133,8 @@ impl<R: Reducer> Store<R> {
                 dispatching: false,
                 pending_results: BTreeSet::new(),
                 dispatch_cancelled: Vec::new(),
+                notification_queue: VecDeque::new(),
+                notifying: false,
             }),
         }
     }
@@ -142,19 +152,6 @@ impl<R: Reducer> Store<R> {
         self.inner.borrow_mut()
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
-    fn lock_inner_mut(&self) -> InnerGuard<'_, R> {
-        match self.inner.lock() {
-            Ok(guard) => guard,
-            Err(poisoned) => poisoned.into_inner(),
-        }
-    }
-
-    #[cfg(target_arch = "wasm32")]
-    fn lock_inner_mut(&self) -> InnerGuard<'_, R> {
-        self.inner.borrow_mut()
-    }
-
     pub fn snapshot(&self) -> Snapshot<R::State> {
         self.lock_inner().snapshot.clone()
     }
@@ -168,7 +165,7 @@ impl<R: Reducer> Store<R> {
     }
 
     pub fn add_observer(&self, observer: impl Observer<R::State> + 'static) -> ObserverId {
-        let mut inner = self.lock_inner_mut();
+        let mut inner = self.lock_inner();
         let id = ObserverId {
             value: inner.next_observer_id,
         };
@@ -185,7 +182,7 @@ impl<R: Reducer> Store<R> {
     }
 
     pub fn remove_observer(&self, id: ObserverId) -> bool {
-        self.lock_inner_mut().observers.remove(&id).is_some()
+        self.lock_inner().observers.remove(&id).is_some()
     }
 
     pub fn dispatch(&self, event: R::Event) -> DispatchResult<R> {
@@ -197,7 +194,7 @@ impl<R: Reducer> Store<R> {
 
     fn dispatch_queued(&self, queued: QueuedEvent<R>) -> DispatchResult<R> {
         {
-            let mut inner = self.lock_inner_mut();
+            let mut inner = self.lock_inner();
             if inner.snapshot.closed {
                 return Err(StoreError::Core(CoreError::ScreenClosed));
             }
@@ -210,6 +207,7 @@ impl<R: Reducer> Store<R> {
                             effects: Vec::new(),
                             cancelled_effects: Vec::new(),
                             ignored: true,
+                            later_errors: Vec::new(),
                         });
                     }
                     inner.pending_results.insert(result_id.clone());
@@ -221,54 +219,75 @@ impl<R: Reducer> Store<R> {
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
                     ignored: false,
+                    later_errors: Vec::new(),
                 });
             }
             inner.dispatching = true;
             inner.dispatch_cancelled.clear();
+            if let Some(result_id) = &queued.result_effect_id {
+                inner.pending_results.insert(result_id.clone());
+            }
             inner.queue.push_back(queued);
         }
 
         let mut accumulated: Vec<R::Effect> = Vec::new();
-        let mut registered_ids: Vec<EffectId> = Vec::new();
+        let mut later_errors: Vec<StoreError<R::Error>> = Vec::new();
+        let mut first_error: Option<StoreError<R::Error>> = None;
+        let mut first_skipped_stale = false;
+        let mut any_commit = false;
+        let mut is_first = true;
         loop {
             let queued_opt = {
-                let mut inner = self.lock_inner_mut();
-                inner.queue.pop_front()
+                let mut inner = self.lock_inner();
+                if inner.queue.is_empty() {
+                    inner.dispatching = false;
+                    None
+                } else {
+                    inner.queue.pop_front()
+                }
             };
             let Some(queued) = queued_opt else {
                 break;
             };
             match self.process_one(queued) {
-                Ok((snapshot, effects)) => {
-                    for effect in &effects {
-                        registered_ids.push(effect.effect_id().clone());
-                    }
+                ProcessStep::Committed { snapshot, effects } => {
+                    any_commit = true;
                     accumulated.extend(effects);
-                    self.notify(&snapshot);
+                    self.drain_notifications();
+                    let _ = snapshot;
                 }
-                Err(err) => {
-                    {
-                        let mut inner = self.lock_inner_mut();
-                        inner.dispatching = false;
-                        inner.queue.clear();
-                        inner.pending_results.clear();
-                        inner.dispatch_cancelled.clear();
-                        for id in &registered_ids {
-                            inner.tracker.complete(id);
-                        }
+                ProcessStep::SkippedClosed => {
+                    if is_first {
+                        first_error = Some(StoreError::Core(CoreError::ScreenClosed));
                     }
-                    return Err(err);
+                }
+                ProcessStep::SkippedStale => {
+                    if is_first {
+                        first_skipped_stale = true;
+                    }
+                }
+                ProcessStep::Failed(err) => {
+                    if is_first {
+                        first_error = Some(err);
+                    } else {
+                        later_errors.push(err);
+                    }
                 }
             }
+            is_first = false;
         }
 
         let (snapshot, cancelled) = {
-            let mut inner = self.lock_inner_mut();
-            inner.dispatching = false;
-            inner.pending_results.clear();
+            let mut inner = self.lock_inner();
             let cancelled = std::mem::take(&mut inner.dispatch_cancelled);
             (inner.snapshot.clone(), cancelled)
         };
+        if let Some(err) = first_error {
+            if !any_commit {
+                return Err(err);
+            }
+            later_errors.insert(0, err);
+        }
         let cancelled_ids: BTreeSet<EffectId> = cancelled
             .iter()
             .map(|cancelled| cancelled.effect_id.clone())
@@ -281,7 +300,8 @@ impl<R: Reducer> Store<R> {
             snapshot,
             effects,
             cancelled_effects: cancelled,
-            ignored: false,
+            ignored: first_skipped_stale && !any_commit,
+            later_errors,
         })
     }
 
@@ -302,6 +322,7 @@ impl<R: Reducer> Store<R> {
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
                 ignored: true,
+                later_errors: Vec::new(),
             });
         }
         self.dispatch_queued(QueuedEvent {
@@ -327,6 +348,7 @@ impl<R: Reducer> Store<R> {
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
                 ignored: true,
+                later_errors: Vec::new(),
             });
         }
         let event = parser.parse_response(response)?;
@@ -336,15 +358,16 @@ impl<R: Reducer> Store<R> {
         })
     }
 
-    pub fn close_screen(&self) -> DispatchOutcome<R::State, R::Effect> {
+    pub fn close_screen(&self) -> DispatchOutcome<R::State, R::Effect, R::Error> {
         let (snapshot, cancelled) = {
-            let mut inner = self.lock_inner_mut();
+            let mut inner = self.lock_inner();
             if inner.snapshot.closed {
                 return DispatchOutcome {
                     snapshot: inner.snapshot.clone(),
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
                     ignored: true,
+                    later_errors: Vec::new(),
                 };
             }
             inner.snapshot.closed = true;
@@ -355,27 +378,42 @@ impl<R: Reducer> Store<R> {
                 inner.dispatch_cancelled.extend(cancelled.iter().cloned());
             }
             inner.snapshot.revision = inner.snapshot.revision.saturating_add(1);
-            (inner.snapshot.clone(), cancelled)
+            let snapshot = inner.snapshot.clone();
+            inner.notification_queue.push_back(snapshot.clone());
+            (snapshot, cancelled)
         };
-        self.notify(&snapshot);
+        self.drain_notifications();
         DispatchOutcome {
             snapshot,
             effects: Vec::new(),
             cancelled_effects: cancelled,
             ignored: false,
+            later_errors: Vec::new(),
         }
     }
 
-    fn process_one(&self, queued: QueuedEvent<R>) -> TransitionStep<R> {
-        let mut inner = self.lock_inner_mut();
+    fn process_one(&self, queued: QueuedEvent<R>) -> ProcessStep<R> {
+        let mut inner = self.lock_inner();
         let result_effect_id = queued.result_effect_id.clone();
+        if inner.snapshot.closed {
+            if let Some(id) = &result_effect_id {
+                inner.pending_results.remove(id);
+            }
+            return ProcessStep::SkippedClosed;
+        }
+        if let Some(id) = &result_effect_id
+            && !inner.tracker.is_active(id)
+        {
+            inner.pending_results.remove(id);
+            return ProcessStep::SkippedStale;
+        }
         let transition = match inner.reducer.reduce(&inner.snapshot.state, queued.event) {
             Ok(transition) => transition,
             Err(err) => {
                 if let Some(id) = &result_effect_id {
                     inner.pending_results.remove(id);
                 }
-                return Err(StoreError::Reducer(err));
+                return ProcessStep::Failed(StoreError::Reducer(err));
             }
         };
         let mut registered: Vec<EffectId> = Vec::new();
@@ -388,7 +426,7 @@ impl<R: Reducer> Store<R> {
                 if let Some(result_id) = &result_effect_id {
                     inner.pending_results.remove(result_id);
                 }
-                return Err(StoreError::Core(err));
+                return ProcessStep::Failed(StoreError::Core(err));
             }
             registered.push(id);
         }
@@ -398,16 +436,40 @@ impl<R: Reducer> Store<R> {
         }
         inner.snapshot.state = transition.state;
         inner.snapshot.revision = inner.snapshot.revision.saturating_add(1);
-        Ok((inner.snapshot.clone(), transition.effects))
+        let snapshot = inner.snapshot.clone();
+        inner.notification_queue.push_back(snapshot.clone());
+        ProcessStep::Committed {
+            snapshot,
+            effects: transition.effects,
+        }
     }
 
-    fn notify(&self, snapshot: &Snapshot<R::State>) {
-        let observers: Vec<ObserverPtr<R::State>> = {
-            let inner = self.lock_inner();
-            inner.observers.values().cloned().collect()
-        };
-        for observer in observers {
-            observer.on_snapshot(snapshot);
+    fn drain_notifications(&self) {
+        {
+            let mut inner = self.lock_inner();
+            if inner.notifying || inner.notification_queue.is_empty() {
+                return;
+            }
+            inner.notifying = true;
+        }
+        loop {
+            let next = {
+                let mut inner = self.lock_inner();
+                match inner.notification_queue.pop_front() {
+                    Some(snapshot) => snapshot,
+                    None => {
+                        inner.notifying = false;
+                        break;
+                    }
+                }
+            };
+            let observers: Vec<ObserverPtr<R::State>> = {
+                let inner = self.lock_inner();
+                inner.observers.values().cloned().collect()
+            };
+            for observer in observers {
+                observer.on_snapshot(&next);
+            }
         }
     }
 }

@@ -9,6 +9,7 @@ use serde::{Deserialize, Serialize};
 #[cfg(target_arch = "wasm32")]
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -160,7 +161,7 @@ fn response(effect_id: &str, body: Vec<u8>) -> Result<ApiResponse, Box<dyn std::
 
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
-fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_returns_error_and_rolls_back_effect()
+fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_keeps_committed_effect_and_reports_later_error()
 -> Result<(), Box<dyn std::error::Error>> {
     let store = Arc::new(Store::new(LifecycleReducer, LifecycleState::new()));
     let dispatched = Arc::new(AtomicBool::new(false));
@@ -173,20 +174,34 @@ fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_returns_
         }
     });
 
-    let result = store.dispatch(emit("effect-1"));
-    match result {
-        Err(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
-        Err(other) => return Err(format!("expected reducer error, got {other:?}").into()),
-        Ok(_) => return Err("expected reducer error, got success".into()),
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(!outcome.ignored);
+    assert_eq!(outcome.snapshot.revision, 1);
+    assert_eq!(outcome.effects.len(), 1);
+    match outcome.effects.first() {
+        Some(effect) => assert_eq!(effect.effect_id().as_str(), "effect-1"),
+        None => return Err("expected one emitted effect".into()),
     }
-    assert!(store.active_effect_ids().is_empty());
-    assert_eq!(store.snapshot().revision, 1);
+    assert_eq!(outcome.later_errors.len(), 1);
+    match outcome.later_errors.first() {
+        Some(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
+        Some(other) => {
+            return Err(format!("expected reducer later error, got {other:?}").into());
+        }
+        None => return Err("expected one later error".into()),
+    }
+    let active = store.active_effect_ids();
+    assert_eq!(active.len(), 1);
+    match active.first() {
+        Some(id) => assert_eq!(id.as_str(), "effect-1"),
+        None => return Err("expected emitted effect to remain active".into()),
+    }
     Ok(())
 }
 
 #[cfg(target_arch = "wasm32")]
 #[test]
-fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_returns_error_and_rolls_back_effect()
+fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_keeps_committed_effect_and_reports_later_error()
 -> Result<(), Box<dyn std::error::Error>> {
     let store = Rc::new(Store::new(LifecycleReducer, LifecycleState::new()));
     let dispatched = Arc::new(AtomicBool::new(false));
@@ -199,14 +214,28 @@ fn queued_follow_up_event_that_fails_after_earlier_event_emitted_effect_returns_
         }
     });
 
-    let result = store.dispatch(emit("effect-1"));
-    match result {
-        Err(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
-        Err(other) => return Err(format!("expected reducer error, got {other:?}").into()),
-        Ok(_) => return Err("expected reducer error, got success".into()),
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(!outcome.ignored);
+    assert_eq!(outcome.snapshot.revision, 1);
+    assert_eq!(outcome.effects.len(), 1);
+    match outcome.effects.first() {
+        Some(effect) => assert_eq!(effect.effect_id().as_str(), "effect-1"),
+        None => return Err("expected one emitted effect".into()),
     }
-    assert!(store.active_effect_ids().is_empty());
-    assert_eq!(store.snapshot().revision, 1);
+    assert_eq!(outcome.later_errors.len(), 1);
+    match outcome.later_errors.first() {
+        Some(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
+        Some(other) => {
+            return Err(format!("expected reducer later error, got {other:?}").into());
+        }
+        None => return Err("expected one later error".into()),
+    }
+    let active = store.active_effect_ids();
+    assert_eq!(active.len(), 1);
+    match active.first() {
+        Some(id) => assert_eq!(id.as_str(), "effect-1"),
+        None => return Err("expected emitted effect to remain active".into()),
+    }
     Ok(())
 }
 
@@ -342,5 +371,153 @@ fn deserializing_effect_id_with_empty_or_whitespace_value_fails_and_valid_succee
     assert!(serde_json::from_str::<EffectId>(r#"{"value": "   "}"#).is_err());
     let valid: EffectId = serde_json::from_str(r#"{"value": "effect-1"}"#)?;
     assert_eq!(valid.as_str(), "effect-1");
+    Ok(())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn later_queued_failure_does_not_drop_following_queued_event()
+-> Result<(), Box<dyn std::error::Error>> {
+    let store = Arc::new(Store::new(LifecycleReducer, LifecycleState::new()));
+    let dispatched = Arc::new(AtomicBool::new(false));
+    let dispatched_clone = Arc::clone(&dispatched);
+    let store_clone = Arc::clone(&store);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        if snapshot.revision == 1 && !dispatched_clone.load(Ordering::SeqCst) {
+            dispatched_clone.store(true, Ordering::SeqCst);
+            let _ = store_clone.dispatch(LifecycleEvent::Fail);
+            let _ = store_clone.dispatch(LifecycleEvent::Set { value: 42 });
+        }
+    });
+
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(!outcome.ignored);
+    assert_eq!(outcome.snapshot.revision, 2);
+    assert_eq!(outcome.snapshot.state.value, 42);
+    assert_eq!(outcome.effects.len(), 1);
+    assert_eq!(outcome.later_errors.len(), 1);
+    match outcome.later_errors.first() {
+        Some(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
+        Some(other) => {
+            return Err(format!("expected reducer later error, got {other:?}").into());
+        }
+        None => return Err("expected one later error".into()),
+    }
+    assert_eq!(store.active_effect_ids().len(), 1);
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+#[test]
+fn later_queued_failure_does_not_drop_following_queued_event()
+-> Result<(), Box<dyn std::error::Error>> {
+    let store = Rc::new(Store::new(LifecycleReducer, LifecycleState::new()));
+    let dispatched = Arc::new(AtomicBool::new(false));
+    let dispatched_clone = Arc::clone(&dispatched);
+    let store_clone = Rc::clone(&store);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        if snapshot.revision == 1 && !dispatched_clone.load(Ordering::SeqCst) {
+            dispatched_clone.store(true, Ordering::SeqCst);
+            let _ = store_clone.dispatch(LifecycleEvent::Fail);
+            let _ = store_clone.dispatch(LifecycleEvent::Set { value: 42 });
+        }
+    });
+
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(!outcome.ignored);
+    assert_eq!(outcome.snapshot.revision, 2);
+    assert_eq!(outcome.snapshot.state.value, 42);
+    assert_eq!(outcome.effects.len(), 1);
+    assert_eq!(outcome.later_errors.len(), 1);
+    match outcome.later_errors.first() {
+        Some(StoreError::Reducer(message)) => assert_eq!(message, "reducer failure"),
+        Some(other) => {
+            return Err(format!("expected reducer later error, got {other:?}").into());
+        }
+        None => return Err("expected one later error".into()),
+    }
+    assert_eq!(store.active_effect_ids().len(), 1);
+    Ok(())
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[test]
+fn first_observer_closing_screen_does_not_reorder_second_observer_snapshots()
+-> Result<(), Box<dyn std::error::Error>> {
+    let store = Arc::new(Store::new(LifecycleReducer, LifecycleState::new()));
+    let closed = Arc::new(AtomicBool::new(false));
+    let closed_clone = Arc::clone(&closed);
+    let store_clone = Arc::clone(&store);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        if snapshot.revision == 1 && !closed_clone.load(Ordering::SeqCst) {
+            closed_clone.store(true, Ordering::SeqCst);
+            let _ = store_clone.close_screen();
+        }
+    });
+    let seen: Arc<Mutex<Vec<Snapshot<LifecycleState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        let mut guard = match seen_clone.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        guard.push(snapshot.clone());
+    });
+
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(outcome.snapshot.closed);
+    let seen = match seen.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    assert_eq!(seen.len(), 2);
+    let revisions: Vec<u32> = seen.iter().map(|snapshot| snapshot.revision).collect();
+    assert_eq!(revisions, vec![1, 2]);
+    assert!(revisions.windows(2).all(|window| window[1] > window[0]));
+    match seen.last() {
+        Some(snapshot) => assert!(snapshot.closed),
+        None => return Err("expected closed snapshot".into()),
+    }
+    Ok(())
+}
+
+#[cfg(target_arch = "wasm32")]
+#[test]
+fn first_observer_closing_screen_does_not_reorder_second_observer_snapshots()
+-> Result<(), Box<dyn std::error::Error>> {
+    let store = Rc::new(Store::new(LifecycleReducer, LifecycleState::new()));
+    let closed = Arc::new(AtomicBool::new(false));
+    let closed_clone = Arc::clone(&closed);
+    let store_clone = Rc::clone(&store);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        if snapshot.revision == 1 && !closed_clone.load(Ordering::SeqCst) {
+            closed_clone.store(true, Ordering::SeqCst);
+            let _ = store_clone.close_screen();
+        }
+    });
+    let seen: Arc<Mutex<Vec<Snapshot<LifecycleState>>>> = Arc::new(Mutex::new(Vec::new()));
+    let seen_clone = Arc::clone(&seen);
+    store.add_observer(move |snapshot: &Snapshot<LifecycleState>| {
+        let mut guard = match seen_clone.lock() {
+            Ok(guard) => guard,
+            Err(poisoned) => poisoned.into_inner(),
+        };
+        guard.push(snapshot.clone());
+    });
+
+    let outcome = store.dispatch(emit("effect-1"))?;
+    assert!(outcome.snapshot.closed);
+    let seen = match seen.lock() {
+        Ok(guard) => guard,
+        Err(poisoned) => poisoned.into_inner(),
+    };
+    assert_eq!(seen.len(), 2);
+    let revisions: Vec<u32> = seen.iter().map(|snapshot| snapshot.revision).collect();
+    assert_eq!(revisions, vec![1, 2]);
+    assert!(revisions.windows(2).all(|window| window[1] > window[0]));
+    match seen.last() {
+        Some(snapshot) => assert!(snapshot.closed),
+        None => return Err("expected closed snapshot".into()),
+    }
     Ok(())
 }
