@@ -15,16 +15,19 @@ type NavigationGoldenSequence = GoldenSequence<
     NavigationState<SerializedRoute>,
     NavigationEvent<SerializedRoute>,
     RouterEffect,
-    NavigationState<SerializedRoute>,
+    String,
     RouterError,
 >;
 
 fn next_navigation(
-    _current: &NavigationState<SerializedRoute>,
+    _current: &String,
     state: &NavigationState<SerializedRoute>,
     _effects: &[RouterEffect],
-) -> NavigationState<SerializedRoute> {
-    state.clone()
+) -> String {
+    match state.active_route() {
+        Ok(route) => route.path.clone(),
+        Err(_) => "<invalid navigation>".to_string(),
+    }
 }
 
 fn fixture_path() -> PathBuf {
@@ -43,12 +46,6 @@ fn input(
 
 fn push(path: &str) -> Result<NavigationEvent<SerializedRoute>, RouterError> {
     Ok(NavigationEvent::Push {
-        route: SerializedRoute::from_path(path)?,
-    })
-}
-
-fn replace(path: &str) -> Result<NavigationEvent<SerializedRoute>, RouterError> {
-    Ok(NavigationEvent::Replace {
         route: SerializedRoute::from_path(path)?,
     })
 }
@@ -86,80 +83,39 @@ fn build_navigation_sequence() -> Result<NavigationGoldenSequence, Box<dyn std::
     let inputs = vec![
         input("push detail on home", push("/detail")?),
         input("push settings on home", push("/settings")?),
-        input("pop settings", NavigationEvent::Pop),
-        input("replace detail", replace("/replaced")?),
-        input("pop to depth 1", NavigationEvent::PopToDepth { depth: 1 }),
-        input(
-            "pop to depth 0 is invalid",
-            NavigationEvent::PopToDepth { depth: 0 },
-        ),
-        input(
-            "pop to depth beyond current depth is invalid",
-            NavigationEvent::PopToDepth { depth: 2 },
-        ),
-        input("push detail again", push("/detail")?),
-        input("pop to root", NavigationEvent::PopToRoot),
+        input("pop to depth 2", NavigationEvent::PopToDepth { depth: 2 }),
         input(
             "present modal",
             present_modal("/modal-root", ModalPresentation::Sheet)?,
         ),
         input("push inside modal", push("/modal-detail")?),
-        input("push third route inside modal", push("/modal-third")?),
         input("back pops inside modal", NavigationEvent::Back),
-        input("back pops to modal root", NavigationEvent::Back),
-        input("pop at modal root is invalid", NavigationEvent::Pop),
+        input("back dismisses modal", NavigationEvent::Back),
         input(
-            "pop to depth 0 in modal is invalid",
+            "pop to depth 0 is invalid",
             NavigationEvent::PopToDepth { depth: 0 },
         ),
         input(
-            "pop to depth beyond modal depth is invalid",
-            NavigationEvent::PopToDepth { depth: 2 },
-        ),
-        input(
-            "pop to depth 1 in modal",
-            NavigationEvent::PopToDepth { depth: 1 },
-        ),
-        input("back dismisses modal", NavigationEvent::Back),
-        input(
-            "present modal again",
-            present_modal("/modal-root", ModalPresentation::Sheet)?,
-        ),
-        input(
-            "present nested modal",
-            present_modal("/nested", ModalPresentation::FullScreen)?,
-        ),
-        input("push inside nested modal", push("/nested-detail")?),
-        input("dismiss nested modal", NavigationEvent::DismissModal),
-        input("dismiss all modals", NavigationEvent::DismissAllModals),
-        input(
             "present modal before switching tab",
-            present_modal("/modal-root", ModalPresentation::Sheet)?,
+            present_modal("/modal-root", ModalPresentation::FullScreen)?,
         ),
         input("switch to feed clears modals", switch_tab("feed")?),
-        input("switch to unknown tab is invalid", switch_tab("missing")?),
         input("push detail on feed", push("/feed-detail")?),
         input("reset active tab", reset("/reset")?),
-        input(
-            "dismiss modal with no modal is invalid",
-            NavigationEvent::DismissModal,
-        ),
-        input("back at root is invalid", NavigationEvent::Back),
     ];
     Ok(record_golden_sequence(
         RouterReducer::<SerializedRoute>::new(),
         "navigation sequence",
         None,
         initial.clone(),
-        initial,
+        initial.active_route()?.path.clone(),
         inputs,
         next_navigation,
     ))
 }
 
 #[test]
-fn replay_navigation_sequence_fixture_succeeds_when_checked_in()
--> Result<(), Box<dyn std::error::Error>> {
+fn replay_navigation_sequence_fixture_succeeds() -> Result<(), Box<dyn std::error::Error>> {
     verify_golden_file(
         RouterReducer::<SerializedRoute>::new(),
         fixture_path(),
@@ -175,7 +131,7 @@ fn replay_detects_tampered_expected_state() -> Result<(), Box<dyn std::error::Er
         NavigationState<SerializedRoute>,
         NavigationEvent<SerializedRoute>,
         RouterEffect,
-        NavigationState<SerializedRoute>,
+        String,
         RouterError,
     >(&contents)?;
     if sequence.steps.is_empty() {

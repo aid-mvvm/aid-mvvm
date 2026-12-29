@@ -189,6 +189,8 @@ with:
 scripts/update-goldens.sh
 ```
 
+Pass `core` or `router` to regenerate only that crate's fixtures, for example `scripts/update-goldens.sh router`.
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started.
