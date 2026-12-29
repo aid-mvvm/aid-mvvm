@@ -10,6 +10,8 @@ use aid_mvvm_router as _;
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
 
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::Arc;
 use std::sync::{Mutex, MutexGuard};
 
 #[cfg(not(target_arch = "wasm32"))]
@@ -24,7 +26,7 @@ pub trait StateObserver: Send + Sync {
 pub struct SpikeStore {
     snapshot: Mutex<Snapshot>,
     #[cfg(not(target_arch = "wasm32"))]
-    observers: std::sync::Mutex<Vec<Box<dyn StateObserver>>>,
+    observers: Mutex<Vec<Arc<dyn StateObserver>>>,
     #[cfg(target_arch = "wasm32")]
     observers: std::sync::Mutex<Vec<js_sys::Function>>,
 }
@@ -54,7 +56,7 @@ impl SpikeStore {
     }
 
     #[cfg(not(target_arch = "wasm32"))]
-    fn lock_observers(&self) -> MutexGuard<'_, Vec<Box<dyn StateObserver>>> {
+    fn lock_observers(&self) -> MutexGuard<'_, Vec<Arc<dyn StateObserver>>> {
         match self.observers.lock() {
             Ok(guard) => guard,
             Err(poisoned) => poisoned.into_inner(),
@@ -75,7 +77,7 @@ impl SpikeStore {
 
     #[cfg(not(target_arch = "wasm32"))]
     pub fn add_observer(&self, observer: Box<dyn StateObserver>) {
-        self.lock_observers().push(observer);
+        self.lock_observers().push(Arc::from(observer));
     }
 
     #[cfg(target_arch = "wasm32")]
@@ -84,16 +86,19 @@ impl SpikeStore {
     }
 
     fn notify(&self, snapshot: &Snapshot) {
+        // Copy the observer handles and release the lock before calling out.
+        let observers = self.lock_observers().clone();
         #[cfg(not(target_arch = "wasm32"))]
         {
-            for observer in self.lock_observers().iter() {
+            for observer in observers {
                 observer.on_snapshot(snapshot.clone());
             }
         }
         #[cfg(target_arch = "wasm32")]
         {
-            if let Ok(value) = serde_wasm_bindgen::to_value(snapshot) {
-                for callback in self.lock_observers().iter() {
+            if let Ok(value) = tsify::Ts::from_rust(snapshot) {
+                let value = value.js_value();
+                for callback in observers {
                     let _ = callback.call1(&wasm_bindgen::JsValue::NULL, &value);
                 }
             }
