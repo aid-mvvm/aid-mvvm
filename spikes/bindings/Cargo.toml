@@ -1,0 +1,36 @@
+[package]
+name = "aid-mvvm-bindings-spike"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+aid-mvvm-core = { path = "../../crates/aid-mvvm-core" }
+aid-mvvm-router = { path = "../../crates/aid-mvvm-router" }
+serde = { version = "1.0.230", features = ["derive"] }
+thiserror = "2.0.27"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+uniffi = "0.33.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2.131"
+serde-wasm-bindgen = "0.6.5"
+tsify = { version = "0.5.8", default-features = false, features = ["js"] }
+js-sys = "0.3"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+uniffi_bindgen = "0.33.0"
+camino = "1.1"
+tempfile = "3"
+
+[dev-dependencies]
+serde_json = "1.0.157"
