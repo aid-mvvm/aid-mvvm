@@ -1,0 +1,17 @@
+[workspace]
+members = ["crates/aid-mvvm-core", "crates/aid-mvvm-router"]
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/aid-mvvm/aid-mvvm"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

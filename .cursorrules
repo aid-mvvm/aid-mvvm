@@ -3,7 +3,14 @@ language: english
 
 # Code Preferences
 code:
-  primary_language: javascript
+  primary_language: rust
+
+# Workspace
+workspace:
+  crates:
+    - crates/aid-mvvm-core
+    - crates/aid-mvvm-router
+  description: Rust virtual workspace with two library crates, aid-mvvm-core and aid-mvvm-router.
 
 # Formatting Rules
 formatting:
