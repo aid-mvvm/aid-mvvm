@@ -28,6 +28,9 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror",
+ "tsify",
+ "uniffi",
+ "wasm-bindgen",
 ]
 
 [[package]]

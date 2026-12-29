@@ -12,6 +12,10 @@ This is a virtual workspace with two library crates:
 The framework provides only library crates. Each app ships one Rust binary
 from its own client-core crate.
 
+`aid-mvvm-core` has optional Cargo features, both off by default: `uniffi`
+for native bindings, and `wasm` for `tsify` and `wasm-bindgen` bindings
+on `wasm32`.
+
 ## Verification
 
 Run the full verification suite:
@@ -32,6 +36,18 @@ The checks are:
 - `cargo clippy --all-targets --locked --message-format=json -- -D warnings`
 - `cargo test --locked --message-format=json`
 - `cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json`
+- In full mode only, the `aid-mvvm-core` binding feature matrix:
+  - `core-default-deps`: `cargo tree -p aid-mvvm-core` (native and
+    `wasm32-unknown-unknown`) must contain no `uniffi`, `tsify`, or
+    `wasm-bindgen` dependencies by default.
+  - `core-default-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-core` with default features.
+  - `core-default-wasm`: `cargo clippy` for `aid-mvvm-core` with
+    default features on `wasm32-unknown-unknown`.
+  - `core-uniffi-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-core` with the `uniffi` feature.
+  - `core-wasm-feature`: `cargo clippy` for `aid-mvvm-core` with the
+    `wasm` feature on `wasm32-unknown-unknown`.
 
 In fast mode, only the selected package is checked. The script never
 rewrites files, updates lockfiles, or updates golden files.
@@ -49,6 +65,8 @@ requests and pushes to `main`.
 The script runs from the repository root regardless of the
 calling directory and sets `NO_COLOR=1` and `FORCE_COLOR=0`. It
 runs checks in this order: fmt, clippy, test, wasm-check, then
+(in full mode only) core-default-deps, core-default-native,
+core-default-wasm, core-uniffi-native, core-wasm-feature, then
 `scripts/verify.d/`. CI runs the full command without `--fast`.
 
 After each check it prints `[verify] <check>: <status>`, where

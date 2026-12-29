@@ -4,6 +4,19 @@ use thiserror::Error;
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
 #[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CoreBoundaryBundle {
+    pub effect_id: aid_mvvm_core::EffectId,
+    pub cancel_effect: aid_mvvm_core::CancelEffect,
+    pub header: aid_mvvm_core::Header,
+    pub method: aid_mvvm_core::ApiMethod,
+    pub request: aid_mvvm_core::ApiRequest,
+    pub response: aid_mvvm_core::ApiResponse,
+    pub observer_id: aid_mvvm_core::ObserverId,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KeyValue {
     pub key: String,
     pub value: String,

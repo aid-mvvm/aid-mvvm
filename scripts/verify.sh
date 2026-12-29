@@ -425,6 +425,79 @@ else
   fi
 fi
 
+# Run a cargo command, parse its JSON output, append diagnostics, and
+# return the command's status. Usage: run_cargo_check <name> <tool> <cmd...>
+run_cargo_check() {
+  local name="$1"
+  shift
+  local tool="$1"
+  shift
+  local json_file="$TMPDIR_WORK/${name}.json"
+  local err_file="$TMPDIR_WORK/${name}.err"
+  local diag_file="$TMPDIR_WORK/${name}.diag"
+  if "$@" >"$json_file" 2>"$err_file"; then
+    parse_json "$json_file" "$tool" >"$diag_file"
+    cat "$diag_file" >> "$DIAG_FILE"
+    return 0
+  else
+    parse_json "$json_file" "$tool" >"$diag_file"
+    if [ -s "$diag_file" ]; then
+      cat "$diag_file" >> "$DIAG_FILE"
+    else
+      cat "$err_file" >&2
+    fi
+    return 1
+  fi
+}
+
+# aid-mvvm-core binding feature matrix (full mode only).
+if [ "$FAST" -eq 0 ]; then
+  # core-default-deps: default build must have no binding dependencies.
+  if cargo tree -p aid-mvvm-core --locked >"$TMPDIR_WORK/core-default-deps-native.log" 2>"$TMPDIR_WORK/core-default-deps-native.err" \
+    && cargo tree -p aid-mvvm-core --locked --target wasm32-unknown-unknown >"$TMPDIR_WORK/core-default-deps-wasm.log" 2>"$TMPDIR_WORK/core-default-deps-wasm.err" \
+    && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/core-default-deps-native.log" \
+    && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/core-default-deps-wasm.log"; then
+    summary "core-default-deps" "passed"
+  else
+    cat "$TMPDIR_WORK/core-default-deps-native.log" "$TMPDIR_WORK/core-default-deps-native.err" "$TMPDIR_WORK/core-default-deps-wasm.log" "$TMPDIR_WORK/core-default-deps-wasm.err" >&2 || true
+    summary "core-default-deps" "failed"
+  fi
+
+  # core-default-native
+  core_default_native_status=0
+  run_cargo_check core-default-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --locked --message-format=json -- -D warnings || core_default_native_status=1
+  run_cargo_check core-default-native-test test cargo test -p aid-mvvm-core --locked --message-format=json || core_default_native_status=1
+  if [ "$core_default_native_status" -eq 0 ]; then
+    summary "core-default-native" "passed"
+  else
+    summary "core-default-native" "failed"
+  fi
+
+  # core-default-wasm
+  if run_cargo_check core-default-wasm rustc cargo clippy -p aid-mvvm-core --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+    summary "core-default-wasm" "passed"
+  else
+    summary "core-default-wasm" "failed"
+  fi
+
+  # core-uniffi-native
+  core_uniffi_native_status=0
+  run_cargo_check core-uniffi-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --features uniffi --locked --message-format=json -- -D warnings || core_uniffi_native_status=1
+  run_cargo_check core-uniffi-native-test test cargo test -p aid-mvvm-core --features uniffi --locked --message-format=json || core_uniffi_native_status=1
+  if [ "$core_uniffi_native_status" -eq 0 ]; then
+    summary "core-uniffi-native" "passed"
+  else
+    summary "core-uniffi-native" "failed"
+  fi
+
+  # core-wasm-feature
+  if run_cargo_check core-wasm-feature rustc cargo clippy -p aid-mvvm-core --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+    summary "core-wasm-feature" "passed"
+  else
+    summary "core-wasm-feature" "failed"
+  fi
+fi
+
 # Extension point: scripts/verify.d/
 VERIFY_D="scripts/verify.d"
 if [ -d "$VERIFY_D" ]; then
