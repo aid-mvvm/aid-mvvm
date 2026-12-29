@@ -36,6 +36,15 @@ dependencies = [
 [[package]]
 name = "aid-mvvm-router"
 version = "0.1.0"
+dependencies = [
+ "aid-mvvm-core",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "tsify",
+ "uniffi",
+ "wasm-bindgen",
+]
 
 [[package]]
 name = "anyhow"

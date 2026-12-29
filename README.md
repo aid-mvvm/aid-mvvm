@@ -12,9 +12,9 @@ This is a virtual workspace with two library crates:
 The framework provides only library crates. Each app ships one Rust binary
 from its own client-core crate.
 
-`aid-mvvm-core` has optional Cargo features, both off by default: `uniffi`
-for native bindings, and `wasm` for `tsify` and `wasm-bindgen` bindings
-on `wasm32`.
+Both `aid-mvvm-core` and `aid-mvvm-router` have optional Cargo features,
+both off by default: `uniffi` for native bindings, and `wasm` for `tsify`
+and `wasm-bindgen` bindings on `wasm32`.
 
 ## Verification
 
@@ -48,6 +48,17 @@ The checks are:
     `aid-mvvm-core` with the `uniffi` feature.
   - `core-wasm-feature`: `cargo clippy` for `aid-mvvm-core` with the
     `wasm` feature on `wasm32-unknown-unknown`.
+  - `router-default-deps`: `cargo tree -p aid-mvvm-router` (native and
+    `wasm32-unknown-unknown`) must contain no `uniffi`, `tsify`, or
+    `wasm-bindgen` dependencies by default.
+  - `router-default-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-router` with default features.
+  - `router-default-wasm`: `cargo clippy` for `aid-mvvm-router` with
+    default features on `wasm32-unknown-unknown`.
+  - `router-uniffi-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-router` with the `uniffi` feature.
+  - `router-wasm-feature`: `cargo clippy` for `aid-mvvm-router` with the
+    `wasm` feature on `wasm32-unknown-unknown`.
 
 In fast mode, only the selected package is checked. The script never
 rewrites files, updates lockfiles, or updates golden files.
@@ -66,7 +77,9 @@ The script runs from the repository root regardless of the
 calling directory and sets `NO_COLOR=1` and `FORCE_COLOR=0`. It
 runs checks in this order: fmt, clippy, test, wasm-check, then
 (in full mode only) core-default-deps, core-default-native,
-core-default-wasm, core-uniffi-native, core-wasm-feature, then
+core-default-wasm, core-uniffi-native, core-wasm-feature,
+router-default-deps, router-default-native, router-default-wasm,
+router-uniffi-native, router-wasm-feature, then
 `scripts/verify.d/`. CI runs the full command without `--fast`.
 
 After each check it prints `[verify] <check>: <status>`, where

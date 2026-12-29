@@ -496,6 +496,51 @@ if [ "$FAST" -eq 0 ]; then
   else
     summary "core-wasm-feature" "failed"
   fi
+
+  # router-default-deps: default build must have no binding dependencies.
+  if cargo tree -p aid-mvvm-router --locked >"$TMPDIR_WORK/router-default-deps-native.log" 2>"$TMPDIR_WORK/router-default-deps-native.err" \
+    && cargo tree -p aid-mvvm-router --locked --target wasm32-unknown-unknown >"$TMPDIR_WORK/router-default-deps-wasm.log" 2>"$TMPDIR_WORK/router-default-deps-wasm.err" \
+    && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/router-default-deps-native.log" \
+    && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/router-default-deps-wasm.log"; then
+    summary "router-default-deps" "passed"
+  else
+    cat "$TMPDIR_WORK/router-default-deps-native.log" "$TMPDIR_WORK/router-default-deps-native.err" "$TMPDIR_WORK/router-default-deps-wasm.log" "$TMPDIR_WORK/router-default-deps-wasm.err" >&2 || true
+    summary "router-default-deps" "failed"
+  fi
+
+  # router-default-native
+  router_default_native_status=0
+  run_cargo_check router-default-native-clippy clippy cargo clippy -p aid-mvvm-router --all-targets --locked --message-format=json -- -D warnings || router_default_native_status=1
+  run_cargo_check router-default-native-test test cargo test -p aid-mvvm-router --locked --message-format=json || router_default_native_status=1
+  if [ "$router_default_native_status" -eq 0 ]; then
+    summary "router-default-native" "passed"
+  else
+    summary "router-default-native" "failed"
+  fi
+
+  # router-default-wasm
+  if run_cargo_check router-default-wasm rustc cargo clippy -p aid-mvvm-router --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+    summary "router-default-wasm" "passed"
+  else
+    summary "router-default-wasm" "failed"
+  fi
+
+  # router-uniffi-native
+  router_uniffi_native_status=0
+  run_cargo_check router-uniffi-native-clippy clippy cargo clippy -p aid-mvvm-router --all-targets --features uniffi --locked --message-format=json -- -D warnings || router_uniffi_native_status=1
+  run_cargo_check router-uniffi-native-test test cargo test -p aid-mvvm-router --features uniffi --locked --message-format=json || router_uniffi_native_status=1
+  if [ "$router_uniffi_native_status" -eq 0 ]; then
+    summary "router-uniffi-native" "passed"
+  else
+    summary "router-uniffi-native" "failed"
+  fi
+
+  # router-wasm-feature
+  if run_cargo_check router-wasm-feature rustc cargo clippy -p aid-mvvm-router --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+    summary "router-wasm-feature" "passed"
+  else
+    summary "router-wasm-feature" "failed"
+  fi
 fi
 
 # Extension point: scripts/verify.d/

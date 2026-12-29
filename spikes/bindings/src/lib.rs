@@ -1,11 +1,9 @@
 pub mod types;
 
 pub use types::{
-    CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route, Snapshot, SpikeError,
-    TransitionOutcome,
+    CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route, RouterBoundaryBundle,
+    Snapshot, SpikeError, TransitionOutcome,
 };
-
-use aid_mvvm_router as _;
 
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
@@ -253,6 +251,19 @@ pub fn echo_core_bundle(
     Ok(bundle)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[uniffi::export]
+pub fn echo_router_bundle(
+    bundle: RouterBoundaryBundle,
+) -> Result<RouterBoundaryBundle, aid_mvvm_router::RouterError> {
+    if !bundle.tab_id.is_valid() {
+        return Err(aid_mvvm_router::RouterError::EmptyTabId);
+    }
+    bundle.param.validate()?;
+    bundle.route.validate()?;
+    Ok(bundle)
+}
+
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub struct WasmSpikeApp {
@@ -340,6 +351,48 @@ pub fn echo_core_bundle(
 #[wasm_bindgen]
 pub fn sample_core_error() -> Result<tsify::Ts<aid_mvvm_core::CoreError>, SpikeError> {
     tsify::Ts::from_rust(&aid_mvvm_core::CoreError::EmptyEffectId).map_err(|err| {
+        SpikeError::SerializationFailed {
+            message: err.to_string(),
+        }
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn echo_router_bundle_wasm(
+    bundle: tsify::Ts<RouterBoundaryBundle>,
+) -> Result<tsify::Ts<RouterBoundaryBundle>, SpikeError> {
+    let bundle = bundle
+        .to_rust()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    if !bundle.tab_id.is_valid() {
+        return Err(SpikeError::SerializationFailed {
+            message: "tab id must not be empty".to_owned(),
+        });
+    }
+    bundle
+        .param
+        .validate()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    bundle
+        .route
+        .validate()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    tsify::Ts::from_rust(&bundle).map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn sample_router_error() -> Result<tsify::Ts<aid_mvvm_router::RouterError>, SpikeError> {
+    tsify::Ts::from_rust(&aid_mvvm_router::RouterError::EmptyTabId).map_err(|err| {
         SpikeError::SerializationFailed {
             message: err.to_string(),
         }
