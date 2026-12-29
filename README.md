@@ -57,8 +57,13 @@ also prints the rustfmt diff. If a Cargo check fails without
 JSON diagnostics, the script prints that check's Cargo error
 output.
 
-Compiler and test diagnostics are printed as one JSON object
-per line. For example:
+Each check prints its `[verify] <check>: <status>` line as it
+runs. Structured compiler and test diagnostics are collected
+during the run and printed once, at the end, after all checks
+including `scripts/verify.d/`, as one JSON object per line.
+They are deduplicated and ordered across the whole run, so
+the same diagnostic reported by multiple checks appears only
+once. For example:
 
 ```json
 {"level":"error","code":"E0308","message":"mismatched types","file":"crates/aid-mvvm-core/src/lib.rs","line":5,"col":23,"target_kind":"lib","notes":["expected `i32`, found `&i32`"],"suggestion_applicability":"MachineApplicable","locations":[{"file":"crates/aid-mvvm-core/src/lib.rs","line":5,"col":23,"end_line":5,"end_col":42,"label":"expected `i32`, found `&i32`"}],"tool":"rustc"}
@@ -85,12 +90,13 @@ The fields are:
 - `tool`: the tool that produced the diagnostic, currently
   `rustc`, `clippy`, or `test`.
 
-Within each check, diagnostics are ordered as lib errors, bin
-errors, test compilation errors, failing tests (and errors
+Across the whole run, diagnostics are ordered as lib errors,
+bin errors, test compilation errors, failing tests (and errors
 from other target kinds), clippy diagnostics, then non-clippy
 warnings. Identical diagnostics and duplicate locations within
-a diagnostic are removed. The same diagnostic can appear again
-in a later check if that check reports it too.
+a diagnostic are removed. When deduplicating, the `tool` field
+is ignored and the first occurrence is kept, so a diagnostic
+reported by multiple checks appears only once.
 
 The command continues running the remaining checks after a
 failure. It exits with 0 when every check passed or was

@@ -62,6 +62,8 @@ fi
 OVERALL=0
 TMPDIR_WORK="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_WORK"' EXIT
+DIAG_FILE="$TMPDIR_WORK/all-diagnostics.jsonl"
+: > "$DIAG_FILE"
 
 parse_json() {
   local input_file="$1"
@@ -333,20 +335,30 @@ fi
 # clippy
 if [ "$FAST" -eq 1 ]; then
   if cargo clippy --all-targets -p "$PKG" --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
-    parse_json "$TMPDIR_WORK/clippy.json" "clippy"
+    parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
+    cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
     summary "clippy" "passed"
   else
-    parse_json "$TMPDIR_WORK/clippy.json" "clippy" | tee "$TMPDIR_WORK/clippy.diag"
-    if [ ! -s "$TMPDIR_WORK/clippy.diag" ]; then cat "$TMPDIR_WORK/clippy.err" >&2; fi
+    parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
+    if [ -s "$TMPDIR_WORK/clippy.diag" ]; then
+      cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/clippy.err" >&2
+    fi
     summary "clippy" "failed"
   fi
 else
   if cargo clippy --all-targets --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
-    parse_json "$TMPDIR_WORK/clippy.json" "clippy"
+    parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
+    cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
     summary "clippy" "passed"
   else
-    parse_json "$TMPDIR_WORK/clippy.json" "clippy" | tee "$TMPDIR_WORK/clippy.diag"
-    if [ ! -s "$TMPDIR_WORK/clippy.diag" ]; then cat "$TMPDIR_WORK/clippy.err" >&2; fi
+    parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
+    if [ -s "$TMPDIR_WORK/clippy.diag" ]; then
+      cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/clippy.err" >&2
+    fi
     summary "clippy" "failed"
   fi
 fi
@@ -354,20 +366,30 @@ fi
 # test
 if [ "$FAST" -eq 1 ]; then
   if cargo test -p "$PKG" --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
-    parse_json "$TMPDIR_WORK/test.json" "test"
+    parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
+    cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
     summary "test" "passed"
   else
-    parse_json "$TMPDIR_WORK/test.json" "test" | tee "$TMPDIR_WORK/test.diag"
-    if [ ! -s "$TMPDIR_WORK/test.diag" ]; then cat "$TMPDIR_WORK/test.err" >&2; fi
+    parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
+    if [ -s "$TMPDIR_WORK/test.diag" ]; then
+      cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/test.err" >&2
+    fi
     summary "test" "failed"
   fi
 else
   if cargo test --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
-    parse_json "$TMPDIR_WORK/test.json" "test"
+    parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
+    cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
     summary "test" "passed"
   else
-    parse_json "$TMPDIR_WORK/test.json" "test" | tee "$TMPDIR_WORK/test.diag"
-    if [ ! -s "$TMPDIR_WORK/test.diag" ]; then cat "$TMPDIR_WORK/test.err" >&2; fi
+    parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
+    if [ -s "$TMPDIR_WORK/test.diag" ]; then
+      cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/test.err" >&2
+    fi
     summary "test" "failed"
   fi
 fi
@@ -375,20 +397,30 @@ fi
 # wasm check
 if [ "$FAST" -eq 1 ]; then
   if cargo check -p "$PKG" --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
-    parse_json "$TMPDIR_WORK/wasm.json" "rustc"
+    parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
+    cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
     summary "wasm-check" "passed"
   else
-    parse_json "$TMPDIR_WORK/wasm.json" "rustc" | tee "$TMPDIR_WORK/wasm.diag"
-    if [ ! -s "$TMPDIR_WORK/wasm.diag" ]; then cat "$TMPDIR_WORK/wasm.err" >&2; fi
+    parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
+    if [ -s "$TMPDIR_WORK/wasm.diag" ]; then
+      cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/wasm.err" >&2
+    fi
     summary "wasm-check" "failed"
   fi
 else
   if cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
-    parse_json "$TMPDIR_WORK/wasm.json" "rustc"
+    parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
+    cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
     summary "wasm-check" "passed"
   else
-    parse_json "$TMPDIR_WORK/wasm.json" "rustc" | tee "$TMPDIR_WORK/wasm.diag"
-    if [ ! -s "$TMPDIR_WORK/wasm.diag" ]; then cat "$TMPDIR_WORK/wasm.err" >&2; fi
+    parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
+    if [ -s "$TMPDIR_WORK/wasm.diag" ]; then
+      cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
+    else
+      cat "$TMPDIR_WORK/wasm.err" >&2
+    fi
     summary "wasm-check" "failed"
   fi
 fi
@@ -419,6 +451,53 @@ if [ -d "$VERIFY_D" ]; then
   fi
 else
   summary "verify.d" "skipped"
+fi
+
+# Print combined diagnostics once, after all checks including verify.d/.
+# Deduplicate across the whole run (ignoring the tool field, keeping the
+# first occurrence) and sort with the existing priority order.
+if [ -s "$DIAG_FILE" ]; then
+  if ! python3 - "$DIAG_FILE" <<'PY'
+import json
+import sys
+
+def priority(diag):
+    code = diag.get("code") or ""
+    if code.startswith("clippy::"):
+        return 4
+    if diag.get("level") == "error" and diag.get("target_kind") == "test-failure":
+        return 3
+    if diag.get("level") == "warning":
+        return 5
+    kind = diag.get("target_kind") or ""
+    if kind == "lib":
+        return 0
+    if kind == "bin":
+        return 1
+    if kind == "test":
+        return 2
+    return 3
+
+diagnostics = []
+seen = set()
+with open(sys.argv[1], encoding="utf-8", errors="replace") as handle:
+    for line in handle:
+        line = line.strip()
+        if not line:
+            continue
+        diag = json.loads(line)
+        key = json.dumps({k: v for k, v in diag.items() if k != "tool"}, sort_keys=True)
+        if key not in seen:
+            seen.add(key)
+            diagnostics.append(diag)
+
+diagnostics.sort(key=priority)
+for diag in diagnostics:
+    print(json.dumps(diag))
+PY
+  then
+    OVERALL=1
+  fi
 fi
 
 exit "$OVERALL"
