@@ -10,6 +10,9 @@ updates:
         update-types:
           - minor
           - patch
+    # Rust toolchain is updated manually together with rust-toolchain.toml.
+    ignore:
+      - dependency-name: "dtolnay/rust-toolchain"
   - package-ecosystem: cargo
     directory: "/"
     schedule:
