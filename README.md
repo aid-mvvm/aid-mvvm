@@ -44,6 +44,94 @@ reported as skipped.
 CI runs the same script on GitHub-hosted `ubuntu-latest` for pull
 requests and pushes to `main`.
 
+### Verification output
+
+The script runs from the repository root regardless of the
+calling directory and sets `NO_COLOR=1` and `FORCE_COLOR=0`. It
+runs checks in this order: fmt, clippy, test, wasm-check, then
+`scripts/verify.d/`. CI runs the full command without `--fast`.
+
+After each check it prints `[verify] <check>: <status>`, where
+status is passed, failed, or skipped. A failed formatting check
+also prints the rustfmt diff. If a Cargo check fails without
+JSON diagnostics, the script prints that check's Cargo error
+output.
+
+Compiler and test diagnostics are printed as one JSON object
+per line. For example:
+
+```json
+{"level":"error","code":"E0308","message":"mismatched types","file":"crates/aid-mvvm-core/src/lib.rs","line":5,"col":23,"target_kind":"lib","notes":["expected `i32`, found `&i32`"],"suggestion_applicability":"MachineApplicable","locations":[{"file":"crates/aid-mvvm-core/src/lib.rs","line":5,"col":23,"end_line":5,"end_col":42,"label":"expected `i32`, found `&i32`"}],"tool":"rustc"}
+```
+
+The fields are:
+
+- `level`: error or warning.
+- `code`: compiler or lint code, such as `E0308` or
+  `clippy::len_zero`, or `test_failed` for a failed test; null
+  when unavailable.
+- `message`: compiler message or the panic, assertion, or
+  returned-error text of a failed test.
+- `file`, `line`, `col`: the primary location; line and column
+  are one-based, or null if unavailable.
+- `target_kind`: Cargo target kind such as `lib`, `bin`, or
+  `test`; `test-failure` for failed tests.
+- `notes`: array of related labels or, for failed tests, the
+  test name.
+- `suggestion_applicability`: compiler suggestion
+  applicability such as `MachineApplicable`, or null.
+- `locations`: unique related locations, each with `file`,
+  `line`, `col`, `end_line`, `end_col`, and `label`.
+- `tool`: the tool that produced the diagnostic, currently
+  `rustc`, `clippy`, or `test`.
+
+Within each check, diagnostics are ordered as lib errors, bin
+errors, test compilation errors, failing tests (and errors
+from other target kinds), clippy diagnostics, then non-clippy
+warnings. Identical diagnostics and duplicate locations within
+a diagnostic are removed. The same diagnostic can appear again
+in a later check if that check reports it too.
+
+The command continues running the remaining checks after a
+failure. It exits with 0 when every check passed or was
+skipped, 1 when a check failed or the repository cannot be
+opened or Python 3 is missing, and 2 for invalid arguments.
+
+### Adding platform checks
+
+Future TypeScript, Swift, and Kotlin checks, as well as
+generated-file drift and platform conformance checks, will be
+added as executable scripts in `scripts/verify.d/`. The same
+`scripts/verify.sh` command will run them after the Rust
+checks, in sorted filename order; numeric prefixes can define
+the order. Each extension runs from the repository root and
+inherits `NO_COLOR=1` and `FORCE_COLOR=0`.
+
+- A TypeScript extension will run `tsc --noEmit --pretty
+  false`, `eslint --format=json`, and `node --test
+  --test-reporter=tap`, setting `tool` to `tsc`, `eslint`,
+  and `node`, respectively.
+- A Swift extension will read the structured test reports
+  produced by Swift tests (for example, xUnit XML), and set
+  `tool` to `swift`.
+- A Kotlin extension will read the structured test reports
+  produced by Gradle (JUnit XML), and set `tool` to `kotlin`.
+- Generated-file drift checks will compare regenerated content
+  in a temporary directory with the checked-in files and
+  report differences without rewriting those files.
+
+Each extension will convert its native output into the same
+JSON diagnostic shape, one object per line, deduplicate and
+order the results the same way, and use `target_kind`
+`test-failure` for failed tests. It must preserve failures:
+an extension exits nonzero if any of its checks fail, which
+makes `scripts/verify.sh` print that extension's output and
+mark it failed. Currently `scripts/verify.sh` prints only the
+status line for a successful extension. Extensions must not
+rewrite generated or golden files. Until these checks are
+added, `scripts/verify.sh` reports `[verify] verify.d:
+skipped`.
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started.
