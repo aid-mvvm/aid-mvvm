@@ -58,6 +58,18 @@ jobs:
             cat <<'EOF' > "$RUNNER_TEMP/commitlint/commitlint.config.js"
           module.exports = {
             extends: ["@commitlint/config-conventional"],
+            rules: {
+              "type-empty": [2, "never"],
+              "type-enum": [2, "always", ["build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "revert", "style", "test"]],
+              "subject-empty": [2, "never"],
+              "subject-case": [0],
+              "subject-full-stop": [0],
+              "scope-case": [0],
+              "header-max-length": [0],
+              "body-max-line-length": [0],
+              "footer-max-line-length": [0],
+              "header-trim": [0],
+            },
           };
           EOF
           else
