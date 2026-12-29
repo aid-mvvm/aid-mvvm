@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "name": "typed_failure_sequence",
+  "description": "Reducer and core errors are recorded as typed errors.",
+  "initial_state": {
+    "status": {
+      "kind": "idle"
+    },
+    "items": [],
+    "selected_item": null,
+    "last_error": null
+  },
+  "initial_navigation": {
+    "current": {
+      "kind": "list"
+    },
+    "stack_depth": 1
+  },
+  "steps": [
+    {
+      "label": "empty query",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-1",
+          "query": ""
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "idle"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "empty_query"
+          }
+        }
+      }
+    },
+    {
+      "label": "request load",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-1",
+          "query": "alpha"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-1"
+            },
+            "query": "alpha"
+          }
+        ],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "duplicate effect id",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-1",
+          "query": "beta"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false,
+        "error": {
+          "kind": "core",
+          "error": {
+            "kind": "duplicate_effect_id",
+            "effect_id": "eff-1"
+          }
+        }
+      }
+    },
+    {
+      "label": "unknown item",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "select_item",
+          "item": "missing"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "unknown_item",
+            "item": "missing"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -138,6 +138,24 @@ rewrite generated or golden files. Until these checks are
 added, `scripts/verify.sh` reports `[verify] verify.d:
 skipped`.
 
+## Golden sequence fixtures
+
+Golden fixtures are versioned JSON files (`schema_version: 1`) under
+`crates/aid-mvvm-core/fixtures/golden/`. Each sequence records the
+initial state and initial navigation, followed by steps containing an
+input (an event, an effect result, or closing the screen) and the
+expected outcome: state, effects, cancelled effects, navigation, the
+`ignored` flag, and any typed error. Replay compares every step
+against the reducer and store without modifying the fixture.
+
+Normal verification (`scripts/verify.sh` and `cargo test`) only
+compares golden files and never rewrites them. When intentional
+behavior changes, explicitly regenerate the fixtures with:
+
+```bash
+scripts/update-goldens.sh
+```
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started.

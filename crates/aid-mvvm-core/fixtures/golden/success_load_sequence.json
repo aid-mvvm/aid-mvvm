@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "name": "success_load_sequence",
+  "description": "Successful load followed by selecting an item.",
+  "initial_state": {
+    "status": {
+      "kind": "idle"
+    },
+    "items": [],
+    "selected_item": null,
+    "last_error": null
+  },
+  "initial_navigation": {
+    "current": {
+      "kind": "list"
+    },
+    "stack_depth": 1
+  },
+  "steps": [
+    {
+      "label": "request load",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-load-1",
+          "query": "alpha"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-load-1"
+            },
+            "query": "alpha"
+          }
+        ],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "load succeeds",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-load-1"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "item-1",
+            "item-2"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loaded"
+          },
+          "items": [
+            "item-1",
+            "item-2"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "select item",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "select_item",
+          "item": "item-2"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loaded"
+          },
+          "items": [
+            "item-1",
+            "item-2"
+          ],
+          "selected_item": "item-2",
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "detail",
+            "item": "item-2"
+          },
+          "stack_depth": 2
+        },
+        "ignored": false
+      }
+    }
+  ]
+}

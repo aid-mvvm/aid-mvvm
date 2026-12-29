@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "name": "stale_and_duplicate_effects_sequence",
+  "description": "Duplicate and late effect results are ignored.",
+  "initial_state": {
+    "status": {
+      "kind": "idle"
+    },
+    "items": [],
+    "selected_item": null,
+    "last_error": null
+  },
+  "initial_navigation": {
+    "current": {
+      "kind": "list"
+    },
+    "stack_depth": 1
+  },
+  "steps": [
+    {
+      "label": "request load",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-1",
+          "query": "alpha"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-1"
+            },
+            "query": "alpha"
+          }
+        ],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "load succeeds",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-1"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "a"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loaded"
+          },
+          "items": [
+            "a"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "duplicate result",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-1"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "duplicate"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loaded"
+          },
+          "items": [
+            "a"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": true
+      }
+    },
+    {
+      "label": "request second load",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "request_load",
+          "effect_id": "eff-2",
+          "query": "beta"
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [
+            "a"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-2"
+            },
+            "query": "beta"
+          }
+        ],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "close screen",
+      "input": {
+        "kind": "close_screen"
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [
+            "a"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "cancelled_effects": [
+          {
+            "effect_id": {
+              "value": "eff-2"
+            }
+          }
+        ],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "late result",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-2"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "late"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "status": {
+            "kind": "loading"
+          },
+          "items": [
+            "a"
+          ],
+          "selected_item": null,
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "current": {
+            "kind": "list"
+          },
+          "stack_depth": 1
+        },
+        "ignored": true
+      }
+    }
+  ]
+}
