@@ -5,6 +5,7 @@ pub mod effect;
 pub mod error;
 pub mod reducer;
 pub mod store;
+pub mod testing;
 
 pub use api::{ApiMethod, ApiRequest, ApiResponse, Header, ResponseParser};
 pub use effect::{CancelEffect, EffectId, EffectTracker, HasEffectId};
