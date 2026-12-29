@@ -1,10 +1,10 @@
 pub mod types;
 
 pub use types::{
-    Effect, Event, KeyValue, NavigationState, Route, Snapshot, SpikeError, TransitionOutcome,
+    CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route, Snapshot, SpikeError,
+    TransitionOutcome,
 };
 
-use aid_mvvm_core as _;
 use aid_mvvm_router as _;
 
 #[cfg(target_arch = "wasm32")]
@@ -242,6 +242,17 @@ pub fn parse_route(path: String) -> Result<Route, SpikeError> {
     SpikeStore::parse_route_path(&path)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[uniffi::export]
+pub fn echo_core_bundle(
+    bundle: CoreBoundaryBundle,
+) -> Result<CoreBoundaryBundle, aid_mvvm_core::CoreError> {
+    if !bundle.effect_id.is_valid() {
+        return Err(aid_mvvm_core::CoreError::EmptyEffectId);
+    }
+    Ok(bundle)
+}
+
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub struct WasmSpikeApp {
@@ -302,5 +313,35 @@ pub fn parse_route(path: String) -> Result<tsify::Ts<Route>, SpikeError> {
     let route = SpikeStore::parse_route_path(&path)?;
     tsify::Ts::from_rust(&route).map_err(|err| SpikeError::SerializationFailed {
         message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn echo_core_bundle(
+    bundle: tsify::Ts<CoreBoundaryBundle>,
+) -> Result<tsify::Ts<CoreBoundaryBundle>, SpikeError> {
+    let bundle = bundle
+        .to_rust()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    if !bundle.effect_id.is_valid() {
+        return Err(SpikeError::SerializationFailed {
+            message: "effect id must not be empty".to_owned(),
+        });
+    }
+    tsify::Ts::from_rust(&bundle).map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn sample_core_error() -> Result<tsify::Ts<aid_mvvm_core::CoreError>, SpikeError> {
+    tsify::Ts::from_rust(&aid_mvvm_core::CoreError::EmptyEffectId).map_err(|err| {
+        SpikeError::SerializationFailed {
+            message: err.to_string(),
+        }
     })
 }

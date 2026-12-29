@@ -1,5 +1,8 @@
 //! Core library crate for the aid-mvvm workspace.
 
+#[cfg(all(feature = "uniffi", not(target_arch = "wasm32")))]
+uniffi::setup_scaffolding!();
+
 pub mod api;
 pub mod effect;
 pub mod error;
