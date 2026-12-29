@@ -36,7 +36,7 @@ The checks are:
 - `cargo clippy --all-targets --locked --message-format=json -- -D warnings`
 - `cargo test --locked --message-format=json`
 - `cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json`
-- In full mode only, the `aid-mvvm-core` binding feature matrix:
+- In full mode only, the `aid-mvvm-core` and `aid-mvvm-router` binding feature matrix:
   - `core-default-deps`: `cargo tree -p aid-mvvm-core` (native and
     `wasm32-unknown-unknown`) must contain no `uniffi`, `tsify`, or
     `wasm-bindgen` dependencies by default.
@@ -172,7 +172,8 @@ skipped`.
 ## Golden sequence fixtures
 
 Golden fixtures are versioned JSON files (`schema_version: 1`) under
-`crates/aid-mvvm-core/fixtures/golden/`. Each sequence records the
+`crates/aid-mvvm-core/fixtures/golden/` and
+`crates/aid-mvvm-router/fixtures/golden/`. Each sequence records the
 initial state and initial navigation, followed by steps containing an
 input (an event, an effect result, or closing the screen) and the
 expected outcome: state, effects, cancelled effects, navigation, the
@@ -181,7 +182,8 @@ against the reducer and store without modifying the fixture.
 
 Normal verification (`scripts/verify.sh` and `cargo test`) only
 compares golden files and never rewrites them. When intentional
-behavior changes, explicitly regenerate the fixtures with:
+behavior changes, explicitly regenerate the fixtures for both crates
+with:
 
 ```bash
 scripts/update-goldens.sh

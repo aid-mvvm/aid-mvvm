@@ -359,7 +359,7 @@ pub fn sample_core_error() -> Result<tsify::Ts<aid_mvvm_core::CoreError>, SpikeE
 
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
-pub fn echo_router_bundle_wasm(
+pub fn echo_router_bundle(
     bundle: tsify::Ts<RouterBoundaryBundle>,
 ) -> Result<tsify::Ts<RouterBoundaryBundle>, SpikeError> {
     let bundle = bundle

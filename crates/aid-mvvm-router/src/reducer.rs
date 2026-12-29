@@ -5,7 +5,20 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::RouterError;
 use crate::event::NavigationEvent;
-use crate::state::{ModalEntry, NavigationRoot, NavigationState};
+use crate::state::{ModalEntry, NavigationRoot, NavigationStack, NavigationState};
+
+fn targeted_stack_mut<R>(
+    state: &mut NavigationState<R>,
+) -> Result<&mut NavigationStack<R>, RouterError> {
+    if state.modals.is_empty() {
+        state.active_stack_mut()
+    } else {
+        match state.modals.last_mut() {
+            Some(modal) => Ok(&mut modal.stack),
+            None => Err(RouterError::NoModalToDismiss),
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum RouterEffect {}
@@ -24,23 +37,37 @@ pub fn reduce_navigation<R: Clone>(
     let mut next = state.clone();
     match event {
         NavigationEvent::Push { route } => {
-            next.active_stack_mut()?.push(route);
+            targeted_stack_mut(&mut next)?.push(route);
         }
         NavigationEvent::Back => {
-            if !next.modals.is_empty() {
-                next.modals.pop();
-            } else {
+            if next.modals.is_empty() {
                 next.active_stack_mut()?.pop()?;
+            } else {
+                let pop_inside = next
+                    .modals
+                    .last()
+                    .map(|modal| modal.stack.depth() > 1)
+                    .unwrap_or(false);
+                if pop_inside {
+                    if let Some(modal) = next.modals.last_mut() {
+                        modal.stack.pop()?;
+                    }
+                } else {
+                    next.modals.pop();
+                }
             }
         }
         NavigationEvent::Pop => {
-            next.active_stack_mut()?.pop()?;
+            targeted_stack_mut(&mut next)?.pop()?;
         }
         NavigationEvent::PopToRoot => {
-            next.active_stack_mut()?.pop_to_root();
+            targeted_stack_mut(&mut next)?.pop_to_root();
+        }
+        NavigationEvent::PopToDepth { depth } => {
+            targeted_stack_mut(&mut next)?.pop_to_depth(depth)?;
         }
         NavigationEvent::Replace { route } => {
-            next.active_stack_mut()?.replace_top(route)?;
+            targeted_stack_mut(&mut next)?.replace_top(route)?;
         }
         NavigationEvent::Reset { root } => {
             next.active_stack_mut()?.reset(root);
@@ -81,12 +108,13 @@ pub fn reduce_navigation<R: Clone>(
                     *active_tab = tab_id;
                 }
             }
+            next.modals.clear();
         }
     }
     Ok(next)
 }
 
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RouterReducer<R> {
     _marker: PhantomData<fn() -> R>,
 }
@@ -96,6 +124,12 @@ impl<R> RouterReducer<R> {
         Self {
             _marker: PhantomData,
         }
+    }
+}
+
+impl<R> Default for RouterReducer<R> {
+    fn default() -> Self {
+        Self::new()
     }
 }
 

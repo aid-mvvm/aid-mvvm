@@ -1,15 +1,11 @@
 use std::sync::{Arc, Mutex};
 
-use aid_mvvm_core::testing::{
-    GoldenInput, GoldenReplayError, parse_golden_sequence, record_golden_sequence,
-    replay_golden_sequence, serialize_golden_sequence, verify_reducer_error,
-    verify_reducer_transition,
-};
+use aid_mvvm_core::testing::{verify_reducer_error, verify_reducer_transition};
 use aid_mvvm_core::{Observer, Snapshot, Store, StoreError};
 use aid_mvvm_router::{
     ModalEntry, ModalPresentation, NavigationEvent, NavigationRoot, NavigationStack,
-    NavigationState, Route, RouteParam, RouterEffect, RouterError, RouterReducer, SerializedRoute,
-    TabId, reduce_navigation,
+    NavigationState, Route, RouteParam, RouterError, RouterReducer, SerializedRoute, TabId,
+    reduce_navigation,
 };
 use serde::{Deserialize, Serialize};
 
@@ -176,14 +172,6 @@ fn assert_route_error(
     }
 }
 
-fn golden_next_navigation(
-    _current: &NavigationState<AppRoute>,
-    state: &NavigationState<AppRoute>,
-    _effects: &[RouterEffect],
-) -> NavigationState<AppRoute> {
-    state.clone()
-}
-
 #[derive(Clone, Default)]
 struct RecordingObserver {
     snapshots: Arc<Mutex<Vec<Snapshot<NavigationState<AppRoute>>>>>,
@@ -314,7 +302,7 @@ fn navigation_state_json_round_trip_tabbed_with_modals() -> Result<(), Box<dyn s
 }
 
 #[test]
-fn navigation_state_into_typed_round_trip() -> Result<(), Box<dyn std::error::Error>> {
+fn navigation_state_to_typed_round_trip() -> Result<(), Box<dyn std::error::Error>> {
     let initial = tabbed_state()?;
     let with_modal = reduce_navigation(
         &initial,
@@ -324,13 +312,13 @@ fn navigation_state_into_typed_round_trip() -> Result<(), Box<dyn std::error::Er
         },
     )?;
     let serialized_state = with_modal.to_serialized();
-    let restored = serialized_state.into_typed::<AppRoute>()?;
+    let restored = serialized_state.to_typed::<AppRoute>()?;
     assert_eq!(restored, with_modal);
 
     let json = serde_json::to_string(&serialized_state)?;
     let parsed: NavigationState<SerializedRoute> = serde_json::from_str(&json)?;
     assert_eq!(parsed, serialized_state);
-    assert_eq!(parsed.into_typed::<AppRoute>()?, with_modal);
+    assert_eq!(parsed.to_typed::<AppRoute>()?, with_modal);
     Ok(())
 }
 
@@ -655,10 +643,14 @@ fn multiple_stacked_modals_and_dismiss_modal() -> Result<(), Box<dyn std::error:
     )?;
     assert_eq!(second.modals().len(), 2);
     assert_eq!(
-        second.top_modal().map(|modal| &modal.route),
-        Some(&AppRoute::Compose {
+        second
+            .top_modal()
+            .ok_or("expected top modal")?
+            .stack
+            .top()?,
+        &AppRoute::Compose {
             draft_id: "draft-1".to_string()
-        })
+        }
     );
     let dismissed = reduce_navigation(&second, NavigationEvent::DismissModal)?;
     assert_eq!(dismissed, first);
@@ -1209,165 +1201,4 @@ fn verify_reducer_error_back_at_root_and_dismiss_modal() -> Result<(), Box<dyn s
     };
     assert_eq!(error, RouterError::TabsNotConfigured);
     Ok(())
-}
-
-#[test]
-fn golden_record_and_replay_multi_step_navigation_sequence()
--> Result<(), Box<dyn std::error::Error>> {
-    let initial = tabbed_state()?;
-    let home_id = TabId::new("home")?;
-    let feed_id = TabId::new("feed")?;
-    let inputs = vec![
-        (
-            Some("push item on home".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Push {
-                    route: AppRoute::ItemDetail {
-                        id: "42".to_string(),
-                        section: Some("news".to_string()),
-                    },
-                },
-            },
-        ),
-        (
-            Some("present modal".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::PresentModal {
-                    route: AppRoute::Settings,
-                    presentation: ModalPresentation::Sheet,
-                },
-            },
-        ),
-        (
-            Some("back dismisses modal".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Back,
-            },
-        ),
-        (
-            Some("switch to feed".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::SwitchTab {
-                    tab_id: feed_id.clone(),
-                },
-            },
-        ),
-        (
-            Some("push item on feed".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Push {
-                    route: AppRoute::ItemDetail {
-                        id: "7".to_string(),
-                        section: None,
-                    },
-                },
-            },
-        ),
-        (
-            Some("back pops feed item".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Back,
-            },
-        ),
-        (
-            Some("switch back home".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::SwitchTab {
-                    tab_id: home_id.clone(),
-                },
-            },
-        ),
-        (
-            Some("back pops home item".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Back,
-            },
-        ),
-        (
-            Some("back at root is invalid".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Back,
-            },
-        ),
-        (
-            Some("push compose after error".to_string()),
-            GoldenInput::Event {
-                event: NavigationEvent::Push {
-                    route: AppRoute::Compose {
-                        draft_id: "draft-1".to_string(),
-                    },
-                },
-            },
-        ),
-    ];
-    let sequence = record_golden_sequence(
-        RouterReducer::<AppRoute>::new(),
-        "tabbed navigation with modal and invalid back",
-        Some("Deterministic multi-step navigation sequence".to_string()),
-        initial.clone(),
-        initial,
-        inputs,
-        golden_next_navigation,
-    );
-    let json = serialize_golden_sequence(&sequence)?;
-    let parsed = parse_golden_sequence::<
-        NavigationState<AppRoute>,
-        NavigationEvent<AppRoute>,
-        RouterEffect,
-        NavigationState<AppRoute>,
-        RouterError,
-    >(&json)?;
-    assert_eq!(parsed, sequence);
-    match replay_golden_sequence(
-        RouterReducer::<AppRoute>::new(),
-        &parsed,
-        golden_next_navigation,
-    ) {
-        Ok(()) => Ok(()),
-        Err(err) => Err(format!("golden replay failed: {err:?}").into()),
-    }
-}
-
-#[test]
-fn golden_replay_detects_tampered_expected_state() -> Result<(), Box<dyn std::error::Error>> {
-    let sequence = record_golden_sequence(
-        RouterReducer::<AppRoute>::new(),
-        "single push",
-        None,
-        home_state(),
-        home_state(),
-        vec![(
-            None,
-            GoldenInput::Event {
-                event: NavigationEvent::Push {
-                    route: AppRoute::Feed,
-                },
-            },
-        )],
-        golden_next_navigation,
-    );
-    let json = serialize_golden_sequence(&sequence)?;
-    let mut parsed = parse_golden_sequence::<
-        NavigationState<AppRoute>,
-        NavigationEvent<AppRoute>,
-        RouterEffect,
-        NavigationState<AppRoute>,
-        RouterError,
-    >(&json)?;
-    if parsed.steps.is_empty() {
-        return Err("expected at least one golden step".into());
-    }
-    parsed.steps[0].expected.state = home_state();
-    match replay_golden_sequence(
-        RouterReducer::<AppRoute>::new(),
-        &parsed,
-        golden_next_navigation,
-    ) {
-        Err(GoldenReplayError::StepMismatch { step_index, .. }) => {
-            assert_eq!(step_index, 0);
-            Ok(())
-        }
-        Err(other) => Err(format!("expected StepMismatch, got {other:?}").into()),
-        Ok(()) => Err("expected replay to fail after tampering".into()),
-    }
 }

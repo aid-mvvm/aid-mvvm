@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::error::RouterError;
 use crate::route::{Route, SerializedRoute};
 
-fn default_modal_presentation() -> ModalPresentation {
+pub(crate) fn default_modal_presentation() -> ModalPresentation {
     ModalPresentation::Sheet
 }
 
@@ -116,6 +116,17 @@ impl<R> NavigationStack<R> {
         }
     }
 
+    pub(crate) fn pop_to_depth(&mut self, depth: u32) -> Result<(), RouterError> {
+        if depth == 0 || depth as usize > self.routes.len() {
+            return Err(RouterError::InvalidDepth {
+                depth,
+                current_depth: self.routes.len() as u32,
+            });
+        }
+        self.routes.truncate(depth as usize);
+        Ok(())
+    }
+
     pub(crate) fn replace_top(&mut self, route: R) -> Result<(), RouterError> {
         match self.routes.last_mut() {
             Some(top) => {
@@ -153,7 +164,7 @@ impl<R> TabStack<R> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(bound(deserialize = "R: serde::Deserialize<'de>"))]
 pub struct ModalEntry<R> {
-    pub route: R,
+    pub stack: NavigationStack<R>,
     #[serde(default = "default_modal_presentation")]
     pub presentation: ModalPresentation,
 }
@@ -161,21 +172,21 @@ pub struct ModalEntry<R> {
 impl<R> ModalEntry<R> {
     pub fn new(route: R, presentation: ModalPresentation) -> Self {
         Self {
-            route,
+            stack: NavigationStack::new(route),
             presentation,
         }
     }
 
     pub fn sheet(route: R) -> Self {
         Self {
-            route,
+            stack: NavigationStack::new(route),
             presentation: ModalPresentation::Sheet,
         }
     }
 
     pub fn full_screen(route: R) -> Self {
         Self {
-            route,
+            stack: NavigationStack::new(route),
             presentation: ModalPresentation::FullScreen,
         }
     }
@@ -304,7 +315,7 @@ impl<R> NavigationState<R> {
         }
     }
 
-    pub fn active_stack_mut(&mut self) -> Result<&mut NavigationStack<R>, RouterError> {
+    pub(crate) fn active_stack_mut(&mut self) -> Result<&mut NavigationStack<R>, RouterError> {
         match &mut self.root {
             NavigationRoot::Stack { stack } => Ok(stack),
             NavigationRoot::Tabs { active_tab, tabs } => {
@@ -325,7 +336,7 @@ impl<R> NavigationState<R> {
 
     pub fn active_route(&self) -> Result<&R, RouterError> {
         match self.top_modal() {
-            Some(modal) => Ok(&modal.route),
+            Some(modal) => modal.stack.top(),
             None => self.active_stack_top(),
         }
     }
@@ -337,7 +348,7 @@ impl<R> NavigationState<R> {
         }
     }
 
-    pub fn tabs(&self) -> Option<&[crate::state::TabStack<R>]> {
+    pub fn tabs(&self) -> Option<&[TabStack<R>]> {
         match &self.root {
             NavigationRoot::Stack { .. } => None,
             NavigationRoot::Tabs { tabs, .. } => Some(tabs.as_slice()),
@@ -353,7 +364,11 @@ impl<R> NavigationState<R> {
     }
 
     pub fn validate(&self) -> Result<(), RouterError> {
-        self.root.validate()
+        self.root.validate()?;
+        for modal in &self.modals {
+            modal.stack.validate()?;
+        }
+        Ok(())
     }
 
     pub fn to_serialized(&self) -> NavigationState<SerializedRoute>
@@ -374,7 +389,7 @@ impl<R> NavigationState<R> {
                 active_tab: active_tab.clone(),
                 tabs: tabs
                     .iter()
-                    .map(|tab| crate::state::TabStack {
+                    .map(|tab| TabStack {
                         id: tab.id.clone(),
                         stack: NavigationStack {
                             routes: tab
@@ -394,7 +409,14 @@ impl<R> NavigationState<R> {
                 .modals
                 .iter()
                 .map(|modal| ModalEntry {
-                    route: modal.route.to_serialized(),
+                    stack: NavigationStack {
+                        routes: modal
+                            .stack
+                            .routes
+                            .iter()
+                            .map(|route| route.to_serialized())
+                            .collect(),
+                    },
                     presentation: modal.presentation,
                 })
                 .collect(),
@@ -403,12 +425,13 @@ impl<R> NavigationState<R> {
 }
 
 impl NavigationState<SerializedRoute> {
-    pub fn into_typed<R: Route>(&self) -> Result<NavigationState<R>, RouterError> {
+    pub fn to_typed<R: Route>(&self) -> Result<NavigationState<R>, RouterError> {
         self.validate()?;
         let root = match &self.root {
             NavigationRoot::Stack { stack } => {
                 let mut routes = Vec::new();
                 for serialized in &stack.routes {
+                    serialized.validate()?;
                     routes.push(R::from_serialized(serialized)?);
                 }
                 NavigationRoot::Stack {
@@ -420,9 +443,10 @@ impl NavigationState<SerializedRoute> {
                 for tab in tabs {
                     let mut routes = Vec::new();
                     for serialized in &tab.stack.routes {
+                        serialized.validate()?;
                         routes.push(R::from_serialized(serialized)?);
                     }
-                    tab_stacks.push(crate::state::TabStack {
+                    tab_stacks.push(TabStack {
                         id: tab.id.clone(),
                         stack: NavigationStack::from_routes(routes)?,
                     });
@@ -435,10 +459,18 @@ impl NavigationState<SerializedRoute> {
         };
         let mut modals = Vec::new();
         for modal in &self.modals {
-            modals.push(ModalEntry::new(
-                R::from_serialized(&modal.route)?,
-                modal.presentation,
-            ));
+            if modal.stack.routes.is_empty() {
+                return Err(RouterError::EmptyStack);
+            }
+            let mut routes = Vec::new();
+            for serialized in &modal.stack.routes {
+                serialized.validate()?;
+                routes.push(R::from_serialized(serialized)?);
+            }
+            modals.push(ModalEntry {
+                stack: NavigationStack::from_routes(routes)?,
+                presentation: modal.presentation,
+            });
         }
         let state: NavigationState<R> = NavigationState { root, modals };
         state.validate()?;

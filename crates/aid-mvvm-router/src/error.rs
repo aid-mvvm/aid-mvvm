@@ -22,6 +22,8 @@ pub enum RouterError {
     UnknownTab { tab_id: String },
     #[error("cannot pop the root route")]
     CannotPopRoot,
+    #[error("invalid navigation depth: {depth} (current depth: {current_depth})")]
+    InvalidDepth { depth: u32, current_depth: u32 },
     #[error("no modal is currently presented")]
     NoModalToDismiss,
     #[error("invalid route path: {path}")]

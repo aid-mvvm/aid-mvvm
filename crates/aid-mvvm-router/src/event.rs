@@ -1,34 +1,34 @@
 use serde::{Deserialize, Serialize};
 
-use crate::state::{ModalPresentation, TabId};
-
-fn default_modal_presentation() -> ModalPresentation {
-    ModalPresentation::Sheet
-}
+use crate::state::{ModalPresentation, TabId, default_modal_presentation};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum NavigationEvent<R> {
-    Push {
-        route: R,
-    },
+    /// Push a route onto the topmost modal stack if a modal is open, otherwise onto the active stack.
+    Push { route: R },
+    /// Go back: pop inside the top modal's stack if it is deeper than its root, otherwise dismiss the top modal; if no modal is open, pop the active stack.
     Back,
+    /// Pop the top route of the topmost modal stack if a modal is open, otherwise of the active stack.
     Pop,
+    /// Pop to the root of the topmost modal stack if a modal is open, otherwise of the active stack.
     PopToRoot,
-    Replace {
-        route: R,
-    },
-    Reset {
-        root: R,
-    },
+    /// Truncate the topmost modal stack if a modal is open, otherwise the active stack, to exactly `depth` routes.
+    PopToDepth { depth: u32 },
+    /// Replace the top route of the topmost modal stack if a modal is open, otherwise of the active stack.
+    Replace { route: R },
+    /// Reset the underlying active stack to `root` and clear all modals; in tabbed navigation only the active tab is reset, leaving other tabs unchanged.
+    Reset { root: R },
+    /// Present a new modal whose stack is rooted at `route`.
     PresentModal {
         route: R,
         #[serde(default = "default_modal_presentation")]
         presentation: ModalPresentation,
     },
+    /// Dismiss the topmost modal.
     DismissModal,
+    /// Dismiss all open modals.
     DismissAllModals,
-    SwitchTab {
-        tab_id: TabId,
-    },
+    /// Switch to `tab_id` and clear all open modals so the selected tab is visible.
+    SwitchTab { tab_id: TabId },
 }
