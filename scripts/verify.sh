@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
+cd "$(dirname "${BASH_SOURCE[0]}")/.." || exit 1
+
 export NO_COLOR=1
 export FORCE_COLOR=0
 
@@ -76,7 +78,7 @@ seen = set()
 
 def priority(diag):
     code = diag.get("code") or ""
-    if diag.get("tool") == "clippy" or code.startswith("clippy::"):
+    if code.startswith("clippy::"):
         return 4
     if diag.get("level") == "error" and diag.get("target_kind") == "test-failure":
         return 3
@@ -132,7 +134,29 @@ for line in lines:
         code_obj = message.get("code") or {}
         code = code_obj.get("code")
         spans = message.get("spans") or []
-        first = spans[0] if spans else {}
+        primary = next((span for span in spans if span.get("is_primary")), spans[0] if spans else {})
+        first = primary
+        suggestion_applicability = None
+        for span in spans:
+            if span.get("suggestion_applicability") is not None:
+                suggestion_applicability = span.get("suggestion_applicability")
+                break
+        if suggestion_applicability is None:
+            stack = list(message.get("children") or [])
+            while stack:
+                child = stack.pop(0)
+                if not isinstance(child, dict):
+                    continue
+                if child.get("suggestion_applicability") is not None:
+                    suggestion_applicability = child.get("suggestion_applicability")
+                    break
+                for child_span in child.get("spans") or []:
+                    if child_span.get("suggestion_applicability") is not None:
+                        suggestion_applicability = child_span.get("suggestion_applicability")
+                        break
+                if suggestion_applicability is not None:
+                    break
+                stack.extend(child.get("children") or [])
         locations = []
         notes = []
         seen_locations = set()
@@ -158,19 +182,21 @@ for line in lines:
         add({
             "level": level,
             "code": code,
+            "message": message.get("message"),
             "file": first.get("file_name"),
             "line": first.get("line_start"),
             "col": first.get("column_start"),
             "target_kind": target_kind,
             "notes": notes,
-            "suggestion_applicability": first.get("suggestion_applicability"),
+            "suggestion_applicability": suggestion_applicability,
             "locations": locations,
-            "tool": "clippy" if is_clippy else tool,
+            "tool": "clippy" if is_clippy else "rustc",
         })
     elif obj.get("reason") == "test-suite" and obj.get("status") == "failed":
         add({
             "level": "error",
             "code": "test_failed",
+            "message": None,
             "file": None,
             "line": None,
             "col": None,
@@ -184,6 +210,7 @@ for line in lines:
         add({
             "level": "error",
             "code": "test_failed",
+            "message": None,
             "file": None,
             "line": None,
             "col": None,
@@ -198,9 +225,33 @@ for line in lines:
 import re
 failed_tests = []
 panic_locations = {}
+panic_messages = {}
 current_test = None
+capture_name = None
+capture_lines = []
+
+def flush_capture():
+    global capture_name, capture_lines
+    if capture_name is not None and capture_lines:
+        panic_messages[capture_name] = "\n".join(capture_lines)
+    capture_name = None
+    capture_lines = []
+
 for line in lines:
     stripped = line.strip()
+    if capture_name is not None:
+        if (
+            not stripped
+            or stripped.startswith("note:")
+            or stripped == "failures:"
+            or re.match(r"---- .+ (stdout|stderr) ----$", stripped)
+            or re.match(r"test .+ \.\.\.", stripped)
+        ):
+            flush_capture()
+            # Fall through to process this line as a new section/header.
+        else:
+            capture_lines.append(stripped)
+            continue
     match = re.match(r"test (.+) \.\.\. FAILED$", stripped)
     if match:
         failed_tests.append(match.group(1))
@@ -209,9 +260,17 @@ for line in lines:
     if match:
         current_test = match.group(1)
         continue
-    match = re.search(r"panicked at ([^:]+):(\d+):(\d+):", stripped)
+    match = re.search(r"panicked at ([^:]+):(\d+):(\d+):(.*)$", stripped)
     if match and current_test:
         panic_locations[current_test] = (match.group(1), int(match.group(2)), int(match.group(3)))
+        capture_name = current_test
+        capture_lines = [match.group(4).strip()] if match.group(4).strip() else []
+        continue
+    if current_test and stripped.startswith("Error:"):
+        capture_name = current_test
+        capture_lines = [stripped[len("Error:"):].strip()] if stripped[len("Error:"):].strip() else []
+        continue
+flush_capture()
 
 for name in failed_tests:
     file_name, line_no, col_no = panic_locations.get(name, (None, None, None))
@@ -228,6 +287,7 @@ for name in failed_tests:
     add({
         "level": "error",
         "code": "test_failed",
+        "message": panic_messages.get(name),
         "file": file_name,
         "line": line_no,
         "col": col_no,
@@ -272,7 +332,7 @@ fi
 
 # clippy
 if [ "$FAST" -eq 1 ]; then
-  if cargo clippy --all-targets -p "$PKG" --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
+  if cargo clippy --all-targets -p "$PKG" --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
     parse_json "$TMPDIR_WORK/clippy.json" "clippy"
     summary "clippy" "passed"
   else
@@ -281,7 +341,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "clippy" "failed"
   fi
 else
-  if cargo clippy --all-targets --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
+  if cargo clippy --all-targets --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
     parse_json "$TMPDIR_WORK/clippy.json" "clippy"
     summary "clippy" "passed"
   else
@@ -293,7 +353,7 @@ fi
 
 # test
 if [ "$FAST" -eq 1 ]; then
-  if cargo test -p "$PKG" --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
+  if cargo test -p "$PKG" --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
     parse_json "$TMPDIR_WORK/test.json" "test"
     summary "test" "passed"
   else
@@ -302,7 +362,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "test" "failed"
   fi
 else
-  if cargo test --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
+  if cargo test --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
     parse_json "$TMPDIR_WORK/test.json" "test"
     summary "test" "passed"
   else
@@ -314,7 +374,7 @@ fi
 
 # wasm check
 if [ "$FAST" -eq 1 ]; then
-  if cargo check -p "$PKG" --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
+  if cargo check -p "$PKG" --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
     parse_json "$TMPDIR_WORK/wasm.json" "rustc"
     summary "wasm-check" "passed"
   else
@@ -323,7 +383,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "wasm-check" "failed"
   fi
 else
-  if cargo check --workspace --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
+  if cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
     parse_json "$TMPDIR_WORK/wasm.json" "rustc"
     summary "wasm-check" "passed"
   else

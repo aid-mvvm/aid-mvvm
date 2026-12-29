@@ -29,9 +29,9 @@ scripts/verify.sh --fast -p aid-mvvm-core
 The checks are:
 
 - `cargo fmt --all --check`
-- `cargo clippy --all-targets --message-format=json -- -D warnings`
-- `cargo test --message-format=json`
-- `cargo check --workspace --target wasm32-unknown-unknown --message-format=json`
+- `cargo clippy --all-targets --locked --message-format=json -- -D warnings`
+- `cargo test --locked --message-format=json`
+- `cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json`
 
 In fast mode, only the selected package is checked. The script never
 rewrites files, updates lockfiles, or updates golden files.
@@ -43,12 +43,6 @@ reported as skipped.
 
 CI runs the same script on GitHub-hosted `ubuntu-latest` for pull
 requests and pushes to `main`.
-
-Later platform checks use the same command and the same structured
-diagnostic shape. TypeScript will add `tsc --noEmit --pretty false`,
-`eslint --format=json`, and `node --test --test-reporter=tap`.
-Swift and Kotlin will add structured test reports. Those checks are
-not part of this workspace yet.
 
 ## Contributing
 
