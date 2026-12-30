@@ -1,7 +1,6 @@
 use std::sync::Arc;
 
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot};
-use aid_mvvm_router::TabId;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
@@ -90,5 +89,3 @@ impl SampleApp {
         self.core.close()
     }
 }
-
-pub fn _unused_tab_id(_: Option<TabId>) {}

@@ -1,24 +1,23 @@
-use std::sync::Arc;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::cell::Cell;
 
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Store};
-use aid_mvvm_router::NavigationState;
 
 use crate::config::SampleConfig;
-use crate::navigation::project_navigation;
 use crate::reducer::SampleReducer;
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleEffect, SampleError, SampleEvent,
     SampleState,
 };
 
-struct DispatchDepthGuard<'a> {
-    depth: &'a AtomicUsize,
+thread_local! {
+    static DISPATCH_DEPTH: Cell<usize> = const { Cell::new(0) };
 }
 
-impl Drop for DispatchDepthGuard<'_> {
+struct DispatchDepthGuard;
+
+impl Drop for DispatchDepthGuard {
     fn drop(&mut self) {
-        self.depth.fetch_sub(1, Ordering::Relaxed);
+        DISPATCH_DEPTH.with(|depth| depth.set(depth.get().saturating_sub(1)));
     }
 }
 
@@ -26,7 +25,6 @@ pub struct SampleClientCore {
     store: Store<SampleReducer>,
     parser: SampleReducer,
     config: SampleConfig,
-    dispatch_depth: AtomicUsize,
 }
 
 impl SampleClientCore {
@@ -39,7 +37,6 @@ impl SampleClientCore {
             store,
             parser: reducer,
             config,
-            dispatch_depth: AtomicUsize::new(0),
         })
     }
 
@@ -64,14 +61,13 @@ impl SampleClientCore {
         self.store.active_effect_ids()
     }
 
-    fn enter_dispatch(&self) -> (DispatchDepthGuard<'_>, usize) {
-        let previous = self.dispatch_depth.fetch_add(1, Ordering::Relaxed);
-        (
-            DispatchDepthGuard {
-                depth: &self.dispatch_depth,
-            },
-            previous,
-        )
+    fn enter_dispatch(&self) -> (DispatchDepthGuard, usize) {
+        let previous = DISPATCH_DEPTH.with(|depth| {
+            let previous = depth.get();
+            depth.set(previous + 1);
+            previous
+        });
+        (DispatchDepthGuard, previous)
     }
 
     fn convert(
@@ -114,9 +110,19 @@ impl SampleClientCore {
 
     pub fn submit_api_response(
         &self,
-        _effect_id: &EffectId,
+        effect_id: &EffectId,
         response: ApiResponse,
     ) -> Result<AppDispatchOutcome, SampleError> {
+        if effect_id != &response.effect_id {
+            return Ok(AppDispatchOutcome {
+                snapshot: self.snapshot(),
+                effects: Vec::new(),
+                cancelled_effects: Vec::new(),
+                ignored: true,
+                queued: false,
+                later_errors: Vec::new(),
+            });
+        }
         let (_guard, previous) = self.enter_dispatch();
         let outcome = self.store.dispatch_api_response(&response, &self.parser)?;
         Ok(Self::convert(outcome, previous))
@@ -134,14 +140,3 @@ impl SampleClientCore {
         self.store.close_screen().cancelled_effects
     }
 }
-
-impl SampleClientCore {
-    pub fn navigation_state_from(
-        &self,
-        state: &NavigationState<crate::types::SampleRoute>,
-    ) -> AppNavigationState {
-        project_navigation(state)
-    }
-}
-
-pub type SharedSampleClientCore = Arc<SampleClientCore>;

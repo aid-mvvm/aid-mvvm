@@ -119,6 +119,13 @@ pub struct AppDispatchOutcome {
     pub effects: Vec<SampleEffect>,
     pub cancelled_effects: Vec<CancelEffect>,
     pub ignored: bool,
+    /// True only for a re-entrant call on the same thread while that thread
+    /// is already dispatching, and only when the call was not ignored.
+    /// A concurrent call from another thread that the store queues still
+    /// returns empty effects and the snapshot from the moment it was queued,
+    /// and the in-progress dispatch applies the event, but `queued` is
+    /// false for that concurrent caller. The core outcome does not say
+    /// whether a concurrent call was queued.
     pub queued: bool,
     pub later_errors: Vec<SampleError>,
 }

@@ -34,11 +34,24 @@ the single compiled library.
 
 ## Queued-event dispatch
 
-`SampleClientCore` tracks dispatch depth with an `AtomicUsize` RAII guard.
-A nested dispatch made from an observer during an active dispatch is queued
-by the core store; the nested caller receives `queued == true` and empty
-`effects`, while the first caller receives effects from both events and the
-final snapshot.
+`SampleClientCore` tracks dispatch depth with a thread-local `Cell<usize>`
+RAII guard. `queued` is true only for a re-entrant call on the same thread
+while that thread is already dispatching, and only when the call was not
+ignored. A nested dispatch made from an observer during an active dispatch
+is queued by the core store; the nested caller receives `queued == true`
+and empty `effects`, while the first caller receives effects from both
+events and the final snapshot. A concurrent call from another thread that
+the store queues still returns empty effects and the snapshot from the
+moment it was queued, and the in-progress dispatch applies the event, but
+`queued` is false for that concurrent caller. The core outcome does not say
+whether a concurrent call was queued.
+
+## API response effect id matching
+
+`SampleClientCore::submit_api_response` requires the `effect_id` argument to
+match `response.effect_id`; a mismatch returns an ignored outcome without
+calling the store. Matching responses are passed to the store, which
+ignores stale, unknown, or duplicate ids.
 
 ## What runs on Linux / CI
 

@@ -109,17 +109,14 @@ pub fn navigation_from_projection(
 ) -> Result<NavigationState<SampleRoute>, SampleError> {
     let stack = NavigationStack::from_routes(projection.active_stack.clone())?;
     let mut state = NavigationState::with_stack(stack)?;
-    // Rebuild modals; root remains a stack because supported actions never switch tabs.
-    let _ = &mut state.root;
-    state.modals = projection
-        .modals
-        .iter()
-        .map(|modal| ModalEntry {
-            stack: NavigationStack::from_routes(modal.stack.clone())
-                .unwrap_or_else(|_| NavigationStack::new(SampleRoute::Home)),
+    let mut modals = Vec::with_capacity(projection.modals.len());
+    for modal in &projection.modals {
+        modals.push(ModalEntry {
+            stack: NavigationStack::from_routes(modal.stack.clone())?,
             presentation: modal.presentation,
-        })
-        .collect();
+        });
+    }
+    state.modals = modals;
     Ok(state)
 }
 
