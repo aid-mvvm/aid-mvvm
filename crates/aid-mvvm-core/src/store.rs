@@ -35,6 +35,10 @@ pub struct DispatchOutcome<State, Effect, Error> {
     pub effects: Vec<Effect>,
     pub cancelled_effects: Vec<CancelEffect>,
     pub ignored: bool,
+    /// True when this call was enqueued because another dispatch was in progress.
+    /// False when this call ran immediately, including when it drained queued events,
+    /// and false when the outcome was ignored.
+    pub queued: bool,
     pub later_errors: Vec<StoreError<Error>>,
 }
 
@@ -212,6 +216,7 @@ impl<R: Reducer> Store<R> {
                             effects: Vec::new(),
                             cancelled_effects: Vec::new(),
                             ignored: true,
+                            queued: false,
                             later_errors: Vec::new(),
                         });
                     }
@@ -224,6 +229,7 @@ impl<R: Reducer> Store<R> {
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
                     ignored: false,
+                    queued: true,
                     later_errors: Vec::new(),
                 });
             }
@@ -306,6 +312,7 @@ impl<R: Reducer> Store<R> {
             effects,
             cancelled_effects: cancelled,
             ignored: first_skipped_stale && !any_commit,
+            queued: false,
             later_errors,
         })
     }
@@ -327,6 +334,7 @@ impl<R: Reducer> Store<R> {
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
                 ignored: true,
+                queued: false,
                 later_errors: Vec::new(),
             });
         }
@@ -353,6 +361,7 @@ impl<R: Reducer> Store<R> {
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
                 ignored: true,
+                queued: false,
                 later_errors: Vec::new(),
             });
         }
@@ -372,6 +381,7 @@ impl<R: Reducer> Store<R> {
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
                     ignored: true,
+                    queued: false,
                     later_errors: Vec::new(),
                 };
             }
@@ -393,6 +403,7 @@ impl<R: Reducer> Store<R> {
             effects: Vec::new(),
             cancelled_effects: cancelled,
             ignored: false,
+            queued: false,
             later_errors: Vec::new(),
         }
     }
