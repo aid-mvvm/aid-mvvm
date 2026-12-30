@@ -412,7 +412,7 @@ fn concurrent_dispatch_from_another_thread_is_queued_by_store()
     let outcome_b = handle_b.join().map_err(|_| "thread B panicked")??;
     assert!(outcome_b.effects.is_empty());
     assert!(!outcome_b.ignored);
-    assert!(!outcome_b.queued);
+    assert!(outcome_b.queued);
     let _ = release_tx.send(());
     let outcome_a = handle_a.join().map_err(|_| "thread A panicked")??;
     assert!(!outcome_a.queued);

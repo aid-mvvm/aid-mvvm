@@ -1,8 +1,8 @@
 # sample-client-core
 
 Standalone, generic sample client core built on `aid-mvvm-core` and
-`aid-mvvm-router`. It lives outside the framework workspace and does not
-modify either framework crate.
+`aid-mvvm-router`. It lives outside the framework workspace and depends on the
+framework crates.
 
 ## Layout
 
@@ -34,17 +34,14 @@ the single compiled library.
 
 ## Queued-event dispatch
 
-`SampleClientCore` tracks dispatch depth with a thread-local `Cell<usize>`
-RAII guard. `queued` is true only for a re-entrant call on the same thread
-while that thread is already dispatching, and only when the call was not
-ignored. A nested dispatch made from an observer during an active dispatch
-is queued by the core store; the nested caller receives `queued == true`
-and empty `effects`, while the first caller receives effects from both
-events and the final snapshot. A concurrent call from another thread that
-the store queues still returns empty effects and the snapshot from the
-moment it was queued, and the in-progress dispatch applies the event, but
-`queued` is false for that concurrent caller. The core outcome does not say
-whether a concurrent call was queued.
+`AppDispatchOutcome.queued` is copied from the core `DispatchOutcome`.
+It is true when the store queued this call because another dispatch was in
+progress, including a same-thread re-entrant dispatch from an observer and a
+cross-thread dispatch. The queued caller receives empty `effects` and the
+snapshot from the moment it was queued, while the first caller receives the
+combined effects and the final snapshot. `queued` is false when the call ran
+immediately, including when it drained other queued events, and false when
+the outcome was ignored.
 
 ## API response effect id matching
 

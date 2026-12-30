@@ -1,5 +1,3 @@
-use std::cell::Cell;
-
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Store};
 
 use crate::config::SampleConfig;
@@ -8,18 +6,6 @@ use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleEffect, SampleError, SampleEvent,
     SampleState,
 };
-
-thread_local! {
-    static DISPATCH_DEPTH: Cell<usize> = const { Cell::new(0) };
-}
-
-struct DispatchDepthGuard;
-
-impl Drop for DispatchDepthGuard {
-    fn drop(&mut self) {
-        DISPATCH_DEPTH.with(|depth| depth.set(depth.get().saturating_sub(1)));
-    }
-}
 
 pub struct SampleClientCore {
     store: Store<SampleReducer>,
@@ -61,18 +47,8 @@ impl SampleClientCore {
         self.store.active_effect_ids()
     }
 
-    fn enter_dispatch(&self) -> (DispatchDepthGuard, usize) {
-        let previous = DISPATCH_DEPTH.with(|depth| {
-            let previous = depth.get();
-            depth.set(previous + 1);
-            previous
-        });
-        (DispatchDepthGuard, previous)
-    }
-
     fn convert(
         outcome: aid_mvvm_core::DispatchOutcome<SampleState, SampleEffect, SampleError>,
-        previous_depth: usize,
     ) -> AppDispatchOutcome {
         AppDispatchOutcome {
             snapshot: AppSnapshot {
@@ -83,7 +59,7 @@ impl SampleClientCore {
             effects: outcome.effects,
             cancelled_effects: outcome.cancelled_effects,
             ignored: outcome.ignored,
-            queued: previous_depth > 0 && !outcome.ignored,
+            queued: outcome.queued,
             later_errors: outcome
                 .later_errors
                 .into_iter()
@@ -93,9 +69,8 @@ impl SampleClientCore {
     }
 
     pub fn dispatch(&self, event: SampleEvent) -> Result<AppDispatchOutcome, SampleError> {
-        let (_guard, previous) = self.enter_dispatch();
         let outcome = self.store.dispatch(event)?;
-        Ok(Self::convert(outcome, previous))
+        Ok(Self::convert(outcome))
     }
 
     pub fn submit_effect_result(
@@ -103,9 +78,8 @@ impl SampleClientCore {
         effect_id: &EffectId,
         event: SampleEvent,
     ) -> Result<AppDispatchOutcome, SampleError> {
-        let (_guard, previous) = self.enter_dispatch();
         let outcome = self.store.dispatch_effect_result(effect_id, event)?;
-        Ok(Self::convert(outcome, previous))
+        Ok(Self::convert(outcome))
     }
 
     pub fn submit_api_response(
@@ -123,9 +97,8 @@ impl SampleClientCore {
                 later_errors: Vec::new(),
             });
         }
-        let (_guard, previous) = self.enter_dispatch();
         let outcome = self.store.dispatch_api_response(&response, &self.parser)?;
-        Ok(Self::convert(outcome, previous))
+        Ok(Self::convert(outcome))
     }
 
     pub fn add_observer(&self, observer: impl Observer<SampleState> + 'static) -> ObserverId {
