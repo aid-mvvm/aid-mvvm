@@ -17,7 +17,7 @@ pub const DEFAULT_MAX_GUARD_REDIRECTS: u32 = 8;
 pub enum GuardError {
     #[error("navigation denied by guard: {reason}")]
     Denied { reason: String },
-    #[error("navigation guard redirect limit exceeded (max {max_redirects})")]
+    #[error("navigation guard redirect loop or redirect limit hit (max {max_redirects})")]
     RedirectLoop { max_redirects: u32 },
 }
 
@@ -78,20 +78,6 @@ pub trait NavigationGuard<R> {
         route: &R,
         state: &NavigationState<R>,
     ) -> NavigationGuardDecision<R>;
-}
-
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-pub struct AllowAllGuard;
-
-impl<R> NavigationGuard<R> for AllowAllGuard {
-    fn evaluate(
-        &self,
-        _coordinator_id: &CoordinatorId,
-        _route: &R,
-        _state: &NavigationState<R>,
-    ) -> NavigationGuardDecision<R> {
-        NavigationGuardDecision::Allow
-    }
 }
 
 pub fn evaluate_guards<R: Clone + PartialEq>(

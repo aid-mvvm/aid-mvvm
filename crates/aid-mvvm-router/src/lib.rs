@@ -20,7 +20,7 @@ pub use deep_link::{DeepLinkError, parse_deep_link, parse_deep_link_to_serialize
 pub use error::RouterError;
 pub use event::NavigationEvent;
 pub use guard::{
-    AllowAllGuard, DEFAULT_MAX_GUARD_REDIRECTS, GuardDecision, GuardError, NavigationGuard,
+    DEFAULT_MAX_GUARD_REDIRECTS, GuardDecision, GuardError, NavigationGuard,
     NavigationGuardDecision, evaluate_guards,
 };
 pub use reducer::{RouterEffect, RouterReducer, reduce_navigation};

@@ -79,21 +79,25 @@ pub(crate) fn percent_decode(input: &str, plus_as_space: bool) -> Result<String,
     String::from_utf8(decoded).map_err(|error| error.to_string())
 }
 
+/// Parse a deep link into a [`SerializedRoute`].
+///
+/// The parser accepts any valid scheme and host; applications that
+/// restrict schemes or hosts should check those before routing.
 pub fn parse_deep_link_to_serialized(link: &str) -> Result<SerializedRoute, DeepLinkError> {
+    let malformed = |message: String| DeepLinkError::Malformed {
+        link: link.to_string(),
+        message,
+    };
     if link.is_empty() {
-        return Err(DeepLinkError::Malformed {
-            link: link.to_string(),
-            message: "deep link must not be empty".to_string(),
-        });
+        return Err(malformed("deep link must not be empty".to_string()));
     }
     if link
         .chars()
         .any(|character| character.is_whitespace() || character.is_ascii_control())
     {
-        return Err(DeepLinkError::Malformed {
-            link: link.to_string(),
-            message: "deep link must not contain whitespace or control characters".to_string(),
-        });
+        return Err(malformed(
+            "deep link must not contain whitespace or control characters".to_string(),
+        ));
     }
     let without_fragment = match link.split_once('#') {
         Some((before, _)) => before,
@@ -117,29 +121,24 @@ pub fn parse_deep_link_to_serialized(link: &str) -> Result<SerializedRoute, Deep
             None => false,
         };
         if !valid_scheme {
-            return Err(DeepLinkError::Malformed {
-                link: link.to_string(),
-                message: format!("invalid scheme: {scheme}"),
-            });
+            return Err(malformed(format!("invalid scheme: {scheme}")));
         }
         let (authority, path_rest): (&str, &str) = match remainder.find('/') {
             Some(position) => match (remainder.get(..position), remainder.get(position..)) {
                 (Some(authority_part), Some(path_rest_part)) => (authority_part, path_rest_part),
                 _ => {
-                    return Err(DeepLinkError::Malformed {
-                        link: link.to_string(),
-                        message: "malformed deep link authority or path".to_string(),
-                    });
+                    return Err(malformed(
+                        "malformed deep link authority or path".to_string(),
+                    ));
                 }
             },
             None => (remainder, ""),
         };
         if scheme.eq_ignore_ascii_case("http") || scheme.eq_ignore_ascii_case("https") {
             if authority.is_empty() {
-                return Err(DeepLinkError::Malformed {
-                    link: link.to_string(),
-                    message: "http/https deep link requires a non-empty authority".to_string(),
-                });
+                return Err(malformed(
+                    "http/https deep link requires a non-empty authority".to_string(),
+                ));
             }
             if path_rest.is_empty() {
                 "/".to_string()
@@ -148,36 +147,32 @@ pub fn parse_deep_link_to_serialized(link: &str) -> Result<SerializedRoute, Deep
             }
         } else if authority.is_empty() {
             if path_rest.is_empty() || !path_rest.starts_with('/') {
-                return Err(DeepLinkError::Malformed {
-                    link: link.to_string(),
-                    message: "custom scheme deep link requires a path starting with '/'"
-                        .to_string(),
-                });
+                return Err(malformed(
+                    "custom scheme deep link requires a path starting with '/'".to_string(),
+                ));
             }
             path_rest.to_string()
         } else {
             format!("/{authority}{path_rest}")
         }
     } else {
-        return Err(DeepLinkError::Malformed {
-            link: link.to_string(),
-            message: "deep link must start with '/' or contain a scheme".to_string(),
-        });
+        return Err(malformed(
+            "deep link must start with '/' or contain a scheme".to_string(),
+        ));
     };
-    let path = match percent_decode(&raw_path, false) {
-        Ok(decoded) => decoded,
-        Err(message) => {
-            return Err(DeepLinkError::Malformed {
-                link: link.to_string(),
-                message,
-            });
-        }
-    };
+    let path = percent_decode(&raw_path, false).map_err(malformed)?;
     if path.is_empty() || !path.starts_with('/') {
-        return Err(DeepLinkError::Malformed {
-            link: link.to_string(),
-            message: "decoded path must start with '/'".to_string(),
-        });
+        return Err(malformed("decoded path must start with '/'".to_string()));
+    }
+    if path.starts_with("//") {
+        return Err(malformed(
+            "deep link path must not start with '//'".to_string(),
+        ));
+    }
+    if path.chars().any(char::is_control) {
+        return Err(malformed(
+            "decoded path must not contain control characters".to_string(),
+        ));
     }
     let mut params: Vec<RouteParam> = Vec::new();
     if let Some(query_string) = query
@@ -185,60 +180,29 @@ pub fn parse_deep_link_to_serialized(link: &str) -> Result<SerializedRoute, Deep
     {
         for segment in query_string.split('&') {
             if segment.is_empty() {
-                return Err(DeepLinkError::Malformed {
-                    link: link.to_string(),
-                    message: "empty query segment".to_string(),
-                });
+                return Err(malformed("empty query segment".to_string()));
             }
             let (raw_key, raw_value) = match segment.split_once('=') {
                 Some((key_part, value_part)) => (key_part, value_part),
                 None => (segment, ""),
             };
-            let key = match percent_decode(raw_key, true) {
-                Ok(decoded) => decoded,
-                Err(message) => {
-                    return Err(DeepLinkError::Malformed {
-                        link: link.to_string(),
-                        message,
-                    });
-                }
-            };
-            let value = match percent_decode(raw_value, true) {
-                Ok(decoded) => decoded,
-                Err(message) => {
-                    return Err(DeepLinkError::Malformed {
-                        link: link.to_string(),
-                        message,
-                    });
-                }
-            };
+            let key = percent_decode(raw_key, true).map_err(malformed)?;
+            let value = percent_decode(raw_value, true).map_err(malformed)?;
             if key.trim().is_empty() {
-                return Err(DeepLinkError::Malformed {
-                    link: link.to_string(),
-                    message: "query key must not be empty".to_string(),
-                });
+                return Err(malformed("query key must not be empty".to_string()));
             }
-            let param = match RouteParam::new(key, value) {
-                Ok(param) => param,
-                Err(error) => {
-                    return Err(DeepLinkError::Malformed {
-                        link: link.to_string(),
-                        message: error.to_string(),
-                    });
-                }
-            };
+            let param =
+                RouteParam::new(key, value).map_err(|error| malformed(error.to_string()))?;
             params.push(param);
         }
     }
-    match SerializedRoute::new(path, params) {
-        Ok(route) => Ok(route),
-        Err(error) => Err(DeepLinkError::Malformed {
-            link: link.to_string(),
-            message: error.to_string(),
-        }),
-    }
+    SerializedRoute::new(path, params).map_err(|error| malformed(error.to_string()))
 }
 
+/// Parse a deep link into a typed route.
+///
+/// The parser accepts any valid scheme and host; applications that
+/// restrict schemes or hosts should check those before routing.
 pub fn parse_deep_link<R: Route>(link: &str) -> Result<R, DeepLinkError> {
     let serialized = parse_deep_link_to_serialized(link)?;
     match R::from_serialized(&serialized) {

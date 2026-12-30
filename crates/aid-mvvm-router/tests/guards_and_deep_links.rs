@@ -1,9 +1,8 @@
 use aid_mvvm_router::{
-    AllowAllGuard, CoordinatorAction, CoordinatorError, CoordinatorHandler, CoordinatorId,
-    CoordinatorOutcome, CoordinatorTree, DEFAULT_MAX_GUARD_REDIRECTS, DeepLinkError, GuardDecision,
-    GuardError, NavigationEvent, NavigationGuard, NavigationGuardDecision, NavigationState, Route,
-    RouteParam, RouterError, SerializedRoute, evaluate_guards, parse_deep_link,
-    parse_deep_link_to_serialized,
+    CoordinatorAction, CoordinatorError, CoordinatorHandler, CoordinatorId, CoordinatorOutcome,
+    CoordinatorTree, DEFAULT_MAX_GUARD_REDIRECTS, DeepLinkError, GuardDecision, GuardError,
+    NavigationEvent, NavigationGuard, NavigationGuardDecision, NavigationState, Route, RouteParam,
+    RouterError, SerializedRoute, evaluate_guards, parse_deep_link, parse_deep_link_to_serialized,
 };
 use serde::{Deserialize, Serialize};
 
@@ -299,10 +298,10 @@ impl CoordinatorHandler<AppRoute> for ForwardChildHandler {
 }
 
 #[test]
-fn guards_allow_all_and_custom_allow() -> Result<(), Box<dyn std::error::Error>> {
+fn guards_empty_and_custom_allow() -> Result<(), Box<dyn std::error::Error>> {
     let root = coordinator_id("root")?;
     let state = NavigationState::with_root(AppRoute::Home);
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     assert_eq!(
         evaluate_guards(
             &root,
@@ -693,6 +692,12 @@ fn deep_link_unknown_vs_malformed() -> Result<(), Box<dyn std::error::Error>> {
         "/home?&&",
         "/home?=value",
         "/items",
+        "//example.com/home",
+        "/%2Fexample.com/home",
+        "/home%00",
+        "/home%0A",
+        "/home%7F",
+        "/home%C2%85",
     ];
     for link in malformed {
         assert!(
@@ -710,7 +715,7 @@ fn deep_link_unknown_vs_malformed() -> Result<(), Box<dyn std::error::Error>> {
 fn coordinator_route_guarded_allow_and_redirect() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = initial_tree()?;
     let mut handler = PushHandler;
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     let outcome = tree.route_guarded(
         &coordinator_id("root")?,
         AppRoute::Profile,
@@ -778,7 +783,7 @@ fn coordinator_route_guarded_unknown_coordinator() -> Result<(), Box<dyn std::er
     let mut tree = initial_tree()?;
     let mut handler = PushHandler;
     let before = tree.navigation().clone();
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     assert!(matches!(
         tree.route_guarded(
             &coordinator_id("missing")?,
@@ -802,7 +807,7 @@ fn coordinator_route_guarded_forwards_child_to_parent() -> Result<(), Box<dyn st
         Vec::new(),
         &mut handler,
     )?;
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     let outcome = tree.route_guarded(
         &coordinator_id("child")?,
         AppRoute::Profile,
@@ -824,7 +829,7 @@ fn coordinator_route_guarded_forwards_child_to_parent() -> Result<(), Box<dyn st
 fn coordinator_route_deep_link_allow_and_redirect() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = initial_tree()?;
     let mut handler = PushHandler;
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     tree.route_deep_link(
         &coordinator_id("root")?,
         "/items?id=42",
@@ -873,7 +878,7 @@ fn coordinator_route_deep_link_unknown_and_malformed_roll_back()
     let mut tree = initial_tree()?;
     let mut handler = PushHandler;
     let before = tree.navigation().clone();
-    let guards: Vec<&dyn NavigationGuard<AppRoute>> = vec![&AllowAllGuard];
+    let guards: Vec<&dyn NavigationGuard<AppRoute>> = Vec::new();
     assert!(matches!(
         tree.route_deep_link(&coordinator_id("root")?, "/unknown", &mut handler, &guards),
         Err(CoordinatorError::DeepLink {

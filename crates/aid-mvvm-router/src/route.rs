@@ -93,6 +93,11 @@ impl SerializedRoute {
 
 pub trait Route: Clone + PartialEq + Eq + Serialize + DeserializeOwned {
     fn to_serialized(&self) -> SerializedRoute;
+    /// Deserialize a route from its serialized form.
+    ///
+    /// Implementations should return `RouterError::UnknownRoute` for
+    /// unrecognized paths and `RouterError::RouteDeserializationFailed`
+    /// for bad parameters.
     fn from_serialized(serialized: &SerializedRoute) -> Result<Self, RouterError>;
 }
 
