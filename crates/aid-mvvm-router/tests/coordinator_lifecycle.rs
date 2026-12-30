@@ -1,8 +1,7 @@
 use aid_mvvm_router::{
     CoordinatorAction, CoordinatorError, CoordinatorFinishReason, CoordinatorHandler,
-    CoordinatorId, CoordinatorInfo, CoordinatorOutcome, CoordinatorStatus, CoordinatorTree,
-    NavigationEvent, NavigationState, Route, RouteDispatchDecision, RouteInterceptor, RouteParam,
-    RouterError, SerializedRoute,
+    CoordinatorId, CoordinatorInfo, CoordinatorOutcome, CoordinatorTree, NavigationEvent,
+    NavigationState, Route, RouteParam, RouterError, SerializedRoute,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
@@ -266,29 +265,83 @@ impl CoordinatorHandler<AppRoute> for FinishActionHandler {
     }
 }
 
-struct RewriteInterceptor;
+struct RecordingFinishHandler {
+    calls: Vec<(String, String, CoordinatorFinishReason)>,
+}
 
-impl RouteInterceptor<AppRoute> for RewriteInterceptor {
-    fn before_route(
+impl CoordinatorHandler<AppRoute> for RecordingFinishHandler {
+    fn handle_route(
         &mut self,
-        _target_coordinator: &CoordinatorId,
-        _route: AppRoute,
+        _coordinator_id: &CoordinatorId,
+        _route: &AppRoute,
         _state: &NavigationState<AppRoute>,
-    ) -> Result<RouteDispatchDecision<AppRoute>, CoordinatorError> {
-        Ok(RouteDispatchDecision::Proceed(AppRoute::Settings))
+    ) -> Result<CoordinatorAction<AppRoute>, CoordinatorError> {
+        Ok(CoordinatorAction::NoOp)
+    }
+
+    fn on_child_finished(
+        &mut self,
+        parent_id: &CoordinatorId,
+        child_id: &CoordinatorId,
+        reason: &CoordinatorFinishReason,
+        _state: &NavigationState<AppRoute>,
+    ) -> Result<Vec<NavigationEvent<AppRoute>>, CoordinatorError> {
+        self.calls.push((
+            parent_id.as_str().to_string(),
+            child_id.as_str().to_string(),
+            *reason,
+        ));
+        Ok(vec![NavigationEvent::Push {
+            route: match child_id.as_str() {
+                "c" | "d" => AppRoute::Feed,
+                _ => AppRoute::Settings,
+            },
+        }])
     }
 }
 
-struct FailingInterceptor;
+struct FailingCascadeHandler;
 
-impl RouteInterceptor<AppRoute> for FailingInterceptor {
-    fn before_route(
+impl CoordinatorHandler<AppRoute> for FailingCascadeHandler {
+    fn handle_route(
         &mut self,
-        _target_coordinator: &CoordinatorId,
-        _route: AppRoute,
+        _coordinator_id: &CoordinatorId,
+        _route: &AppRoute,
         _state: &NavigationState<AppRoute>,
-    ) -> Result<RouteDispatchDecision<AppRoute>, CoordinatorError> {
-        Err(CoordinatorError::EmptyCoordinatorId)
+    ) -> Result<CoordinatorAction<AppRoute>, CoordinatorError> {
+        Ok(CoordinatorAction::NoOp)
+    }
+
+    fn on_child_finished(
+        &mut self,
+        _parent_id: &CoordinatorId,
+        child_id: &CoordinatorId,
+        _reason: &CoordinatorFinishReason,
+        _state: &NavigationState<AppRoute>,
+    ) -> Result<Vec<NavigationEvent<AppRoute>>, CoordinatorError> {
+        if child_id.as_str() == "a" {
+            Err(CoordinatorError::EmptyCoordinatorId)
+        } else {
+            Ok(vec![NavigationEvent::Push {
+                route: AppRoute::Feed,
+            }])
+        }
+    }
+}
+
+struct ParentFinishedHandler;
+
+impl CoordinatorHandler<AppRoute> for ParentFinishedHandler {
+    fn handle_route(
+        &mut self,
+        _coordinator_id: &CoordinatorId,
+        _route: &AppRoute,
+        _state: &NavigationState<AppRoute>,
+    ) -> Result<CoordinatorAction<AppRoute>, CoordinatorError> {
+        Ok(CoordinatorAction::Finish {
+            reason: CoordinatorFinishReason::ParentFinished,
+            events: Vec::new(),
+        })
     }
 }
 
@@ -307,7 +360,6 @@ fn root_creation() -> Result<(), Box<dyn std::error::Error>> {
     let tree = make_tree()?;
     assert_eq!(tree.root_id().as_str(), "root");
     assert_eq!(tree.coordinators().len(), 1);
-    assert_eq!(tree.active_coordinators().len(), 1);
     assert_eq!(tree.parent_of(tree.root_id()), None);
     assert!(tree.children_of(tree.root_id()).is_empty());
     assert_eq!(top(&tree)?, &AppRoute::Home);
@@ -346,12 +398,14 @@ fn start_child_and_grandchild_via_start_child() -> Result<(), Box<dyn std::error
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
     let grandchild = coordinator_id("grandchild")?;
+    let mut handler = NoOpHandler;
     let outcome = tree.start_child(
         &root,
         child.clone(),
         vec![NavigationEvent::Push {
             route: AppRoute::Feed,
         }],
+        &mut handler,
     )?;
     assert_eq!(
         outcome,
@@ -366,6 +420,7 @@ fn start_child_and_grandchild_via_start_child() -> Result<(), Box<dyn std::error
         vec![NavigationEvent::Push {
             route: AppRoute::Settings,
         }],
+        &mut handler,
     )?;
     assert_eq!(
         outcome,
@@ -375,7 +430,6 @@ fn start_child_and_grandchild_via_start_child() -> Result<(), Box<dyn std::error
         }
     );
     assert_eq!(tree.coordinators().len(), 3);
-    assert_eq!(tree.active_coordinators().len(), 3);
     assert_eq!(tree.children_of(&root).len(), 1);
     assert_eq!(tree.children_of(&child).len(), 1);
     assert_eq!(tree.parent_of(&grandchild), Some(&child));
@@ -408,7 +462,6 @@ fn start_child_and_grandchild_via_action() -> Result<(), Box<dyn std::error::Err
         }
     );
     assert_eq!(tree.coordinators().len(), 3);
-    assert_eq!(tree.active_coordinators().len(), 3);
     assert_eq!(tree.children_of(&root).len(), 1);
     assert_eq!(tree.children_of(&child).len(), 1);
     assert_eq!(tree.parent_of(&grandchild), Some(&child));
@@ -434,7 +487,7 @@ fn start_child_action_applies_on_child_started_follow_up() -> Result<(), Box<dyn
         stack_routes(&tree)?,
         vec![AppRoute::Home, AppRoute::Feed, AppRoute::Settings]
     );
-    assert_eq!(tree.active_coordinators().len(), 2);
+    assert_eq!(tree.coordinators().len(), 2);
     Ok(())
 }
 
@@ -442,12 +495,14 @@ fn start_child_action_applies_on_child_started_follow_up() -> Result<(), Box<dyn
 fn start_child_empty_id_returns_error() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
+    let mut handler = NoOpHandler;
     let result = tree.start_child(
         &root,
         CoordinatorId {
             value: String::new(),
         },
         Vec::new(),
+        &mut handler,
     );
     assert_eq!(result, Err(CoordinatorError::EmptyCoordinatorId));
     Ok(())
@@ -457,8 +512,9 @@ fn start_child_empty_id_returns_error() -> Result<(), Box<dyn std::error::Error>
 fn start_child_duplicate_id_returns_error() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
-    tree.start_child(&root, coordinator_id("child")?, Vec::new())?;
-    let result = tree.start_child(&root, coordinator_id("child")?, Vec::new());
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, coordinator_id("child")?, Vec::new(), &mut handler)?;
+    let result = tree.start_child(&root, coordinator_id("child")?, Vec::new(), &mut handler);
     assert_eq!(
         result,
         Err(CoordinatorError::DuplicateCoordinatorId {
@@ -471,10 +527,12 @@ fn start_child_duplicate_id_returns_error() -> Result<(), Box<dyn std::error::Er
 #[test]
 fn start_child_unknown_parent_returns_error() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
+    let mut handler = NoOpHandler;
     let result = tree.start_child(
         &coordinator_id("missing")?,
         coordinator_id("child")?,
         Vec::new(),
+        &mut handler,
     );
     assert_eq!(
         result,
@@ -486,22 +544,28 @@ fn start_child_unknown_parent_returns_error() -> Result<(), Box<dyn std::error::
 }
 
 #[test]
-fn start_child_inactive_parent_returns_error() -> Result<(), Box<dyn std::error::Error>> {
+fn start_child_finished_parent_returns_unknown_coordinator()
+-> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
     let mut handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut handler)?;
     tree.finish(
         &child,
         CoordinatorFinishReason::Completed,
         Vec::new(),
         &mut handler,
     )?;
-    let result = tree.start_child(&child, coordinator_id("grandchild")?, Vec::new());
+    let result = tree.start_child(
+        &child,
+        coordinator_id("grandchild")?,
+        Vec::new(),
+        &mut handler,
+    );
     assert_eq!(
         result,
-        Err(CoordinatorError::CoordinatorNotActive {
+        Err(CoordinatorError::UnknownCoordinator {
             coordinator_id: "child".to_string(),
         })
     );
@@ -512,7 +576,13 @@ fn start_child_inactive_parent_returns_error() -> Result<(), Box<dyn std::error:
 fn start_child_failed_navigation_rolls_back() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
-    let result = tree.start_child(&root, coordinator_id("child")?, vec![NavigationEvent::Pop]);
+    let mut handler = NoOpHandler;
+    let result = tree.start_child(
+        &root,
+        coordinator_id("child")?,
+        vec![NavigationEvent::Pop],
+        &mut handler,
+    );
     assert_eq!(
         result,
         Err(CoordinatorError::Router {
@@ -575,7 +645,8 @@ fn route_forwards_child_to_parent() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
+    let mut start_handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut start_handler)?;
     let mut handler = ForwardingHandler;
     let outcome = tree.route(&child, AppRoute::Feed, &mut handler)?;
     assert_eq!(
@@ -595,8 +666,9 @@ fn route_forwards_grandchild_to_root() -> Result<(), Box<dyn std::error::Error>>
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
     let grandchild = coordinator_id("grandchild")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
-    tree.start_child(&child, grandchild.clone(), Vec::new())?;
+    let mut start_handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut start_handler)?;
+    tree.start_child(&child, grandchild.clone(), Vec::new(), &mut start_handler)?;
     let mut handler = ForwardingHandler;
     let outcome = tree.route(&grandchild, AppRoute::Feed, &mut handler)?;
     assert_eq!(
@@ -631,7 +703,8 @@ fn finish_child_via_finish_applies_on_child_finished_hook() -> Result<(), Box<dy
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
+    let mut start_handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut start_handler)?;
     tree.apply_event(NavigationEvent::Push {
         route: AppRoute::Feed,
     })?;
@@ -651,11 +724,8 @@ fn finish_child_via_finish_applies_on_child_finished_hook() -> Result<(), Box<dy
         }
     );
     assert_eq!(top(&tree)?, &AppRoute::Settings);
-    assert_eq!(
-        tree.coordinator(&child).map(|info| info.status),
-        Some(CoordinatorStatus::Finished)
-    );
-    assert_eq!(tree.active_coordinators().len(), 1);
+    assert!(tree.coordinator(&child).is_none());
+    assert_eq!(tree.coordinators().len(), 1);
     Ok(())
 }
 
@@ -664,7 +734,8 @@ fn finish_child_via_action() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
+    let mut start_handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut start_handler)?;
     tree.apply_event(NavigationEvent::Push {
         route: AppRoute::Feed,
     })?;
@@ -679,10 +750,7 @@ fn finish_child_via_action() -> Result<(), Box<dyn std::error::Error>> {
         }
     );
     assert_eq!(top(&tree)?, &AppRoute::Settings);
-    assert_eq!(
-        tree.coordinator(&child).map(|info| info.status),
-        Some(CoordinatorStatus::Finished)
-    );
+    assert!(tree.coordinator(&child).is_none());
     Ok(())
 }
 
@@ -693,10 +761,10 @@ fn finishing_parent_finishes_descendants_post_order() -> Result<(), Box<dyn std:
     let a = coordinator_id("a")?;
     let b = coordinator_id("b")?;
     let c = coordinator_id("c")?;
-    tree.start_child(&root, a.clone(), Vec::new())?;
-    tree.start_child(&a, b.clone(), Vec::new())?;
-    tree.start_child(&b, c.clone(), Vec::new())?;
     let mut handler = NoOpHandler;
+    tree.start_child(&root, a.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&a, b.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&b, c.clone(), Vec::new(), &mut handler)?;
     let outcome = tree.finish(
         &a,
         CoordinatorFinishReason::Completed,
@@ -711,8 +779,7 @@ fn finishing_parent_finishes_descendants_post_order() -> Result<(), Box<dyn std:
             finished_children: vec![c.clone(), b.clone()],
         }
     );
-    assert_eq!(tree.active_coordinators().len(), 1);
-    assert_eq!(tree.coordinators().len(), 4);
+    assert_eq!(tree.coordinators().len(), 1);
     Ok(())
 }
 
@@ -723,10 +790,10 @@ fn finishing_parent_skips_already_finished_descendants() -> Result<(), Box<dyn s
     let a = coordinator_id("a")?;
     let b = coordinator_id("b")?;
     let c = coordinator_id("c")?;
-    tree.start_child(&root, a.clone(), Vec::new())?;
-    tree.start_child(&a, b.clone(), Vec::new())?;
-    tree.start_child(&b, c.clone(), Vec::new())?;
     let mut handler = NoOpHandler;
+    tree.start_child(&root, a.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&a, b.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&b, c.clone(), Vec::new(), &mut handler)?;
     tree.finish(
         &b,
         CoordinatorFinishReason::Completed,
@@ -747,7 +814,7 @@ fn finishing_parent_skips_already_finished_descendants() -> Result<(), Box<dyn s
             finished_children: Vec::new(),
         }
     );
-    assert_eq!(tree.active_coordinators().len(), 1);
+    assert_eq!(tree.coordinators().len(), 1);
     Ok(())
 }
 
@@ -772,12 +839,12 @@ fn finish_root_returns_cannot_finish_root() -> Result<(), Box<dyn std::error::Er
 }
 
 #[test]
-fn finish_already_finished_returns_not_active() -> Result<(), Box<dyn std::error::Error>> {
+fn finish_already_finished_returns_unknown_coordinator() -> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
     let mut handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut handler)?;
     tree.finish(
         &child,
         CoordinatorFinishReason::Completed,
@@ -792,7 +859,7 @@ fn finish_already_finished_returns_not_active() -> Result<(), Box<dyn std::error
     );
     assert_eq!(
         result,
-        Err(CoordinatorError::CoordinatorNotActive {
+        Err(CoordinatorError::UnknownCoordinator {
             coordinator_id: "child".to_string(),
         })
     );
@@ -800,12 +867,13 @@ fn finish_already_finished_returns_not_active() -> Result<(), Box<dyn std::error
 }
 
 #[test]
-fn route_to_finished_coordinator_returns_not_active() -> Result<(), Box<dyn std::error::Error>> {
+fn route_to_finished_coordinator_returns_unknown_coordinator()
+-> Result<(), Box<dyn std::error::Error>> {
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
     let mut finish_handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut finish_handler)?;
     tree.finish(
         &child,
         CoordinatorFinishReason::Completed,
@@ -816,7 +884,7 @@ fn route_to_finished_coordinator_returns_not_active() -> Result<(), Box<dyn std:
     let result = tree.route(&child, AppRoute::Feed, &mut handler);
     assert_eq!(
         result,
-        Err(CoordinatorError::CoordinatorNotActive {
+        Err(CoordinatorError::UnknownCoordinator {
             coordinator_id: "child".to_string(),
         })
     );
@@ -828,8 +896,8 @@ fn finish_failed_cleanup_rolls_back() -> Result<(), Box<dyn std::error::Error>> 
     let mut tree = make_tree()?;
     let root = coordinator_id("root")?;
     let child = coordinator_id("child")?;
-    tree.start_child(&root, child.clone(), Vec::new())?;
     let mut handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut handler)?;
     let result = tree.finish(
         &child,
         CoordinatorFinishReason::Completed,
@@ -843,54 +911,19 @@ fn finish_failed_cleanup_rolls_back() -> Result<(), Box<dyn std::error::Error>> 
         })
     );
     assert_eq!(
-        tree.coordinator(&child).map(|info| info.status),
-        Some(CoordinatorStatus::Active)
+        tree.coordinator(&child).map(|info| info.id),
+        Some(child.clone())
     );
     assert_eq!(top(&tree)?, &AppRoute::Home);
-    Ok(())
-}
-
-#[test]
-fn interceptor_rewrites_route_before_dispatch() -> Result<(), Box<dyn std::error::Error>> {
-    let mut tree = make_tree()?;
-    let root = coordinator_id("root")?;
-    let mut handler = PushHandler;
-    let mut interceptor = RewriteInterceptor;
-    let outcome =
-        tree.route_with_interceptor(&root, AppRoute::Feed, &mut handler, &mut interceptor)?;
-    assert_eq!(
-        outcome,
-        CoordinatorOutcome::Handled {
-            handled_by: root.clone(),
-            forwarded_from: None,
-        }
-    );
-    assert_eq!(top(&tree)?, &AppRoute::Settings);
-    Ok(())
-}
-
-#[test]
-fn interceptor_error_leaves_state_unchanged() -> Result<(), Box<dyn std::error::Error>> {
-    let mut tree = make_tree()?;
-    let root = coordinator_id("root")?;
-    let mut handler = PushHandler;
-    let mut interceptor = FailingInterceptor;
-    let result = tree.route_with_interceptor(&root, AppRoute::Feed, &mut handler, &mut interceptor);
-    assert_eq!(result, Err(CoordinatorError::EmptyCoordinatorId));
-    assert_eq!(top(&tree)?, &AppRoute::Home);
-    assert_eq!(tree.coordinators().len(), 1);
     Ok(())
 }
 
 #[test]
 fn coordinator_boundary_types_json_round_trip() -> Result<(), Box<dyn std::error::Error>> {
     assert_json_round_trip(CoordinatorId::new("root")?)?;
-    assert_json_round_trip(CoordinatorStatus::Active)?;
-    assert_json_round_trip(CoordinatorStatus::Finished)?;
     assert_json_round_trip(CoordinatorInfo {
         id: CoordinatorId::new("child")?,
         parent_id: Some(CoordinatorId::new("root")?),
-        status: CoordinatorStatus::Active,
     })?;
     assert_json_round_trip(CoordinatorFinishReason::Completed)?;
     assert_json_round_trip(CoordinatorFinishReason::Cancelled)?;
@@ -914,9 +947,6 @@ fn coordinator_boundary_types_json_round_trip() -> Result<(), Box<dyn std::error
     assert_json_round_trip(CoordinatorError::UnknownCoordinator {
         coordinator_id: "missing".to_string(),
     })?;
-    assert_json_round_trip(CoordinatorError::CoordinatorNotActive {
-        coordinator_id: "child".to_string(),
-    })?;
     assert_json_round_trip(CoordinatorError::CannotFinishRoot {
         coordinator_id: "root".to_string(),
     })?;
@@ -926,5 +956,268 @@ fn coordinator_boundary_types_json_round_trip() -> Result<(), Box<dyn std::error
     assert_json_round_trip(CoordinatorError::Router {
         error: RouterError::CannotPopRoot,
     })?;
+    Ok(())
+}
+
+#[test]
+fn finished_coordinator_id_can_be_started_again() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let checkout = coordinator_id("checkout")?;
+    let nested = coordinator_id("nested")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, checkout.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&checkout, nested.clone(), Vec::new(), &mut handler)?;
+    tree.finish(
+        &checkout,
+        CoordinatorFinishReason::Completed,
+        Vec::new(),
+        &mut handler,
+    )?;
+    assert!(tree.coordinator(&checkout).is_none());
+    assert!(tree.coordinator(&nested).is_none());
+    tree.start_child(&root, checkout.clone(), Vec::new(), &mut handler)?;
+    assert!(tree.coordinator(&checkout).is_some());
+    assert!(tree.coordinator(&nested).is_none());
+    assert!(
+        tree.children_of(&root)
+            .iter()
+            .any(|info| info.id == checkout)
+    );
+    Ok(())
+}
+
+#[test]
+fn direct_start_child_runs_on_child_started() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let mut handler = StartChildHandler;
+    let outcome = tree.start_child(
+        &root,
+        coordinator_id("child")?,
+        vec![NavigationEvent::Push {
+            route: AppRoute::Feed,
+        }],
+        &mut handler,
+    )?;
+    assert_eq!(
+        outcome,
+        CoordinatorOutcome::Started {
+            coordinator_id: coordinator_id("child")?,
+            parent_id: Some(root.clone()),
+        }
+    );
+    assert_eq!(
+        stack_routes(&tree)?,
+        vec![AppRoute::Home, AppRoute::Feed, AppRoute::Settings]
+    );
+    Ok(())
+}
+
+#[test]
+fn cascading_finish_runs_descendant_hooks_in_post_order() -> Result<(), Box<dyn std::error::Error>>
+{
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let a = coordinator_id("a")?;
+    let b = coordinator_id("b")?;
+    let c = coordinator_id("c")?;
+    let d = coordinator_id("d")?;
+    let mut start_handler = NoOpHandler;
+    tree.start_child(&root, a.clone(), Vec::new(), &mut start_handler)?;
+    tree.start_child(&a, b.clone(), Vec::new(), &mut start_handler)?;
+    tree.start_child(&b, c.clone(), Vec::new(), &mut start_handler)?;
+    tree.start_child(&a, d.clone(), Vec::new(), &mut start_handler)?;
+    tree.apply_event(NavigationEvent::Push {
+        route: AppRoute::Feed,
+    })?;
+    tree.apply_event(NavigationEvent::Push {
+        route: AppRoute::Settings,
+    })?;
+    let mut handler = RecordingFinishHandler { calls: Vec::new() };
+    let outcome = tree.finish(
+        &a,
+        CoordinatorFinishReason::Cancelled,
+        Vec::new(),
+        &mut handler,
+    )?;
+    assert_eq!(
+        outcome,
+        CoordinatorOutcome::Finished {
+            coordinator_id: a.clone(),
+            reason: CoordinatorFinishReason::Cancelled,
+            finished_children: vec![c.clone(), b.clone(), d.clone()],
+        }
+    );
+    assert_eq!(
+        handler.calls,
+        vec![
+            (
+                "b".to_string(),
+                "c".to_string(),
+                CoordinatorFinishReason::ParentFinished
+            ),
+            (
+                "a".to_string(),
+                "b".to_string(),
+                CoordinatorFinishReason::ParentFinished
+            ),
+            (
+                "a".to_string(),
+                "d".to_string(),
+                CoordinatorFinishReason::ParentFinished
+            ),
+            (
+                "root".to_string(),
+                "a".to_string(),
+                CoordinatorFinishReason::Cancelled
+            ),
+        ]
+    );
+    assert_eq!(
+        stack_routes(&tree)?,
+        vec![
+            AppRoute::Home,
+            AppRoute::Feed,
+            AppRoute::Settings,
+            AppRoute::Feed,
+            AppRoute::Settings,
+            AppRoute::Feed,
+            AppRoute::Settings,
+        ]
+    );
+    assert_eq!(tree.coordinators().len(), 1);
+    Ok(())
+}
+
+#[test]
+fn cascade_hook_failure_rolls_back() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let a = coordinator_id("a")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, a.clone(), Vec::new(), &mut handler)?;
+    tree.start_child(&a, coordinator_id("b")?, Vec::new(), &mut handler)?;
+    tree.start_child(
+        &coordinator_id("b")?,
+        coordinator_id("c")?,
+        Vec::new(),
+        &mut handler,
+    )?;
+    let before = tree.clone();
+    let mut failing = FailingCascadeHandler;
+    let result = tree.finish(
+        &a,
+        CoordinatorFinishReason::Completed,
+        Vec::new(),
+        &mut failing,
+    );
+    assert_eq!(result, Err(CoordinatorError::EmptyCoordinatorId));
+    assert_eq!(tree, before);
+    Ok(())
+}
+
+#[test]
+fn parent_finished_reason_is_reserved() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let child = coordinator_id("child")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut handler)?;
+    let before = tree.clone();
+    let result = tree.finish(
+        &child,
+        CoordinatorFinishReason::ParentFinished,
+        Vec::new(),
+        &mut handler,
+    );
+    assert_eq!(result, Err(CoordinatorError::ReservedFinishReason));
+    assert_eq!(tree, before);
+    let mut route_handler = ParentFinishedHandler;
+    let result = tree.route(&child, AppRoute::Feed, &mut route_handler);
+    assert_eq!(result, Err(CoordinatorError::ReservedFinishReason));
+    assert_eq!(tree, before);
+    Ok(())
+}
+
+#[test]
+fn coordinator_tree_json_round_trip_continues() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, coordinator_id("child")?, Vec::new(), &mut handler)?;
+    let json = serde_json::to_string(&tree)?;
+    let mut restored: CoordinatorTree<AppRoute> = serde_json::from_str(&json)?;
+    assert_eq!(restored, tree);
+    assert_eq!(top(&restored)?, &AppRoute::Home);
+    let mut push_handler = PushHandler;
+    let outcome = restored.route(&root, AppRoute::Feed, &mut push_handler)?;
+    assert_eq!(
+        outcome,
+        CoordinatorOutcome::Handled {
+            handled_by: root.clone(),
+            forwarded_from: None,
+        }
+    );
+    assert_eq!(top(&restored)?, &AppRoute::Feed);
+    Ok(())
+}
+
+#[test]
+fn deserialization_rejects_invalid_trees() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, coordinator_id("a")?, Vec::new(), &mut handler)?;
+    tree.start_child(
+        &coordinator_id("a")?,
+        coordinator_id("b")?,
+        Vec::new(),
+        &mut handler,
+    )?;
+    let base = serde_json::to_value(&tree)?;
+    let mut cases: Vec<serde_json::Value> = Vec::new();
+    let mut value = base.clone();
+    value["nodes"][1]["parent_id"] = serde_json::json!(null);
+    cases.push(value);
+    let mut value = base.clone();
+    value["nodes"][0]["parent_id"] = serde_json::json!({"value": "a"});
+    value["nodes"][1]["parent_id"] = serde_json::json!({"value": "root"});
+    cases.push(value);
+    let mut value = base.clone();
+    value["nodes"][1]["parent_id"] = serde_json::json!({"value": "missing"});
+    cases.push(value);
+    let mut value = base.clone();
+    value["nodes"][1]["parent_id"] = serde_json::json!({"value": "b"});
+    value["nodes"][2]["parent_id"] = serde_json::json!({"value": "a"});
+    cases.push(value);
+    let mut value = base.clone();
+    let duplicate = value["nodes"][1]["id"].clone();
+    value["nodes"][2]["id"] = duplicate;
+    cases.push(value);
+    let mut value = base.clone();
+    let other = value["nodes"][1]["id"].clone();
+    value["root_id"] = other;
+    cases.push(value);
+    for value in cases {
+        assert!(serde_json::from_value::<CoordinatorTree<AppRoute>>(value).is_err());
+    }
+    Ok(())
+}
+
+#[test]
+fn apply_event_back_pops_but_keeps_child_coordinator() -> Result<(), Box<dyn std::error::Error>> {
+    let mut tree = make_tree()?;
+    let root = coordinator_id("root")?;
+    let child = coordinator_id("child")?;
+    let mut handler = NoOpHandler;
+    tree.start_child(&root, child.clone(), Vec::new(), &mut handler)?;
+    tree.apply_event(NavigationEvent::Push {
+        route: AppRoute::Feed,
+    })?;
+    tree.apply_event(NavigationEvent::Back)?;
+    assert_eq!(top(&tree)?, &AppRoute::Home);
+    assert!(tree.coordinator(&child).is_some());
+    assert_eq!(tree.coordinators().len(), 2);
     Ok(())
 }
