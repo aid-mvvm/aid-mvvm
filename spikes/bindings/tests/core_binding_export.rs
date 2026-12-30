@@ -2,10 +2,13 @@
 //! Verifies library-mode UniFFI binding generation exports core boundary types.
 //! Fails if the compiled cdylib is missing instead of falling back to source mode.
 
-use aid_mvvm_bindings_spike::{CoreBoundaryBundle, echo_core_bundle};
+use aid_mvvm_bindings_spike::{
+    CoreBoundaryBundle, RouterBoundaryBundle, echo_core_bundle, echo_router_bundle,
+};
 use aid_mvvm_core::{
     ApiMethod, ApiRequest, ApiResponse, CancelEffect, CoreError, EffectId, Header, ObserverId,
 };
+use aid_mvvm_router::{ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId};
 use camino::Utf8PathBuf;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -296,7 +299,7 @@ fn find_generated_file(dir: &Path, file_name: &str) -> Option<PathBuf> {
     None
 }
 
-fn generate_bindings(language: TargetLanguage) -> Result<(String, String), Box<dyn Error>> {
+fn generate_bindings(language: TargetLanguage) -> Result<(String, String, String), Box<dyn Error>> {
     let cdylib = cdylib_path()?;
     let source = Utf8PathBuf::from_path_buf(cdylib).map_err(|_| "non-UTF-8 path")?;
     let temp_dir = tempfile::TempDir::new()?;
@@ -310,18 +313,29 @@ fn generate_bindings(language: TargetLanguage) -> Result<(String, String), Box<d
         ..Default::default()
     };
     uniffi_bindgen::bindings::generate(options)?;
-    let (core_file, spike_file) = match language {
-        TargetLanguage::Swift => ("aid_mvvm_core.swift", "aid_mvvm_bindings_spike.swift"),
-        TargetLanguage::Kotlin => ("aid_mvvm_core.kt", "aid_mvvm_bindings_spike.kt"),
+    let (core_file, router_file, spike_file) = match language {
+        TargetLanguage::Swift => (
+            "aid_mvvm_core.swift",
+            "aid_mvvm_router.swift",
+            "aid_mvvm_bindings_spike.swift",
+        ),
+        TargetLanguage::Kotlin => (
+            "aid_mvvm_core.kt",
+            "aid_mvvm_router.kt",
+            "aid_mvvm_bindings_spike.kt",
+        ),
         _ => return Err("unsupported target language".into()),
     };
     let core_path = find_generated_file(temp_dir.path(), core_file)
         .ok_or_else(|| format!("no generated file named {core_file} was found"))?;
+    let router_path = find_generated_file(temp_dir.path(), router_file)
+        .ok_or_else(|| format!("no generated file named {router_file} was found"))?;
     let spike_path = find_generated_file(temp_dir.path(), spike_file)
         .ok_or_else(|| format!("no generated file named {spike_file} was found"))?;
     let core = std::fs::read_to_string(core_path)?;
+    let router = std::fs::read_to_string(router_path)?;
     let spike = std::fs::read_to_string(spike_path)?;
-    Ok((core, spike))
+    Ok((core, router, spike))
 }
 
 fn assert_contains_all(content: &str, needles: &[&str]) {
@@ -365,9 +379,16 @@ const CORE_BUNDLE_TYPES: &[&str] = &[
     "ObserverId",
 ];
 
+const ROUTER_BUNDLE_TYPES: &[&str] = &[
+    "RouteParam",
+    "SerializedRoute",
+    "TabId",
+    "ModalPresentation",
+];
+
 #[test]
 fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Box<dyn Error>> {
-    let (core, spike) = generate_bindings(TargetLanguage::Swift)?;
+    let (core, router, spike) = generate_bindings(TargetLanguage::Swift)?;
     assert!(!core.is_empty(), "generated Swift core bindings were empty");
     assert_contains_all(
         &core,
@@ -393,12 +414,33 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
     let bundle = extract_declaration(&spike, "struct CoreBoundaryBundle")
         .ok_or("generated Swift spike bindings missing CoreBoundaryBundle declaration")?;
     assert_contains_all(&bundle, CORE_BUNDLE_TYPES);
+    assert!(
+        !router.is_empty(),
+        "generated Swift router bindings were empty"
+    );
+    assert_contains_all(
+        &router,
+        &[
+            "struct RouteParam",
+            "struct SerializedRoute",
+            "struct TabId",
+            "enum ModalPresentation",
+            "enum RouterError",
+        ],
+    );
+    assert_contains_all(
+        &spike,
+        &["struct RouterBoundaryBundle", "func echoRouterBundle"],
+    );
+    let router_bundle = extract_declaration(&spike, "struct RouterBoundaryBundle")
+        .ok_or("generated Swift spike bindings missing RouterBoundaryBundle declaration")?;
+    assert_contains_all(&router_bundle, ROUTER_BUNDLE_TYPES);
     Ok(())
 }
 
 #[test]
 fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), Box<dyn Error>> {
-    let (core, spike) = generate_bindings(TargetLanguage::Kotlin)?;
+    let (core, router, spike) = generate_bindings(TargetLanguage::Kotlin)?;
     assert!(
         !core.is_empty(),
         "generated Kotlin core bindings were empty"
@@ -437,6 +479,37 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
     let bundle = extract_declaration(&spike, "data class CoreBoundaryBundle")
         .ok_or("generated Kotlin spike bindings missing CoreBoundaryBundle declaration")?;
     assert_contains_all(&bundle, CORE_BUNDLE_TYPES);
+    assert!(
+        !router.is_empty(),
+        "generated Kotlin router bindings were empty"
+    );
+    assert_contains_all(
+        &router,
+        &[
+            "data class RouteParam",
+            "data class SerializedRoute",
+            "data class TabId",
+            "enum class ModalPresentation",
+        ],
+    );
+    assert!(
+        router.contains("sealed class RouterException")
+            || router.contains("sealed interface RouterException"),
+        "generated Kotlin router bindings missing RouterException sealed type"
+    );
+    assert_contains_all(
+        &spike,
+        &["data class RouterBoundaryBundle", "fun `echoRouterBundle`"],
+    );
+    assert!(
+        spike
+            .lines()
+            .any(|line| line.starts_with("import uniffi.aid_mvvm_router.")),
+        "generated Kotlin spike bindings missing router import"
+    );
+    let router_bundle = extract_declaration(&spike, "data class RouterBoundaryBundle")
+        .ok_or("generated Kotlin spike bindings missing RouterBoundaryBundle declaration")?;
+    assert_contains_all(&router_bundle, ROUTER_BUNDLE_TYPES);
     Ok(())
 }
 
@@ -474,6 +547,36 @@ fn make_bundle(effect_id: &str) -> CoreBoundaryBundle {
         },
         observer_id: ObserverId { value: 1 },
     }
+}
+
+fn make_router_bundle(tab_id: &str) -> RouterBoundaryBundle {
+    RouterBoundaryBundle {
+        param: RouteParam {
+            key: "id".to_owned(),
+            value: "42".to_owned(),
+        },
+        route: SerializedRoute {
+            path: "/items".to_owned(),
+            params: vec![RouteParam {
+                key: "id".to_owned(),
+                value: "42".to_owned(),
+            }],
+        },
+        tab_id: TabId {
+            value: tab_id.to_owned(),
+        },
+        presentation: ModalPresentation::Sheet,
+    }
+}
+
+#[test]
+fn echo_router_bundle_accepts_valid_and_rejects_empty_tab_id() -> Result<(), Box<dyn Error>> {
+    let valid = make_router_bundle("home");
+    assert_eq!(echo_router_bundle(valid.clone())?, valid);
+
+    let empty = make_router_bundle("");
+    assert_eq!(echo_router_bundle(empty), Err(RouterError::EmptyTabId));
+    Ok(())
 }
 
 #[test]

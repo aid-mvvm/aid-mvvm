@@ -12,9 +12,9 @@ This is a virtual workspace with two library crates:
 The framework provides only library crates. Each app ships one Rust binary
 from its own client-core crate.
 
-`aid-mvvm-core` has optional Cargo features, both off by default: `uniffi`
-for native bindings, and `wasm` for `tsify` and `wasm-bindgen` bindings
-on `wasm32`.
+Both `aid-mvvm-core` and `aid-mvvm-router` have optional Cargo features,
+both off by default: `uniffi` for native bindings, and `wasm` for `tsify`
+and `wasm-bindgen` bindings on `wasm32`.
 
 ## Verification
 
@@ -36,7 +36,7 @@ The checks are:
 - `cargo clippy --all-targets --locked --message-format=json -- -D warnings`
 - `cargo test --locked --message-format=json`
 - `cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json`
-- In full mode only, the `aid-mvvm-core` binding feature matrix:
+- In full mode only, the `aid-mvvm-core` and `aid-mvvm-router` binding feature matrix:
   - `core-default-deps`: `cargo tree -p aid-mvvm-core` (native and
     `wasm32-unknown-unknown`) must contain no `uniffi`, `tsify`, or
     `wasm-bindgen` dependencies by default.
@@ -47,6 +47,17 @@ The checks are:
   - `core-uniffi-native`: `cargo clippy` and `cargo test` for
     `aid-mvvm-core` with the `uniffi` feature.
   - `core-wasm-feature`: `cargo clippy` for `aid-mvvm-core` with the
+    `wasm` feature on `wasm32-unknown-unknown`.
+  - `router-default-deps`: `cargo tree -p aid-mvvm-router` (native and
+    `wasm32-unknown-unknown`) must contain no `uniffi`, `tsify`, or
+    `wasm-bindgen` dependencies by default.
+  - `router-default-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-router` with default features.
+  - `router-default-wasm`: `cargo clippy` for `aid-mvvm-router` with
+    default features on `wasm32-unknown-unknown`.
+  - `router-uniffi-native`: `cargo clippy` and `cargo test` for
+    `aid-mvvm-router` with the `uniffi` feature.
+  - `router-wasm-feature`: `cargo clippy` for `aid-mvvm-router` with the
     `wasm` feature on `wasm32-unknown-unknown`.
 
 In fast mode, only the selected package is checked. The script never
@@ -66,7 +77,9 @@ The script runs from the repository root regardless of the
 calling directory and sets `NO_COLOR=1` and `FORCE_COLOR=0`. It
 runs checks in this order: fmt, clippy, test, wasm-check, then
 (in full mode only) core-default-deps, core-default-native,
-core-default-wasm, core-uniffi-native, core-wasm-feature, then
+core-default-wasm, core-uniffi-native, core-wasm-feature,
+router-default-deps, router-default-native, router-default-wasm,
+router-uniffi-native, router-wasm-feature, then
 `scripts/verify.d/`. CI runs the full command without `--fast`.
 
 After each check it prints `[verify] <check>: <status>`, where
@@ -159,7 +172,8 @@ skipped`.
 ## Golden sequence fixtures
 
 Golden fixtures are versioned JSON files (`schema_version: 1`) under
-`crates/aid-mvvm-core/fixtures/golden/`. Each sequence records the
+`crates/aid-mvvm-core/fixtures/golden/` and
+`crates/aid-mvvm-router/fixtures/golden/`. Each sequence records the
 initial state and initial navigation, followed by steps containing an
 input (an event, an effect result, or closing the screen) and the
 expected outcome: state, effects, cancelled effects, navigation, the
@@ -168,11 +182,14 @@ against the reducer and store without modifying the fixture.
 
 Normal verification (`scripts/verify.sh` and `cargo test`) only
 compares golden files and never rewrites them. When intentional
-behavior changes, explicitly regenerate the fixtures with:
+behavior changes, explicitly regenerate the fixtures for both crates
+with:
 
 ```bash
 scripts/update-goldens.sh
 ```
+
+Pass `core` or `router` to regenerate only that crate's fixtures, for example `scripts/update-goldens.sh router`.
 
 ## Contributing
 

@@ -1,0 +1,819 @@
+{
+  "schema_version": 1,
+  "name": "navigation sequence",
+  "initial_state": {
+    "root": {
+      "kind": "tabs",
+      "active_tab": {
+        "value": "home"
+      },
+      "tabs": [
+        {
+          "id": {
+            "value": "home"
+          },
+          "stack": {
+            "routes": [
+              {
+                "path": "/home",
+                "params": []
+              }
+            ]
+          }
+        },
+        {
+          "id": {
+            "value": "feed"
+          },
+          "stack": {
+            "routes": [
+              {
+                "path": "/feed",
+                "params": []
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "modals": []
+  },
+  "initial_navigation": "/home",
+  "steps": [
+    {
+      "label": "push detail on home",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/detail",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "push settings on home",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/settings",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    },
+                    {
+                      "path": "/settings",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/settings",
+        "ignored": false
+      }
+    },
+    {
+      "label": "pop to depth 2",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "pop_to_depth",
+          "depth": 2
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "present modal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "present_modal",
+          "route": {
+            "path": "/modal-root",
+            "params": []
+          },
+          "presentation": {
+            "kind": "sheet"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": [
+            {
+              "stack": {
+                "routes": [
+                  {
+                    "path": "/modal-root",
+                    "params": []
+                  }
+                ]
+              },
+              "presentation": {
+                "kind": "sheet"
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": "/modal-root",
+        "ignored": false
+      }
+    },
+    {
+      "label": "push inside modal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/modal-detail",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": [
+            {
+              "stack": {
+                "routes": [
+                  {
+                    "path": "/modal-root",
+                    "params": []
+                  },
+                  {
+                    "path": "/modal-detail",
+                    "params": []
+                  }
+                ]
+              },
+              "presentation": {
+                "kind": "sheet"
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": "/modal-detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back pops inside modal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "back"
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": [
+            {
+              "stack": {
+                "routes": [
+                  {
+                    "path": "/modal-root",
+                    "params": []
+                  }
+                ]
+              },
+              "presentation": {
+                "kind": "sheet"
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": "/modal-root",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back dismisses modal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "back"
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "pop to depth 0 is invalid",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "pop_to_depth",
+          "depth": 0
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/detail",
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "invalid_depth",
+            "depth": 0,
+            "current_depth": 2
+          }
+        }
+      }
+    },
+    {
+      "label": "present modal before switching tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "present_modal",
+          "route": {
+            "path": "/modal-root",
+            "params": []
+          },
+          "presentation": {
+            "kind": "full_screen"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "home"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": [
+            {
+              "stack": {
+                "routes": [
+                  {
+                    "path": "/modal-root",
+                    "params": []
+                  }
+                ]
+              },
+              "presentation": {
+                "kind": "full_screen"
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": "/modal-root",
+        "ignored": false
+      }
+    },
+    {
+      "label": "switch to feed clears modals",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "switch_tab",
+          "tab_id": {
+            "value": "feed"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "feed"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/feed",
+        "ignored": false
+      }
+    },
+    {
+      "label": "push detail on feed",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/feed-detail",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "feed"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/feed",
+                      "params": []
+                    },
+                    {
+                      "path": "/feed-detail",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/feed-detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "reset active tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "reset",
+          "root": {
+            "path": "/reset",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "tabs",
+            "active_tab": {
+              "value": "feed"
+            },
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/home",
+                      "params": []
+                    },
+                    {
+                      "path": "/detail",
+                      "params": []
+                    }
+                  ]
+                }
+              },
+              {
+                "id": {
+                  "value": "feed"
+                },
+                "stack": {
+                  "routes": [
+                    {
+                      "path": "/reset",
+                      "params": []
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/reset",
+        "ignored": false
+      }
+    }
+  ]
+}
