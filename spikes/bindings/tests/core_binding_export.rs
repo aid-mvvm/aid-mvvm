@@ -3,12 +3,16 @@
 //! Fails if the compiled cdylib is missing instead of falling back to source mode.
 
 use aid_mvvm_bindings_spike::{
-    CoreBoundaryBundle, RouterBoundaryBundle, echo_core_bundle, echo_router_bundle,
+    CoordinatorBoundaryBundle, CoreBoundaryBundle, RouterBoundaryBundle, echo_coordinator_bundle,
+    echo_core_bundle, echo_router_bundle,
 };
 use aid_mvvm_core::{
     ApiMethod, ApiRequest, ApiResponse, CancelEffect, CoreError, EffectId, Header, ObserverId,
 };
-use aid_mvvm_router::{ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId};
+use aid_mvvm_router::{
+    CoordinatorError, CoordinatorFinishReason, CoordinatorId, CoordinatorInfo, CoordinatorOutcome,
+    CoordinatorStatus, ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId,
+};
 use camino::Utf8PathBuf;
 use std::error::Error;
 use std::path::{Path, PathBuf};
@@ -429,12 +433,42 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
         ],
     );
     assert_contains_all(
+        &router,
+        &[
+            "struct CoordinatorId",
+            "enum CoordinatorStatus",
+            "struct CoordinatorInfo",
+            "enum CoordinatorFinishReason",
+            "enum CoordinatorOutcome",
+            "enum CoordinatorError",
+        ],
+    );
+    assert_contains_all(
         &spike,
         &["struct RouterBoundaryBundle", "func echoRouterBundle"],
     );
     let router_bundle = extract_declaration(&spike, "struct RouterBoundaryBundle")
         .ok_or("generated Swift spike bindings missing RouterBoundaryBundle declaration")?;
     assert_contains_all(&router_bundle, ROUTER_BUNDLE_TYPES);
+    assert_contains_all(
+        &spike,
+        &[
+            "struct CoordinatorBoundaryBundle",
+            "func echoCoordinatorBundle",
+        ],
+    );
+    let coordinator_bundle = extract_declaration(&spike, "struct CoordinatorBoundaryBundle")
+        .ok_or("generated Swift spike bindings missing CoordinatorBoundaryBundle declaration")?;
+    assert_contains_all(
+        &coordinator_bundle,
+        &[
+            "CoordinatorId",
+            "CoordinatorStatus",
+            "CoordinatorInfo",
+            "CoordinatorFinishReason",
+            "CoordinatorOutcome",
+        ],
+    );
     Ok(())
 }
 
@@ -492,6 +526,25 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
             "enum class ModalPresentation",
         ],
     );
+    assert_contains_all(
+        &router,
+        &[
+            "data class CoordinatorId",
+            "enum class CoordinatorStatus",
+            "data class CoordinatorInfo",
+            "enum class CoordinatorFinishReason",
+        ],
+    );
+    assert!(
+        router.contains("sealed class CoordinatorOutcome")
+            || router.contains("sealed interface CoordinatorOutcome"),
+        "generated Kotlin router bindings missing CoordinatorOutcome sealed type"
+    );
+    assert!(
+        router.contains("sealed class CoordinatorException")
+            || router.contains("sealed interface CoordinatorException"),
+        "generated Kotlin router bindings missing CoordinatorException sealed type"
+    );
     assert!(
         router.contains("sealed class RouterException")
             || router.contains("sealed interface RouterException"),
@@ -510,6 +563,25 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
     let router_bundle = extract_declaration(&spike, "data class RouterBoundaryBundle")
         .ok_or("generated Kotlin spike bindings missing RouterBoundaryBundle declaration")?;
     assert_contains_all(&router_bundle, ROUTER_BUNDLE_TYPES);
+    assert_contains_all(
+        &spike,
+        &[
+            "data class CoordinatorBoundaryBundle",
+            "fun `echoCoordinatorBundle`",
+        ],
+    );
+    let coordinator_bundle = extract_declaration(&spike, "data class CoordinatorBoundaryBundle")
+        .ok_or("generated Kotlin spike bindings missing CoordinatorBoundaryBundle declaration")?;
+    assert_contains_all(
+        &coordinator_bundle,
+        &[
+            "CoordinatorId",
+            "CoordinatorStatus",
+            "CoordinatorInfo",
+            "CoordinatorFinishReason",
+            "CoordinatorOutcome",
+        ],
+    );
     Ok(())
 }
 
@@ -576,6 +648,44 @@ fn echo_router_bundle_accepts_valid_and_rejects_empty_tab_id() -> Result<(), Box
 
     let empty = make_router_bundle("");
     assert_eq!(echo_router_bundle(empty), Err(RouterError::EmptyTabId));
+    Ok(())
+}
+
+fn make_coordinator_bundle(id: CoordinatorId) -> CoordinatorBoundaryBundle {
+    CoordinatorBoundaryBundle {
+        id,
+        status: CoordinatorStatus::Active,
+        info: CoordinatorInfo {
+            id: CoordinatorId {
+                value: "root".to_owned(),
+            },
+            parent_id: None,
+            status: CoordinatorStatus::Active,
+        },
+        reason: CoordinatorFinishReason::Completed,
+        outcome: CoordinatorOutcome::Started {
+            coordinator_id: CoordinatorId {
+                value: "child".to_owned(),
+            },
+            parent_id: Some(CoordinatorId {
+                value: "root".to_owned(),
+            }),
+        },
+    }
+}
+
+#[test]
+fn echo_coordinator_bundle_accepts_valid_and_rejects_empty_id() -> Result<(), Box<dyn Error>> {
+    let valid = make_coordinator_bundle(CoordinatorId::new("root")?);
+    assert_eq!(echo_coordinator_bundle(valid.clone())?, valid);
+
+    let empty = make_coordinator_bundle(CoordinatorId {
+        value: String::new(),
+    });
+    assert_eq!(
+        echo_coordinator_bundle(empty),
+        Err(CoordinatorError::EmptyCoordinatorId)
+    );
     Ok(())
 }
 

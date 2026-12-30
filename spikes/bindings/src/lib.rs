@@ -1,8 +1,8 @@
 pub mod types;
 
 pub use types::{
-    CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route, RouterBoundaryBundle,
-    Snapshot, SpikeError, TransitionOutcome,
+    CoordinatorBoundaryBundle, CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route,
+    RouterBoundaryBundle, Snapshot, SpikeError, TransitionOutcome,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -264,6 +264,17 @@ pub fn echo_router_bundle(
     Ok(bundle)
 }
 
+#[cfg(not(target_arch = "wasm32"))]
+#[uniffi::export]
+pub fn echo_coordinator_bundle(
+    bundle: CoordinatorBoundaryBundle,
+) -> Result<CoordinatorBoundaryBundle, aid_mvvm_router::CoordinatorError> {
+    if !bundle.id.is_valid() {
+        return Err(aid_mvvm_router::CoordinatorError::EmptyCoordinatorId);
+    }
+    Ok(bundle)
+}
+
 #[cfg(target_arch = "wasm32")]
 #[wasm_bindgen]
 pub struct WasmSpikeApp {
@@ -393,6 +404,37 @@ pub fn echo_router_bundle(
 #[wasm_bindgen]
 pub fn sample_router_error() -> Result<tsify::Ts<aid_mvvm_router::RouterError>, SpikeError> {
     tsify::Ts::from_rust(&aid_mvvm_router::RouterError::EmptyTabId).map_err(|err| {
+        SpikeError::SerializationFailed {
+            message: err.to_string(),
+        }
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn echo_coordinator_bundle(
+    bundle: tsify::Ts<CoordinatorBoundaryBundle>,
+) -> Result<tsify::Ts<CoordinatorBoundaryBundle>, SpikeError> {
+    let bundle = bundle
+        .to_rust()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    if !bundle.id.is_valid() {
+        return Err(SpikeError::SerializationFailed {
+            message: "coordinator id must not be empty".to_owned(),
+        });
+    }
+    tsify::Ts::from_rust(&bundle).map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn sample_coordinator_error() -> Result<tsify::Ts<aid_mvvm_router::CoordinatorError>, SpikeError>
+{
+    tsify::Ts::from_rust(&aid_mvvm_router::CoordinatorError::EmptyCoordinatorId).map_err(|err| {
         SpikeError::SerializationFailed {
             message: err.to_string(),
         }
