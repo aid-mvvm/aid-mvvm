@@ -27,6 +27,17 @@ pub struct RouterBoundaryBundle {
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
 #[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CoordinatorBoundaryBundle {
+    pub id: aid_mvvm_router::CoordinatorId,
+    pub status: aid_mvvm_router::CoordinatorStatus,
+    pub info: aid_mvvm_router::CoordinatorInfo,
+    pub reason: aid_mvvm_router::CoordinatorFinishReason,
+    pub outcome: aid_mvvm_router::CoordinatorOutcome,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct KeyValue {
     pub key: String,
     pub value: String,
