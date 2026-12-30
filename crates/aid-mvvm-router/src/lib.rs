@@ -12,8 +12,7 @@ pub mod state;
 
 pub use coordinator::{
     CoordinatorAction, CoordinatorError, CoordinatorFinishReason, CoordinatorHandler,
-    CoordinatorId, CoordinatorInfo, CoordinatorOutcome, CoordinatorStatus, CoordinatorTree,
-    PassThroughInterceptor, RouteDispatchDecision, RouteInterceptor,
+    CoordinatorId, CoordinatorInfo, CoordinatorOutcome, CoordinatorTree,
 };
 pub use error::RouterError;
 pub use event::NavigationEvent;

@@ -11,7 +11,7 @@ use aid_mvvm_core::{
 };
 use aid_mvvm_router::{
     CoordinatorError, CoordinatorFinishReason, CoordinatorId, CoordinatorInfo, CoordinatorOutcome,
-    CoordinatorStatus, ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId,
+    ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId,
 };
 use camino::Utf8PathBuf;
 use std::error::Error;
@@ -436,7 +436,6 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
         &router,
         &[
             "struct CoordinatorId",
-            "enum CoordinatorStatus",
             "struct CoordinatorInfo",
             "enum CoordinatorFinishReason",
             "enum CoordinatorOutcome",
@@ -463,7 +462,6 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
         &coordinator_bundle,
         &[
             "CoordinatorId",
-            "CoordinatorStatus",
             "CoordinatorInfo",
             "CoordinatorFinishReason",
             "CoordinatorOutcome",
@@ -530,7 +528,6 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
         &router,
         &[
             "data class CoordinatorId",
-            "enum class CoordinatorStatus",
             "data class CoordinatorInfo",
             "enum class CoordinatorFinishReason",
         ],
@@ -576,7 +573,6 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
         &coordinator_bundle,
         &[
             "CoordinatorId",
-            "CoordinatorStatus",
             "CoordinatorInfo",
             "CoordinatorFinishReason",
             "CoordinatorOutcome",
@@ -654,13 +650,11 @@ fn echo_router_bundle_accepts_valid_and_rejects_empty_tab_id() -> Result<(), Box
 fn make_coordinator_bundle(id: CoordinatorId) -> CoordinatorBoundaryBundle {
     CoordinatorBoundaryBundle {
         id,
-        status: CoordinatorStatus::Active,
         info: CoordinatorInfo {
             id: CoordinatorId {
                 value: "root".to_owned(),
             },
             parent_id: None,
-            status: CoordinatorStatus::Active,
         },
         reason: CoordinatorFinishReason::Completed,
         outcome: CoordinatorOutcome::Started {

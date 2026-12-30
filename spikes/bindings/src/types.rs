@@ -29,7 +29,6 @@ pub struct RouterBoundaryBundle {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoordinatorBoundaryBundle {
     pub id: aid_mvvm_router::CoordinatorId,
-    pub status: aid_mvvm_router::CoordinatorStatus,
     pub info: aid_mvvm_router::CoordinatorInfo,
     pub reason: aid_mvvm_router::CoordinatorFinishReason,
     pub outcome: aid_mvvm_router::CoordinatorOutcome,
