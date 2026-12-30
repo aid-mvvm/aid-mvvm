@@ -1,2 +1,4 @@
 .DS_Store
 /target/
+samples/sample-client-core/generated/
+samples/sample-client-core/target/

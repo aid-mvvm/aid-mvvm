@@ -1,0 +1,45 @@
+[workspace]
+
+[package]
+name = "sample-client-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[[bin]]
+name = "generate-bindings"
+path = "src/bin/generate_bindings.rs"
+required-features = ["bindgen-cli"]
+
+[features]
+default = []
+bindgen-cli = ["dep:uniffi_bindgen", "dep:camino"]
+
+[dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.27"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+aid-mvvm-core = { path = "../../crates/aid-mvvm-core", features = ["uniffi"] }
+aid-mvvm-router = { path = "../../crates/aid-mvvm-router", features = ["uniffi"] }
+uniffi = "0.33.0"
+uniffi_bindgen = { version = "0.33.0", optional = true }
+camino = { version = "1.1", optional = true }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+uniffi_bindgen = "0.33.0"
+camino = "1.1"
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
