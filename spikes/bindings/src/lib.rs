@@ -1,8 +1,8 @@
 pub mod types;
 
 pub use types::{
-    CoordinatorBoundaryBundle, CoreBoundaryBundle, Effect, Event, KeyValue, NavigationState, Route,
-    RouterBoundaryBundle, Snapshot, SpikeError, TransitionOutcome,
+    CoordinatorBoundaryBundle, CoreBoundaryBundle, Effect, Event, GuardBoundaryBundle, KeyValue,
+    NavigationState, Route, RouterBoundaryBundle, Snapshot, SpikeError, TransitionOutcome,
 };
 
 #[cfg(target_arch = "wasm32")]
@@ -266,6 +266,27 @@ pub fn echo_router_bundle(
 
 #[cfg(not(target_arch = "wasm32"))]
 #[uniffi::export]
+pub fn echo_guard_bundle(
+    bundle: GuardBoundaryBundle,
+) -> Result<GuardBoundaryBundle, aid_mvvm_router::GuardError> {
+    if let aid_mvvm_router::GuardDecision::Deny { reason } = &bundle.decision {
+        return Err(aid_mvvm_router::GuardError::Denied {
+            reason: reason.clone(),
+        });
+    }
+    Ok(bundle)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[uniffi::export]
+pub fn parse_deep_link_serialized_spike(
+    link: String,
+) -> Result<aid_mvvm_router::SerializedRoute, aid_mvvm_router::DeepLinkError> {
+    aid_mvvm_router::parse_deep_link_to_serialized(&link)
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+#[uniffi::export]
 pub fn echo_coordinator_bundle(
     bundle: CoordinatorBoundaryBundle,
 ) -> Result<CoordinatorBoundaryBundle, aid_mvvm_router::CoordinatorError> {
@@ -407,6 +428,49 @@ pub fn sample_router_error() -> Result<tsify::Ts<aid_mvvm_router::RouterError>, 
         SpikeError::SerializationFailed {
             message: err.to_string(),
         }
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn echo_guard_bundle(
+    bundle: tsify::Ts<GuardBoundaryBundle>,
+) -> Result<tsify::Ts<GuardBoundaryBundle>, SpikeError> {
+    let bundle = bundle
+        .to_rust()
+        .map_err(|err| SpikeError::SerializationFailed {
+            message: err.to_string(),
+        })?;
+    if let aid_mvvm_router::GuardDecision::Deny { reason } = &bundle.decision {
+        return Err(SpikeError::SerializationFailed {
+            message: format!("navigation denied by guard: {reason}"),
+        });
+    }
+    tsify::Ts::from_rust(&bundle).map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn sample_guard_error() -> Result<tsify::Ts<aid_mvvm_router::GuardError>, SpikeError> {
+    tsify::Ts::from_rust(&aid_mvvm_router::GuardError::Denied {
+        reason: "denied".to_owned(),
+    })
+    .map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
+    })
+}
+
+#[cfg(target_arch = "wasm32")]
+#[wasm_bindgen]
+pub fn sample_guard_and_deep_link_errors()
+-> Result<tsify::Ts<aid_mvvm_router::DeepLinkError>, SpikeError> {
+    tsify::Ts::from_rust(&aid_mvvm_router::DeepLinkError::Unknown {
+        path: "/unknown".to_owned(),
+    })
+    .map_err(|err| SpikeError::SerializationFailed {
+        message: err.to_string(),
     })
 }
 
