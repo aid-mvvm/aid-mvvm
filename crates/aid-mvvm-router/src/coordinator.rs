@@ -1,8 +1,11 @@
 use serde::{Deserialize, Serialize};
 
+use crate::deep_link::{DeepLinkError, parse_deep_link};
 use crate::error::RouterError;
 use crate::event::NavigationEvent;
+use crate::guard::{DEFAULT_MAX_GUARD_REDIRECTS, GuardError, NavigationGuard, evaluate_guards};
 use crate::reducer::reduce_navigation;
+use crate::route::Route;
 use crate::state::NavigationState;
 
 #[cfg_attr(
@@ -108,6 +111,16 @@ pub enum CoordinatorError {
     Router {
         #[from]
         error: RouterError,
+    },
+    #[error("guard error: {error}")]
+    Guard {
+        #[from]
+        error: GuardError,
+    },
+    #[error("deep link error: {error}")]
+    DeepLink {
+        #[from]
+        error: DeepLinkError,
     },
 }
 
@@ -495,5 +508,56 @@ impl<R: Clone> CoordinatorTree<R> {
                 }
             }
         }
+    }
+}
+
+impl<R: Clone + PartialEq> CoordinatorTree<R> {
+    pub fn route_guarded(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        route: R,
+        handler: &mut impl CoordinatorHandler<R>,
+        guards: &[&dyn NavigationGuard<R>],
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.route_guarded_with_limit(
+            coordinator_id,
+            route,
+            handler,
+            guards,
+            DEFAULT_MAX_GUARD_REDIRECTS,
+        )
+    }
+
+    pub fn route_guarded_with_limit(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        route: R,
+        handler: &mut impl CoordinatorHandler<R>,
+        guards: &[&dyn NavigationGuard<R>],
+        max_redirects: u32,
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.ensure_exists(coordinator_id)?;
+        let resolved_route = evaluate_guards(
+            coordinator_id,
+            route,
+            &self.navigation,
+            guards,
+            max_redirects,
+        )?;
+        self.route(coordinator_id, resolved_route, handler)
+    }
+}
+
+impl<R: Route> CoordinatorTree<R> {
+    pub fn route_deep_link(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        link: &str,
+        handler: &mut impl CoordinatorHandler<R>,
+        guards: &[&dyn NavigationGuard<R>],
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.ensure_exists(coordinator_id)?;
+        let route = parse_deep_link::<R>(link)?;
+        self.route_guarded(coordinator_id, route, handler, guards)
     }
 }

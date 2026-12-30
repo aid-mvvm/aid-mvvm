@@ -27,6 +27,13 @@ pub struct RouterBoundaryBundle {
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
 #[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GuardBoundaryBundle {
+    pub decision: aid_mvvm_router::GuardDecision,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct CoordinatorBoundaryBundle {
     pub id: aid_mvvm_router::CoordinatorId,
     pub info: aid_mvvm_router::CoordinatorInfo,

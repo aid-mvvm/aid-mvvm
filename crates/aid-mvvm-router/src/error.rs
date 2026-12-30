@@ -32,4 +32,6 @@ pub enum RouterError {
     EmptyRouteParamKey,
     #[error("failed to deserialize route: {message}")]
     RouteDeserializationFailed { message: String },
+    #[error("unknown route: {path}")]
+    UnknownRoute { path: String },
 }

@@ -3,15 +3,17 @@
 //! Fails if the compiled cdylib is missing instead of falling back to source mode.
 
 use aid_mvvm_bindings_spike::{
-    CoordinatorBoundaryBundle, CoreBoundaryBundle, RouterBoundaryBundle, echo_coordinator_bundle,
-    echo_core_bundle, echo_router_bundle,
+    CoordinatorBoundaryBundle, CoreBoundaryBundle, GuardBoundaryBundle, RouterBoundaryBundle,
+    echo_coordinator_bundle, echo_core_bundle, echo_guard_bundle, echo_router_bundle,
+    parse_deep_link_serialized_spike,
 };
 use aid_mvvm_core::{
     ApiMethod, ApiRequest, ApiResponse, CancelEffect, CoreError, EffectId, Header, ObserverId,
 };
 use aid_mvvm_router::{
     CoordinatorError, CoordinatorFinishReason, CoordinatorId, CoordinatorInfo, CoordinatorOutcome,
-    ModalPresentation, RouteParam, RouterError, SerializedRoute, TabId,
+    DeepLinkError, GuardDecision, GuardError, ModalPresentation, RouteParam, RouterError,
+    SerializedRoute, TabId,
 };
 use camino::Utf8PathBuf;
 use std::error::Error;
@@ -443,6 +445,25 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
         ],
     );
     assert_contains_all(
+        &router,
+        &[
+            "enum GuardDecision",
+            "enum GuardError",
+            "enum DeepLinkError",
+        ],
+    );
+    assert_contains_all(
+        &spike,
+        &[
+            "struct GuardBoundaryBundle",
+            "func echoGuardBundle",
+            "func parseDeepLinkSerializedSpike",
+        ],
+    );
+    let guard_bundle = extract_declaration(&spike, "struct GuardBoundaryBundle")
+        .ok_or("generated Swift spike bindings missing GuardBoundaryBundle declaration")?;
+    assert_contains_all(&guard_bundle, &["GuardDecision"]);
+    assert_contains_all(
         &spike,
         &["struct RouterBoundaryBundle", "func echoRouterBundle"],
     );
@@ -532,6 +553,32 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
             "enum class CoordinatorFinishReason",
         ],
     );
+    assert!(
+        router.contains("sealed class GuardDecision")
+            || router.contains("sealed interface GuardDecision"),
+        "generated Kotlin router bindings missing GuardDecision sealed type"
+    );
+    assert!(
+        router.contains("sealed class GuardException")
+            || router.contains("sealed interface GuardException"),
+        "generated Kotlin router bindings missing GuardException sealed type"
+    );
+    assert!(
+        router.contains("sealed class DeepLinkException")
+            || router.contains("sealed interface DeepLinkException"),
+        "generated Kotlin router bindings missing DeepLinkException sealed type"
+    );
+    assert_contains_all(
+        &spike,
+        &[
+            "data class GuardBoundaryBundle",
+            "fun `echoGuardBundle`",
+            "fun `parseDeepLinkSerializedSpike`",
+        ],
+    );
+    let guard_bundle = extract_declaration(&spike, "data class GuardBoundaryBundle")
+        .ok_or("generated Kotlin spike bindings missing GuardBoundaryBundle declaration")?;
+    assert_contains_all(&guard_bundle, &["GuardDecision"]);
     assert!(
         router.contains("sealed class CoordinatorOutcome")
             || router.contains("sealed interface CoordinatorOutcome"),
@@ -690,5 +737,38 @@ fn echo_core_bundle_accepts_valid_effect_id_and_rejects_empty() -> Result<(), Bo
 
     let empty = make_bundle("");
     assert_eq!(echo_core_bundle(empty), Err(CoreError::EmptyEffectId));
+    Ok(())
+}
+
+#[test]
+fn echo_guard_bundle_allows_and_denies() -> Result<(), Box<dyn Error>> {
+    let allow = GuardBoundaryBundle {
+        decision: GuardDecision::Allow,
+    };
+    assert_eq!(echo_guard_bundle(allow.clone())?, allow);
+
+    let deny = GuardBoundaryBundle {
+        decision: GuardDecision::Deny {
+            reason: "no".to_owned(),
+        },
+    };
+    assert_eq!(
+        echo_guard_bundle(deny),
+        Err(GuardError::Denied {
+            reason: "no".to_owned()
+        })
+    );
+    Ok(())
+}
+
+#[test]
+fn parse_deep_link_serialized_spike_parses_and_rejects() -> Result<(), Box<dyn Error>> {
+    let route = parse_deep_link_serialized_spike("/items?id=42".to_owned())?;
+    assert_eq!(route.path, "/items");
+    assert_eq!(route.param("id"), Some("42"));
+    assert!(matches!(
+        parse_deep_link_serialized_spike(String::new()),
+        Err(DeepLinkError::Malformed { .. })
+    ));
     Ok(())
 }
