@@ -191,6 +191,12 @@ scripts/update-goldens.sh
 
 Pass `core` or `router` to regenerate only that crate's fixtures, for example `scripts/update-goldens.sh router`.
 
+## Client-core standard
+
+[`docs/client-core.md`](docs/client-core.md) describes how an app creates its own
+`<prefix>-client-core` repository: layout, the effect contract, binding generation,
+versioning, verification, and a walkthrough based on `samples/sample-client-core`.
+
 ## Contributing
 
 We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started.
