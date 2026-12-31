@@ -247,6 +247,68 @@ pub fn build_deep_link_stale_and_close_sequence() -> ItemsGoldenSequence {
     )
 }
 
+pub fn build_rejected_event_errors_sequence() -> ItemsGoldenSequence {
+    let reducer = ItemsReducer::new(test_config());
+    let initial_state = reducer.initial_state();
+    let initial_navigation = initial_state.navigation.clone();
+    record_golden_sequence(
+        reducer,
+        "rejected_event_errors_sequence",
+        None,
+        initial_state,
+        initial_navigation,
+        vec![
+            (
+                Some("load list".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::LoadList,
+                },
+            ),
+            (
+                Some("list loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-items-list-1"),
+                    event: ItemsEvent::ListLoaded {
+                        items: vec![summary("item-1"), summary("item-2")],
+                    },
+                },
+            ),
+            (
+                Some("open item with empty identifier".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenItem {
+                        item_id: String::new(),
+                    },
+                },
+            ),
+            (
+                Some("open unsupported deep link".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenDeepLink {
+                        url: "aid://items/unknown?id=item-1".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("reload list".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::LoadList,
+                },
+            ),
+            (
+                Some("list loaded again".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-items-list-2"),
+                    event: ItemsEvent::ListLoaded {
+                        items: vec![summary("item-1"), summary("item-2")],
+                    },
+                },
+            ),
+        ],
+        navigation_projection,
+    )
+}
+
 #[test]
 fn list_detail_flow_fixture_verifies() -> Result<(), Box<dyn std::error::Error>> {
     verify_golden_file(
@@ -270,6 +332,15 @@ fn deep_link_stale_and_close_fixture_verifies() -> Result<(), Box<dyn std::error
     verify_golden_file(
         ItemsReducer::new(test_config()),
         fixtures_dir().join("deep_link_stale_and_close_sequence.json"),
+        navigation_projection,
+    )
+}
+
+#[test]
+fn rejected_event_errors_fixture_verifies() -> Result<(), Box<dyn std::error::Error>> {
+    verify_golden_file(
+        ItemsReducer::new(test_config()),
+        fixtures_dir().join("rejected_event_errors_sequence.json"),
         navigation_projection,
     )
 }
@@ -308,6 +379,10 @@ fn update_items_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
     update_golden_file(
         dir.join("deep_link_stale_and_close_sequence.json"),
         &build_deep_link_stale_and_close_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("rejected_event_errors_sequence.json"),
+        &build_rejected_event_errors_sequence(),
     )?;
     Ok(())
 }

@@ -119,42 +119,46 @@ fn error_outcome(core: &ItemsClientCore, error: &ItemsError) -> Result<ActualOut
     })
 }
 
+fn outcome_or_error(
+    core: &ItemsClientCore,
+    dispatched: Result<ItemsDispatchOutcome, ItemsError>,
+) -> Result<ActualOutcome, String> {
+    match dispatched {
+        Ok(outcome) => Ok(outcome_from_dispatch(outcome)),
+        Err(error) => error_outcome(core, &error),
+    }
+}
+
+fn close_screen_outcome(core: &ItemsClientCore) -> ActualOutcome {
+    let (cancelled, snapshot) = (core.close(), core.snapshot());
+    let navigation = snapshot.state.navigation.clone();
+    ActualOutcome {
+        state: snapshot.state,
+        effects: Vec::new(),
+        cancelled_effects: cancelled,
+        navigation,
+        ignored: false,
+        queued: false,
+        error: None,
+    }
+}
+
 fn execute_step(
     core: &ItemsClientCore,
     input: &ItemsConformanceInput,
 ) -> Result<ActualOutcome, String> {
+    use ItemsConformanceInput as Input;
+
     match input {
-        ItemsConformanceInput::Event { event } => match core.dispatch(event.clone()) {
-            Ok(outcome) => Ok(outcome_from_dispatch(outcome)),
-            Err(error) => error_outcome(core, &error),
-        },
-        ItemsConformanceInput::EffectResult { effect_id, event } => {
-            match core.submit_effect_result(effect_id, event.clone()) {
-                Ok(outcome) => Ok(outcome_from_dispatch(outcome)),
-                Err(error) => error_outcome(core, &error),
-            }
+        Input::CloseScreen => Ok(close_screen_outcome(core)),
+        Input::Event { event } => outcome_or_error(core, core.dispatch(event.clone())),
+        Input::EffectResult { effect_id, event } => {
+            outcome_or_error(core, core.submit_effect_result(effect_id, event.clone()))
         }
-        ItemsConformanceInput::ApiResponse {
-            effect_id,
-            response,
-        } => match core.submit_api_response(effect_id, response.clone()) {
-            Ok(outcome) => Ok(outcome_from_dispatch(outcome)),
-            Err(error) => error_outcome(core, &error),
-        },
-        ItemsConformanceInput::CloseScreen => {
-            let cancelled_effects = core.close();
-            let snapshot = core.snapshot();
-            let navigation = snapshot.state.navigation.clone();
-            Ok(ActualOutcome {
-                state: snapshot.state,
-                effects: Vec::new(),
-                cancelled_effects,
-                navigation,
-                ignored: false,
-                queued: false,
-                error: None,
-            })
-        }
+        Input::ApiResponse {
+            effect_id: target_id,
+            response: payload,
+        } => outcome_or_error(core, core.submit_api_response(target_id, payload.clone())),
     }
 }
 
@@ -175,11 +179,9 @@ fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> 
     if actual.ignored != expected.ignored {
         fields.push("ignored".to_string());
     }
-    if expected
-        .queued
-        .is_some_and(|queued| actual.queued != queued)
-    {
-        fields.push("queued".to_string());
+    match expected.queued {
+        Some(wanted) if actual.queued != wanted => fields.push("queued".to_string()),
+        _ => {}
     }
     if actual.error != expected.error {
         fields.push("error".to_string());
@@ -273,7 +275,9 @@ pub fn replay_paths(paths: &[PathBuf]) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::features::items::{ItemsRoute, initial_navigation, navigation_from_projection};
+    use crate::features::items::{
+        ItemsRoute, initial_navigation, navigation_from_projection, project_navigation,
+    };
     use aid_mvvm_router::{
         CoordinatorId, NavigationGuard, NavigationGuardDecision, NavigationState, Route,
     };
@@ -301,19 +305,31 @@ mod tests {
     }
 
     #[test]
-    fn changed_expectation_fails_on_first_differing_step() -> Result<(), Box<dyn std::error::Error>>
-    {
-        let path = fixture_paths()?.into_iter().next().ok_or("fixture")?;
-        let json = std::fs::read_to_string(&path)?;
-        let mutated = json.replacen("\"ignored\": false", "\"ignored\": true", 1);
-        assert_ne!(json, mutated);
-        match replay(&mutated, &path.display().to_string()) {
-            Ok(()) => return Err("changed expectation must fail".into()),
-            Err(err) => {
-                assert!(err.contains("step 0"), "unexpected error: {err}");
+    fn changed_ignored_expectations_report_the_earlier_step()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let mut path: Option<PathBuf> = None;
+        for candidate in fixture_paths()? {
+            let document: Value = serde_json::from_str(&std::fs::read_to_string(&candidate)?)?;
+            if document["name"].as_str() == Some("list_detail_flow_sequence") {
+                path = Some(candidate);
+                break;
             }
         }
-        Ok(())
+        let path = path.ok_or("list_detail_flow_sequence fixture not found")?;
+        let mut document: Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
+        let steps = document["steps"].as_array_mut().ok_or("steps")?;
+        if steps.len() < 2 {
+            return Err("fixture needs at least two steps".into());
+        }
+        for step in steps.iter_mut().take(2) {
+            step["expected"]["ignored"] = Value::Bool(true);
+        }
+        let mutated = serde_json::to_string(&document)?;
+        match replay(&mutated, &path.display().to_string()) {
+            Ok(()) => Err("changed expectation must fail".into()),
+            Err(err) if err.contains("step 0") && err.contains("ignored") => Ok(()),
+            Err(err) => Err(format!("unexpected error: {err}").into()),
+        }
     }
 
     #[test]
@@ -321,12 +337,14 @@ mod tests {
     -> Result<(), Box<dyn std::error::Error>> {
         for path in fixture_paths()? {
             let value: Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
-            let mut navigations = vec![value["initial_navigation"].clone()];
+            let mut navigations: Vec<ItemsNavigationState> =
+                vec![serde_json::from_value(value["initial_navigation"].clone())?];
             for step in value["steps"].as_array().ok_or("steps")? {
-                navigations.push(step["expected"]["navigation"].clone());
+                navigations.push(serde_json::from_value(
+                    step["expected"]["navigation"].clone(),
+                )?);
             }
-            for nav_value in navigations {
-                let nav: ItemsNavigationState = serde_json::from_value(nav_value)?;
+            for nav in navigations {
                 let route = ItemsRoute::from_serialized(&nav.serialized_current)?;
                 assert_eq!(route, nav.current_route, "{}", path.display());
                 assert_eq!(
@@ -448,10 +466,15 @@ mod tests {
         )
         .map_err(|e| e.to_string())?;
         assert_eq!(redirected, ItemsRoute::List);
-        // navigation_from_projection round trip for the initial navigation.
-        let nav: ItemsNavigationState =
-            serde_json::from_value(value["initial_navigation"].clone())?;
-        let _ = navigation_from_projection(&nav)?;
+        // Re-read the recorded projection from the parsed document,
+        // convert it to the internal navigation, project it back, and
+        // compare the projection with the recorded one.
+        let recorded = <ItemsNavigationState as serde::Deserialize>::deserialize(
+            &value["initial_navigation"],
+        )?;
+        let internal = navigation_from_projection(&recorded)?;
+        let projected = project_navigation(&internal);
+        assert_eq!(projected, recorded, "{}", path.display());
         Ok(())
     }
 }
