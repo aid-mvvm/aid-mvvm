@@ -1,0 +1,57 @@
+name: Kotlin CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  kotlin-linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install pinned toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+
+      - name: Install Kotlin compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          KOTLIN_ZIP="$RUNNER_TEMP/kotlin-compiler-2.1.10.zip"
+          curl -fsSL -o "$KOTLIN_ZIP" https://github.com/JetBrains/kotlin/releases/download/v2.1.10/kotlin-compiler-2.1.10.zip
+          echo "c6e9e2636889828e19c8811d5ab890862538c89dc2a3101956dfee3c2a8ba6b1  $KOTLIN_ZIP" | sha256sum -c -
+          unzip -q -o "$KOTLIN_ZIP" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+
+      - name: Download JNA
+        shell: bash
+        run: |
+          set -euo pipefail
+          JNA_JAR="$RUNNER_TEMP/jna-5.16.0.jar"
+          curl -fsSL -o "$JNA_JAR" https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.16.0/jna-5.16.0.jar
+          echo "3f5233589a799eb66dc2969afa3433fb56859d3d787c58b9bc7dd9e86f0a250c  $JNA_JAR" | sha256sum -c -
+          echo "JNA_JAR=$JNA_JAR" >> "$GITHUB_ENV"
+
+      - name: Check Kotlin bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          samples/sample-client-core/scripts/check-kotlin-bindings.sh --out-dir "$RUNNER_TEMP/kotlin-bindings-check"
