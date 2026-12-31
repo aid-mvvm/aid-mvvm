@@ -497,6 +497,10 @@ Follow the shapes recorded by the bindings spike (link
   are not executed there. Swift bindings are generated on Linux
   and are not compiled there.
 
+For React, see `packages/react` and its
+[README](../packages/react/README.md), which wraps app-generated
+WASM bindings with React hooks.
+
 ## Versioning and compatibility
 
 - App repositories pin a framework version: depend on
