@@ -30,7 +30,7 @@
     "happy-dom": "18.0.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
-    "tsx": "4.21.0",
+    "tsx": "4.23.16",
     "typescript": "5.9.3"
   },
   "engines": {
