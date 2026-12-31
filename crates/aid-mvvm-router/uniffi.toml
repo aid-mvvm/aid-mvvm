@@ -1,0 +1,6 @@
+# Kotlin-only renames to avoid collisions in generated UniFFI 0.33.0 bindings.
+# Swift, Python, and WASM names are unchanged.
+[bindings.kotlin.rename]
+"CoordinatorError.InvalidCoordinatorTree.message" = "detail"
+"DeepLinkError.Malformed.message" = "detail"
+"RouterError.RouteDeserializationFailed.message" = "detail"
