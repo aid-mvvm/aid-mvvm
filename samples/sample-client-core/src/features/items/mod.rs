@@ -135,3 +135,6 @@ impl ItemsClientCore {
         navigation_from_projection(projection)
     }
 }
+
+#[cfg(test)]
+mod tests;

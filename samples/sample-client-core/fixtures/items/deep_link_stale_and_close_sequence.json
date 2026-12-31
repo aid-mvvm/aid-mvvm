@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "name": "deep_link_stale_and_close_sequence",
+  "initial_state": {
+    "list": {
+      "kind": "idle"
+    },
+    "detail": {
+      "kind": "idle"
+    },
+    "active_list_effect_id": null,
+    "active_detail_effect_id": null,
+    "navigation": {
+      "active_tab": null,
+      "active_stack": [
+        {
+          "kind": "list"
+        }
+      ],
+      "modals": [],
+      "current_route": {
+        "kind": "list"
+      },
+      "serialized_current": {
+        "path": "/items",
+        "params": []
+      }
+    }
+  },
+  "initial_navigation": {
+    "active_tab": null,
+    "active_stack": [
+      {
+        "kind": "list"
+      }
+    ],
+    "modals": [],
+    "current_route": {
+      "kind": "list"
+    },
+    "serialized_current": {
+      "path": "/items",
+      "params": []
+    }
+  },
+  "steps": [
+    {
+      "label": "open deep link",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "url": "aid://items/detail?id=item-2"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "loading",
+            "item_id": "item-2"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": {
+            "value": "fetch-item-detail-1"
+          },
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "detail",
+                "item_id": "item-2"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "detail",
+              "item_id": "item-2"
+            },
+            "serialized_current": {
+              "path": "/items/detail",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "item-2"
+                }
+              ]
+            }
+          }
+        },
+        "effects": [
+          {
+            "kind": "fetch_detail",
+            "effect_id": {
+              "value": "fetch-item-detail-1"
+            },
+            "item_id": "item-2",
+            "request": {
+              "effect_id": {
+                "value": "fetch-item-detail-1"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/items/item-2",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "detail",
+              "item_id": "item-2"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "detail",
+            "item_id": "item-2"
+          },
+          "serialized_current": {
+            "path": "/items/detail",
+            "params": [
+              {
+                "key": "id",
+                "value": "item-2"
+              }
+            ]
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "stale effect result ignored",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "stale-effect-999"
+        },
+        "event": {
+          "kind": "detail_loaded",
+          "item": {
+            "id": "item-2",
+            "title": "Title item-2",
+            "subtitle": "Subtitle item-2",
+            "body": "Body item-2"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "loading",
+            "item_id": "item-2"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": {
+            "value": "fetch-item-detail-1"
+          },
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "detail",
+                "item_id": "item-2"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "detail",
+              "item_id": "item-2"
+            },
+            "serialized_current": {
+              "path": "/items/detail",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "item-2"
+                }
+              ]
+            }
+          }
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "detail",
+              "item_id": "item-2"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "detail",
+            "item_id": "item-2"
+          },
+          "serialized_current": {
+            "path": "/items/detail",
+            "params": [
+              {
+                "key": "id",
+                "value": "item-2"
+              }
+            ]
+          }
+        },
+        "ignored": true
+      }
+    },
+    {
+      "label": "close screen",
+      "input": {
+        "kind": "close_screen"
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "loading",
+            "item_id": "item-2"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": {
+            "value": "fetch-item-detail-1"
+          },
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "detail",
+                "item_id": "item-2"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "detail",
+              "item_id": "item-2"
+            },
+            "serialized_current": {
+              "path": "/items/detail",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "item-2"
+                }
+              ]
+            }
+          }
+        },
+        "effects": [],
+        "cancelled_effects": [
+          {
+            "effect_id": {
+              "value": "fetch-item-detail-1"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "detail",
+              "item_id": "item-2"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "detail",
+            "item_id": "item-2"
+          },
+          "serialized_current": {
+            "path": "/items/detail",
+            "params": [
+              {
+                "key": "id",
+                "value": "item-2"
+              }
+            ]
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "late effect result ignored after close",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "fetch-item-detail-1"
+        },
+        "event": {
+          "kind": "detail_loaded",
+          "item": {
+            "id": "item-2",
+            "title": "Title item-2",
+            "subtitle": "Subtitle item-2",
+            "body": "Body item-2"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "loading",
+            "item_id": "item-2"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": {
+            "value": "fetch-item-detail-1"
+          },
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "detail",
+                "item_id": "item-2"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "detail",
+              "item_id": "item-2"
+            },
+            "serialized_current": {
+              "path": "/items/detail",
+              "params": [
+                {
+                  "key": "id",
+                  "value": "item-2"
+                }
+              ]
+            }
+          }
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "detail",
+              "item_id": "item-2"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "detail",
+            "item_id": "item-2"
+          },
+          "serialized_current": {
+            "path": "/items/detail",
+            "params": [
+              {
+                "key": "id",
+                "value": "item-2"
+              }
+            ]
+          }
+        },
+        "ignored": true
+      }
+    }
+  ]
+}
