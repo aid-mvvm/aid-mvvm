@@ -14,7 +14,9 @@ from its own client-core crate.
 
 Platform packages include `packages/react` (`@aid-mvvm/react`), a
 TypeScript package wrapping app-generated WASM bindings. See
-`packages/react/README.md`.
+`packages/react/README.md`. Platform packages also include
+`packages/next` (`@aid-mvvm/next`), the Next.js App Router adapter built
+on `@aid-mvvm/react`. See `packages/next/README.md`.
 
 Both `aid-mvvm-core` and `aid-mvvm-router` have optional Cargo features,
 both off by default: `uniffi` for native bindings, and `wasm` for `tsify`
