@@ -92,8 +92,9 @@ Generated source bindings, not runtime binaries:
 The Python bindings load the native cdylib, so their runtime
 size is the native library plus these sources.
 
-No Apple or Android binary was built, so those packaged sizes
-are not reported.
+Apple library sizes are listed in the macOS 13+ section. No
+Android binary was built, so Android packaged sizes are not
+reported.
 
 ## Build steps
 
@@ -170,8 +171,9 @@ submitEffectResult and navigationState, and thrown objects.
 Optional Rust fields that are None arrive as undefined, so JSON
 output must restore null to match the native serde shape.
 
-Swift and Kotlin wrappers were generated but not compiled in
-this check.
+Swift wrappers were generated on Linux and later compiled and
+run on macOS; see the macOS 13+ section. Kotlin wrappers were
+generated but not compiled in this check.
 
 ## Recommended core changes
 
@@ -216,19 +218,88 @@ conformance format.
 
 ## macOS 13+
 
-Generated Swift/UniFFI bindings were not built or run on macOS
-for this report. No macOS result was measured, so this report
-does not claim that the Swift bindings build or run on macOS
-13+.
+Result: passed.
 
-To verify, use a Mac running macOS 13 or later with Xcode and
-a Swift compiler:
+The generated Swift/UniFFI bindings for samples/sample-client-core were
+built, compiled, and run on an Apple silicon Mac running macOS 27.2.1
+(build 26B131, arm64). Only the Xcode Command Line Tools were installed,
+not full Xcode, so xcodebuild and XCTest were not used. The bindings were
+compiled directly with swiftc.
 
-1. Build the native library for the Mac target.
-2. Generate Swift bindings with
-   samples/sample-client-core/scripts/generate-bindings.sh.
-3. Compile the generated Swift sources against the library and
-   headers.
-4. Replay the same conformance fixtures through the Swift
-   bindings and compare the recordings with the golden fixtures.
-5. Record the macOS version, Swift version, and artifact sizes.
+Versions:
+
+- macOS 27.2.1 (build 26B131), arm64
+- Apple Swift 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1), Command Line
+  Tools, MacOSX SDK 27.2
+- rustc 1.100.1 (20ddd0171 2026-11-25), the version pinned by
+  rust-toolchain.toml, host aarch64-apple-darwin
+- Python 3.13.18 for compare_conformance.py
+- bash 3.2.57, the macOS system bash
+
+Repeatable check:
+
+    bash samples/sample-client-core/scripts/check-swift-conformance.sh [--out-dir <dir>]
+
+The script builds the debug library, generates the bindings with
+scripts/generate-bindings.sh, compiles the three generated Swift sources
+together with scripts/replay_swift.swift, replays each fixture in
+fixtures/conformance/ through replay_golden and through the Swift replay
+binary, and compares each golden fixture, the native recording, and the
+Swift recording with scripts/compare_conformance.py. If swiftc is not
+installed, it prints a skip message and exits 0. Setting SWIFT_TARGET
+passes -target to swiftc.
+
+Compilation notes:
+
+- The generated *.modulemap files have no trailing newline. They are
+  joined into one module.modulemap with a newline after each file;
+  joining them directly makes the FFI modules unavailable.
+- replay_swift.swift is copied to main.swift before compiling, because
+  swiftc allows top-level statements only in main.swift when several
+  files are compiled together.
+- The generated error enums keep their Rust variant names, such as
+  SampleError.EmptyItemId, so the harness matches those names.
+
+Commands and results:
+
+    bash samples/sample-client-core/scripts/check-swift-conformance.sh --out-dir <dir>
+    ok: 2 recording(s) match .../api_response_and_stale_effect_sequence.json
+    ok: 2 recording(s) match .../load_select_navigate_sequence.json
+    ok: Swift conformance matches native Rust for 2 fixture(s)
+
+    SWIFT_TARGET=arm64-apple-macosx13.0 bash samples/sample-client-core/scripts/check-swift-conformance.sh --out-dir <dir>
+    ok: Swift conformance matches native Rust for 2 fixture(s)
+
+Both fixtures passed in both runs. The Swift recordings were identical to
+the native Rust recordings, including state, effects, cancelled effects,
+navigation, ignored, queued, and the empty_item_id error record. The
+second run compiled the Swift code with a macOS 13.0 deployment target,
+and the resulting binary records minos 13.0. The native library records
+minos 11.0.
+
+Apple artifact sizes, in bytes from ls -l:
+
+| Artifact | Build | Bytes |
+| --- | --- | --- |
+| libsample_client_core.dylib | debug | 2542024 |
+| libsample_client_core.dylib | release | 1033184 |
+| libsample_client_core.dylib | release, strip -x | 753288 |
+| replay_swift (generated bindings plus harness) | debug library, host target | 938752 |
+| replay_swift (generated bindings plus harness) | debug library, macOS 13.0 target | 938720 |
+| replay_swift (generated bindings plus harness) | release library, -O, macOS 13.0 target | 557240 |
+
+The generated Swift sources on macOS have the same sizes as on Linux:
+sample_client_core.swift 70403, aid_mvvm_core.swift 36615, and
+aid_mvvm_router.swift 50946.
+
+tests/swift/swift_check_stays_out_of_linux_verify_test.py checks that
+Linux verification does not call the Swift check, that the script parses
+with bash, and that the script skips cleanly when swiftc is missing.
+scripts/verify.sh does not run the Swift check, and no workflow changed.
+
+Limits: the check ran on macOS 27.2.1, not on a Mac running macOS 13
+itself. The macOS 13.0 deployment target shows that the Swift code and
+library can be built for macOS 13, but runtime behavior on macOS 13 was
+not measured. XCTest and Xcode project integration were not checked,
+and neither was iOS. The conformance sequences are sequential, so queued
+dispatch from another thread was not exercised through Swift.
