@@ -71,6 +71,13 @@ reported as skipped.
 CI runs the same script on GitHub-hosted `ubuntu-latest` for pull
 requests and pushes to `main`.
 
+### Apple CI
+
+Apple CI (`.github/workflows/apple-ci.yml`) runs on GitHub-hosted
+`macos-latest` for pull requests and pushes to `main`. It builds the
+framework crates for iOS device, iOS simulator, and macOS targets and
+checks Swift binding generation from the sample client-core library.
+
 ### Verification output
 
 The script runs from the repository root regardless of the
