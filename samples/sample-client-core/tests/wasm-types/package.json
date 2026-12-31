@@ -1,0 +1,7 @@
+{
+  "name": "sample-client-core-wasm-types",
+  "private": true,
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

@@ -105,7 +105,7 @@ test("ignores an API response with a mismatched effect id", () => {
   const app = new SampleApp(validConfig());
   const outcome = app.dispatch({ kind: "load_items" });
   const effectId = fetchEffectId(outcome);
-  const result = app.submitApiResponse({ value: "mismatched" }, {
+  const result = app.submitApiResponse(effectId, {
     effect_id: { value: "mismatched" },
     status: 200,
     headers: [],
