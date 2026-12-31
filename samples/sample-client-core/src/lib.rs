@@ -6,6 +6,7 @@ pub mod config;
 pub mod conformance;
 pub mod engine;
 pub mod features;
+pub mod items_conformance;
 pub mod navigation;
 pub mod reducer;
 pub mod types;

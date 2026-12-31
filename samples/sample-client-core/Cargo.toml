@@ -15,6 +15,10 @@ name = "generate-bindings"
 path = "src/bin/generate_bindings.rs"
 required-features = ["bindgen-cli"]
 
+[[bin]]
+name = "replay_items_fixtures"
+path = "src/bin/replay_items_fixtures.rs"
+
 [features]
 default = []
 bindgen-cli = ["dep:uniffi_bindgen", "dep:camino"]
