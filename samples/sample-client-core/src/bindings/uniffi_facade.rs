@@ -4,6 +4,10 @@ use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, S
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
+use crate::features::items::{
+    ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
+    ItemsSnapshot, ItemsState,
+};
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
@@ -79,6 +83,89 @@ impl SampleApp {
 
     pub fn add_observer(&self, observer: Box<dyn AppStateObserver>) -> ObserverId {
         self.core.add_observer(ObserverAdapter { inner: observer })
+    }
+
+    pub fn remove_observer(&self, observer_id: ObserverId) -> bool {
+        self.core.remove_observer(observer_id)
+    }
+
+    pub fn close(&self) -> Vec<CancelEffect> {
+        self.core.close()
+    }
+}
+
+#[uniffi::export(callback_interface)]
+pub trait ItemsStateObserver: Send + Sync {
+    fn on_snapshot(&self, snapshot: ItemsSnapshot);
+}
+
+struct ItemsObserverAdapter {
+    inner: Box<dyn ItemsStateObserver>,
+}
+
+impl Observer<ItemsState> for ItemsObserverAdapter {
+    fn on_snapshot(&self, snapshot: &Snapshot<ItemsState>) {
+        self.inner.on_snapshot(ItemsSnapshot {
+            revision: snapshot.revision,
+            state: snapshot.state.clone(),
+            closed: snapshot.closed,
+        });
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct ItemsApp {
+    core: ItemsClientCore,
+}
+
+#[uniffi::export]
+impl ItemsApp {
+    #[uniffi::constructor]
+    pub fn new(config: SampleConfig) -> Result<Arc<Self>, ItemsError> {
+        Ok(Arc::new(Self {
+            core: ItemsClientCore::new(config)?,
+        }))
+    }
+
+    pub fn config(&self) -> SampleConfig {
+        self.core.config()
+    }
+
+    pub fn snapshot(&self) -> ItemsSnapshot {
+        self.core.snapshot()
+    }
+
+    pub fn navigation_state(&self) -> ItemsNavigationState {
+        self.core.navigation_state()
+    }
+
+    pub fn active_effect_ids(&self) -> Vec<EffectId> {
+        self.core.active_effect_ids()
+    }
+
+    pub fn dispatch(&self, event: ItemsEvent) -> Result<ItemsDispatchOutcome, ItemsError> {
+        self.core.dispatch(event)
+    }
+
+    pub fn submit_effect_result(
+        &self,
+        effect_id: EffectId,
+        event: ItemsEvent,
+    ) -> Result<ItemsDispatchOutcome, ItemsError> {
+        self.core.submit_effect_result(&effect_id, event)
+    }
+
+    pub fn submit_api_response(
+        &self,
+        effect_id: EffectId,
+        response: ApiResponse,
+    ) -> Result<ItemsDispatchOutcome, ItemsError> {
+        self.core.submit_api_response(&effect_id, response)
+    }
+
+    pub fn add_observer(&self, observer: Box<dyn ItemsStateObserver>) -> ObserverId {
+        self.core
+            .add_observer(ItemsObserverAdapter { inner: observer })
     }
 
     pub fn remove_observer(&self, observer_id: ObserverId) -> bool {

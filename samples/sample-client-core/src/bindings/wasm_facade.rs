@@ -4,6 +4,10 @@ use wasm_bindgen::prelude::*;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
+use crate::features::items::{
+    ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
+    ItemsSnapshot, ItemsState,
+};
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
@@ -24,6 +28,10 @@ fn invalid_argument(message: String) -> JsValue {
 }
 
 fn error_to_js(error: SampleError) -> JsValue {
+    serde_wasm_bindgen::to_value(&error).unwrap_or_else(|_| JsValue::from_str(&error.to_string()))
+}
+
+fn items_error_to_js(error: ItemsError) -> JsValue {
     serde_wasm_bindgen::to_value(&error).unwrap_or_else(|_| JsValue::from_str(&error.to_string()))
 }
 
@@ -148,6 +156,121 @@ impl SampleApp {
         callback: Function,
     ) -> Result<tsify::Ts<ObserverId>, JsValue> {
         let observer_id = self.core.add_observer(JsObserver { callback });
+        to_ts(&observer_id)
+    }
+
+    #[wasm_bindgen(js_name = removeObserver)]
+    pub fn remove_observer(&self, observer_id: tsify::Ts<ObserverId>) -> Result<bool, JsValue> {
+        let observer_id = from_ts(observer_id)?;
+        Ok(self.core.remove_observer(observer_id))
+    }
+
+    #[wasm_bindgen(unchecked_return_type = "CancelEffect[]")]
+    pub fn close(&self) -> Result<JsValue, JsValue> {
+        serde_wasm_bindgen::to_value(&self.core.close())
+            .map_err(|err| invalid_argument(err.to_string()))
+    }
+}
+
+struct JsItemsObserver {
+    callback: Function,
+}
+
+impl Observer<ItemsState> for JsItemsObserver {
+    fn on_snapshot(&self, snapshot: &Snapshot<ItemsState>) {
+        let items_snapshot = ItemsSnapshot {
+            revision: snapshot.revision,
+            state: snapshot.state.clone(),
+            closed: snapshot.closed,
+        };
+        if let Ok(ts) = tsify::Ts::from_rust(&items_snapshot) {
+            let js_value: JsValue = ts.into();
+            if let Err(error) = self.callback.call1(&JsValue::NULL, &js_value) {
+                rethrow_later(error);
+            }
+        }
+    }
+}
+
+#[wasm_bindgen]
+pub struct ItemsApp {
+    core: ItemsClientCore,
+}
+
+#[wasm_bindgen]
+impl ItemsApp {
+    #[wasm_bindgen(constructor)]
+    pub fn new(config: tsify::Ts<SampleConfig>) -> Result<ItemsApp, JsValue> {
+        let config = from_ts(config)?;
+        let core = ItemsClientCore::new(config).map_err(items_error_to_js)?;
+        Ok(Self { core })
+    }
+
+    pub fn config(&self) -> Result<tsify::Ts<SampleConfig>, JsValue> {
+        to_ts(&self.core.config())
+    }
+
+    pub fn snapshot(&self) -> Result<tsify::Ts<ItemsSnapshot>, JsValue> {
+        to_ts(&self.core.snapshot())
+    }
+
+    #[wasm_bindgen(js_name = navigationState)]
+    pub fn navigation_state(&self) -> Result<tsify::Ts<ItemsNavigationState>, JsValue> {
+        to_ts(&self.core.navigation_state())
+    }
+
+    #[wasm_bindgen(js_name = activeEffectIds, unchecked_return_type = "EffectId[]")]
+    pub fn active_effect_ids(&self) -> Result<JsValue, JsValue> {
+        serde_wasm_bindgen::to_value(&self.core.active_effect_ids())
+            .map_err(|err| invalid_argument(err.to_string()))
+    }
+
+    pub fn dispatch(
+        &self,
+        event: tsify::Ts<ItemsEvent>,
+    ) -> Result<tsify::Ts<ItemsDispatchOutcome>, JsValue> {
+        let event = from_ts(event)?;
+        let outcome = self.core.dispatch(event).map_err(items_error_to_js)?;
+        to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = submitEffectResult)]
+    pub fn submit_effect_result(
+        &self,
+        effect_id: tsify::Ts<EffectId>,
+        event: tsify::Ts<ItemsEvent>,
+    ) -> Result<tsify::Ts<ItemsDispatchOutcome>, JsValue> {
+        let effect_id = from_ts(effect_id)?;
+        let event = from_ts(event)?;
+        let outcome = self
+            .core
+            .submit_effect_result(&effect_id, event)
+            .map_err(items_error_to_js)?;
+        to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = submitApiResponse)]
+    pub fn submit_api_response(
+        &self,
+        effect_id: tsify::Ts<EffectId>,
+        response: tsify::Ts<ApiResponse>,
+    ) -> Result<tsify::Ts<ItemsDispatchOutcome>, JsValue> {
+        let effect_id = from_ts(effect_id)?;
+        let response = from_ts(response)?;
+        let outcome = self
+            .core
+            .submit_api_response(&effect_id, response)
+            .map_err(items_error_to_js)?;
+        to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = addObserver)]
+    pub fn add_observer(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "(snapshot: ItemsSnapshot) => void")]
+        callback: Function,
+    ) -> Result<tsify::Ts<ObserverId>, JsValue> {
+        let observer_id = self.core.add_observer(JsItemsObserver { callback });
         to_ts(&observer_id)
     }
 
