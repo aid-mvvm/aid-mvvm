@@ -15,3 +15,6 @@ pub use types::{
     AppDispatchOutcome, AppModalEntry, AppNavigationAction, AppNavigationState, AppSnapshot,
     CatalogItem, SampleEffect, SampleError, SampleEvent, SampleRoute, SampleState,
 };
+
+#[cfg(target_arch = "wasm32")]
+pub use bindings::wasm_facade::SampleApp;

@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::types::SampleError;
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SampleConfig {
     pub api_base_url: String,
