@@ -216,6 +216,11 @@ mkdir -p "$OUT_DIR"
 
 "$WASM_BINDGEN_BIN" --target "$TARGET" --typescript --out-dir "$OUT_DIR" "$WASM_FILE"
 
+if [ ! -d "$OUT_DIR/snippets" ] || [ -z "$(find "$OUT_DIR/snippets" -type f -name "*.js" -print | head -n 1)" ]; then
+  echo "error: expected at least one JavaScript snippet under $OUT_DIR/snippets" >&2
+  exit 1
+fi
+
 for expected in sample_client_core.js sample_client_core.d.ts sample_client_core_bg.wasm; do
   if [ ! -f "$OUT_DIR/$expected" ]; then
     echo "error: expected binding output not found: $OUT_DIR/$expected" >&2

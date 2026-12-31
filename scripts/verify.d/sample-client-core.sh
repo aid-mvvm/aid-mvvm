@@ -17,4 +17,11 @@ if ! command -v node >/dev/null 2>&1; then
   echo "error: node is required to verify WASM bindings but was not found on PATH" >&2
   exit 1
 fi
-WASM_BINDINGS_DIR="$TMP_OUT/wasm" node --test "$CRATE/tests/wasm/sample_app_bindings.test.cjs"
+shopt -s nullglob
+wasm_tests=("$CRATE"/tests/wasm/*.test.cjs)
+if [[ ${#wasm_tests[@]} -eq 0 ]]; then
+  echo "error: no WASM test files found in $CRATE/tests/wasm" >&2
+  exit 1
+fi
+WASM_BINDINGS_DIR="$TMP_OUT/wasm" node --test "${wasm_tests[@]}"
+bash "$CRATE/scripts/check-wasm-types.sh" "$TMP_OUT/wasm"
