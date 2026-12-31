@@ -8,6 +8,10 @@ import {
   type AppSnapshot,
   type ObserverId,
   type AppDispatchOutcome,
+  ItemsApp,
+  type ItemsSnapshot,
+  type ItemsDispatchOutcome,
+  type ItemsError,
 } from "./sample_client_core.js";
 
 type Equal<A, B> = (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;
@@ -23,6 +27,17 @@ export type AddObserverParameterIsSnapshotCallback = Expect<
   Equal<Parameters<SampleApp["addObserver"]>[0], (snapshot: AppSnapshot) => void>
 >;
 export type QueuedIsBoolean = Expect<Equal<AppDispatchOutcome["queued"], boolean>>;
+
+export type ItemsActiveEffectIdsReturnsEffectIdArray = Expect<
+  Equal<ReturnType<ItemsApp["activeEffectIds"]>, EffectId[]>
+>;
+export type ItemsCloseReturnsCancelEffectArray = Expect<
+  Equal<ReturnType<ItemsApp["close"]>, CancelEffect[]>
+>;
+export type ItemsAddObserverParameterIsSnapshotCallback = Expect<
+  Equal<Parameters<ItemsApp["addObserver"]>[0], (snapshot: ItemsSnapshot) => void>
+>;
+export type ItemsQueuedIsBoolean = Expect<Equal<ItemsDispatchOutcome["queued"], boolean>>;
 
 export function exerciseSampleApp(): void {
   const config: SampleConfig = {
@@ -48,6 +63,38 @@ export function exerciseSampleApp(): void {
   void observerId;
   void queued;
   void laterErrors;
+
+  // @ts-expect-error queued is a boolean, not a string
+  const queuedAsString: string = outcome.queued;
+  void queuedAsString;
+}
+
+export function exerciseItemsApp(): void {
+  const config: SampleConfig = {
+    api_base_url: "https://example.test",
+    environment: "test",
+    max_items: 10,
+  };
+  const app = new ItemsApp(config);
+
+  const outcome = app.dispatch({ kind: "load_list" });
+  const queued: boolean = outcome.queued;
+  const laterErrors: ItemsError[] = outcome.later_errors;
+
+  const observerId: ObserverId = app.addObserver((snapshot: ItemsSnapshot) => {
+    void snapshot;
+  });
+
+  const activeEffectIds: EffectId[] = app.activeEffectIds();
+  const backOutcome = app.dispatch({ kind: "back" });
+  const cancelEffects: CancelEffect[] = app.close();
+
+  void queued;
+  void laterErrors;
+  void observerId;
+  void activeEffectIds;
+  void backOutcome;
+  void cancelEffects;
 
   // @ts-expect-error queued is a boolean, not a string
   const queuedAsString: string = outcome.queued;
