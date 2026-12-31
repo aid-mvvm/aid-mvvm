@@ -4,3 +4,5 @@ samples/sample-client-core/generated/
 samples/sample-client-core/target/
 packages/react/node_modules/
 packages/react/dist/
+packages/next/node_modules/
+packages/next/dist/

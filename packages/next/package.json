@@ -1,0 +1,44 @@
+{
+  "name": "@aid-mvvm/next",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "description": "Next.js App Router adapter for @aid-mvvm/react client-core stores.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/ensure-use-client.mjs",
+    "test": "node --import tsx --import ./tests/setup-dom.ts --test tests/*.test.ts tests/*.test.tsx",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aid-mvvm/react": "file:../react"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "next": "^16.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.0",
+    "@types/react-dom": "19.2.0",
+    "happy-dom": "18.0.1",
+    "next": "16.1.0",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

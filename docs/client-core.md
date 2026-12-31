@@ -501,6 +501,10 @@ For React, see `packages/react` and its
 [README](../packages/react/README.md), which wraps app-generated
 WASM bindings with React hooks.
 
+For Next.js, see `packages/next` and its
+[README](../packages/next/README.md), which provides the Next.js
+App Router adapter built on `@aid-mvvm/react`.
+
 ## Versioning and compatibility
 
 - App repositories pin a framework version: depend on
