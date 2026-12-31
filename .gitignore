@@ -2,3 +2,5 @@
 /target/
 samples/sample-client-core/generated/
 samples/sample-client-core/target/
+packages/react/node_modules/
+packages/react/dist/

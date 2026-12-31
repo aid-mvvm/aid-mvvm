@@ -1,4 +1,4 @@
-# Ecosystems present in this repository: GitHub Actions and Cargo.
+# Ecosystems present in this repository: GitHub Actions, Cargo, and npm.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -15,5 +15,9 @@ updates:
       - dependency-name: "dtolnay/rust-toolchain"
   - package-ecosystem: cargo
     directory: "/"
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: "/packages/react"
     schedule:
       interval: weekly

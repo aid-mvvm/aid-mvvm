@@ -12,6 +12,10 @@ This is a virtual workspace with two library crates:
 The framework provides only library crates. Each app ships one Rust binary
 from its own client-core crate.
 
+Platform packages include `packages/react` (`@aid-mvvm/react`), a
+TypeScript package wrapping app-generated WASM bindings. See
+`packages/react/README.md`.
+
 Both `aid-mvvm-core` and `aid-mvvm-router` have optional Cargo features,
 both off by default: `uniffi` for native bindings, and `wasm` for `tsify`
 and `wasm-bindgen` bindings on `wasm32`.
@@ -165,6 +169,11 @@ added as executable scripts in `scripts/verify.d/`. The same
 checks, in sorted filename order; numeric prefixes can define
 the order. Each extension runs from the repository root and
 inherits `NO_COLOR=1` and `FORCE_COLOR=0`.
+
+The TypeScript verification extension is `scripts/verify.d/react.sh`:
+it builds nodejs WASM bindings from `samples/sample-client-core`
+into a temporary directory and runs `npm ci`, `npm run typecheck`,
+`npm test`, and `npm run build` in `packages/react`.
 
 - A TypeScript extension will run `tsc --noEmit --pretty
   false`, `eslint --format=json`, and `node --test
