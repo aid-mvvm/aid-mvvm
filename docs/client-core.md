@@ -41,10 +41,18 @@ A `<prefix>-client-core` repository is organized as follows.
   with `SampleError::InvalidConfig`.
 - View models and client rules: per-feature reducers under
   `src/features/<feature>/` (see the per-feature layout section).
-- Routes and coordinators: route enums and navigation projection.
+- Routes: the app-level route enum in `src/navigation.rs`, which
+  composes the feature route enums, and the navigation projection.
   The sample keeps these in `src/navigation.rs`; `SampleRoute`
   implements the router `Route` trait, and navigation state is kept
   inside `SampleState.navigation`.
+- Coordinators: `src/coordinators.rs` holds the app-level
+  coordinator handler, which implements the router trait
+  `CoordinatorHandler<R>` for the app route enum and dispatches by
+  coordinator ID to the feature coordinators. Each feature that owns
+  navigation has `src/features/<feature>/coordinator.rs`. The sample
+  does not use coordinators or guards yet; see
+  [Coordinators, guards, and deep links](#coordinators-guards-and-deep-links).
 - Engine: a target-independent type wrapping the core `Store`. The
   sample has `src/engine.rs` with `SampleClientCore`.
 - Binding entry points: `src/bindings/`, with a native UniFFI facade
@@ -111,12 +119,19 @@ src/features/item_list/
   effect.rs       ItemListEffect
   reducer.rs      update(state, event)
   routes.rs       ItemListRoute
+  coordinator.rs  ItemListCoordinator, feature guards, and deep-link mapping
   tests/
     reducer.rs
     sequences.rs
 tests/item_list_conformance.rs    public integration tests
 fixtures/item_list/               JSON fixtures
 ```
+
+Each feature defines `ItemListRoute` in `routes.rs`. `coordinator.rs`
+defines the feature's coordinator, its `NavigationGuard`
+implementations, and the conversion between `ItemListRoute` and the
+router `SerializedRoute` (path and parameters) used for deep links. A
+feature that owns no navigation may omit `coordinator.rs`.
 
 Matching native names for the same feature are SwiftUI
 `ItemListView.swift`, Jetpack Compose `ItemListScreen.kt`, and React
@@ -176,6 +191,9 @@ these limits.
   route enum.
 - A central route and event registry is planned generator work and
   does not exist yet.
+- How an app registers coordinators, guards, and deep links is
+  described in
+  [Coordinators, guards, and deep links](#coordinators-guards-and-deep-links).
 
 ## Effect contract
 
@@ -251,6 +269,86 @@ these limits.
   if no modal is open pops the active stack.
 - Deep links arrive as `SampleEvent::OpenDeepLink { url }` and are
   pushed as a route.
+
+## Coordinators, guards, and deep links
+
+The router crate `aid-mvvm-router` provides `CoordinatorTree<R>`. It
+stores the navigation state and a tree of coordinators identified by
+`CoordinatorId`. It is generic over one route type `R`, so an app
+uses its app-level route enum, here called `AppRoute`, with one
+variant per feature route enum, for example an
+`ItemList(ItemListRoute)` variant. `AppRoute` implements `Route` by
+delegating to each feature's deep-link mapping.
+
+A coordinator is a type implementing `CoordinatorHandler<R>`. Its
+required method is `handle_route(&mut self, coordinator_id, route,
+state)`, which returns a `CoordinatorAction<R>`: `Navigate(Vec<
+NavigationEvent<R>>)`, `NoOp`, `StartChild { child_id, events }`,
+`Finish { reason, events }`, or `ForwardToParent`.
+`ItemListCoordinator` implements `CoordinatorHandler<AppRoute>`, handles
+the routes that belong to `item_list`, and returns `ForwardToParent`
+for the rest. Forwarding from the root returns
+`CoordinatorError::UnhandledRoute`. The optional hooks
+`on_child_started` and `on_child_finished` return follow-up navigation
+events.
+
+Registration:
+
+1. Create the tree with `CoordinatorTree::new(root_id,
+   initial_navigation)`, where `root_id` comes from
+   `CoordinatorId::new(...)` and must not be empty.
+2. Write the app-level handler in `src/coordinators.rs`. It holds the
+   feature coordinators and implements `CoordinatorHandler<AppRoute>`
+   by matching `coordinator_id` and delegating to the matching feature
+   coordinator. The tree does not store handlers; the caller passes
+   the handler to each call.
+3. Start a feature coordinator as a child with
+   `tree.start_child(parent_id, child_id, initial_events, handler)`,
+   or return `CoordinatorAction::StartChild` from a handler.
+   Coordinator IDs must be unique within the tree
+   (`CoordinatorError::DuplicateCoordinatorId`). Use stable IDs such
+   as `item_list`. A feature that starts another flow starts it as
+   its own child.
+
+Guards: a feature guard implements `NavigationGuard<AppRoute>`, whose
+`evaluate` method returns `NavigationGuardDecision::Allow`,
+`Deny { reason }`, or `Redirect { destination }`. Guards are not stored
+in the tree either. Pass them as a slice `&[&dyn NavigationGuard<R>]`
+to `tree.route_guarded(...)`; use `tree.route(...)` for unguarded
+routing. A denial returns `GuardError::Denied`; a redirect loop or
+exceeding `DEFAULT_MAX_GUARD_REDIRECTS` (8) returns
+`GuardError::RedirectLoop`. The app-level `src/coordinators.rs`
+assembles the guard list from the app-wide guards and the feature
+guards in a fixed order.
+
+Deep links: `tree.route_deep_link(coordinator_id, link, handler,
+guards)` parses the link with `parse_deep_link::<R>`, which calls
+`R::from_serialized`, then runs the guards and routes the result. The
+app sends deep links as events. The parser accepts any valid scheme
+and host, so an app that restricts schemes or hosts checks them
+before routing.
+
+Finishing: finish a child with `tree.finish(coordinator_id, reason,
+cleanup_events, handler)`, using `CoordinatorFinishReason::Completed`
+or `Cancelled`. Finishing cascades to descendants, and the root cannot
+be finished. `tree.apply_event(...)` applies a navigation event
+directly and does not finish coordinators by itself, so when a
+platform Back event dismisses the screen of a child flow, the app
+finishes that child explicitly.
+
+Coordinators and guards stay synchronous and do no I/O. They do not
+cross the bindings. Platforms still render the router's current
+navigation state, read from `tree.navigation()`, converted into a
+concrete navigation record for the snapshot. `CoordinatorId`,
+`CoordinatorInfo`, `CoordinatorOutcome`, and the other concrete
+coordinator records have the optional binding derives.
+
+The sample does not do this yet. It has no coordinators or guards;
+`src/navigation.rs` implements `Route` for its single `SampleRoute`,
+and its reducer maps navigation actions directly through
+`reduce_navigation`. It parses deep links with
+`aid_mvvm_router::parse_deep_link::<SampleRoute>` and pushes the
+resulting route.
 
 ## Binding type shapes
 
@@ -357,7 +455,10 @@ Follow the shapes recorded by the bindings spike (link
   wraps. The sample does not build Android libraries yet, and
   the framework has no Android build script yet.
 - WASM/TypeScript package:
-  `samples/sample-client-core/scripts/build-wasm-bindings.sh [--out-dir DIR] [--target nodejs|bundler|web]`
+  ```sh
+  samples/sample-client-core/scripts/build-wasm-bindings.sh \
+    [--out-dir DIR] [--target nodejs|bundler|web]
+  ```
   builds the release `wasm32-unknown-unknown` library and runs
   wasm-bindgen with `--typescript`. It uses a wasm-bindgen CLI
   whose version matches the wasm-bindgen crate in `Cargo.lock`
@@ -507,7 +608,8 @@ and either a matching wasm-bindgen CLI, curl, or
 3. Generate UniFFI bindings:
 
    ```sh
-   samples/sample-client-core/scripts/generate-bindings.sh --out-dir samples/sample-client-core/generated
+   samples/sample-client-core/scripts/generate-bindings.sh \
+     --out-dir samples/sample-client-core/generated
    ```
 
    Then list the output:
@@ -532,7 +634,8 @@ and either a matching wasm-bindgen CLI, curl, or
 5. Run the Node.js tests of the WASM bindings:
 
    ```sh
-   WASM_BINDINGS_DIR="$PWD/samples/sample-client-core/generated/wasm" node --test samples/sample-client-core/tests/wasm/*.test.cjs
+   WASM_BINDINGS_DIR="$PWD/samples/sample-client-core/generated/wasm" \
+     node --test samples/sample-client-core/tests/wasm/*.test.cjs
    ```
 
    This exercises the generated WASM bindings from Node.js.
@@ -551,7 +654,9 @@ and either a matching wasm-bindgen CLI, curl, or
 7. Replay the conformance fixtures through all three bindings:
 
    ```sh
-   bash samples/sample-client-core/scripts/check-conformance.sh "$PWD/samples/sample-client-core/generated" "$PWD/samples/sample-client-core/generated/wasm"
+   bash samples/sample-client-core/scripts/check-conformance.sh \
+     "$PWD/samples/sample-client-core/generated" \
+     "$PWD/samples/sample-client-core/generated/wasm"
    ```
 
    It prints `ok: conformance matches for native Rust, Python
