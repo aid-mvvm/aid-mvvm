@@ -78,6 +78,21 @@ Apple CI (`.github/workflows/apple-ci.yml`) runs on GitHub-hosted Apple silicon
 framework crates for iOS device, iOS simulator, and macOS targets and
 checks Swift binding generation from the sample client-core library.
 
+### Kotlin CI
+
+Kotlin CI (`.github/workflows/kotlin-ci.yml`) runs on GitHub-hosted
+`ubuntu-latest` for pull requests and pushes to `main`. It generates
+the Swift, Kotlin, and Python bindings from the sample client-core
+and compiles all generated Kotlin packages (`aid_mvvm_core`,
+`aid_mvvm_router`, and `sample_client_core`) with Kotlin 2.1.10.
+The local command is:
+
+```bash
+JNA_JAR=<path> samples/sample-client-core/scripts/check-kotlin-bindings.sh --out-dir <dir>
+```
+
+It requires `kotlinc` on `PATH` (or `KOTLINC`) and a JNA jar.
+
 ### Verification output
 
 The script runs from the repository root regardless of the

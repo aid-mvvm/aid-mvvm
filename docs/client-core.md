@@ -440,6 +440,29 @@ Follow the shapes recorded by the bindings spike (link
   `generate-bindings` binary (feature `bindgen-cli`, UniFFI
   0.33.0), which writes `swift/`, `kotlin/`, and `python/`.
   Python bindings are used by the conformance check on Linux.
+- Kotlin-only renames are configured in the `[bindings.kotlin.rename]`
+  section of each crate's `uniffi.toml`
+  (`crates/aid-mvvm-core/uniffi.toml`,
+  `crates/aid-mvvm-router/uniffi.toml`, and
+  `samples/sample-client-core/uniffi.toml`). Kotlin exposes
+  `SampleApp.close` and `ItemsApp.close` as `closeScreen`, because
+  UniFFI Kotlin objects already implement `AutoCloseable.close()`.
+  `AutoCloseable.close()` still releases the native object. Kotlin
+  exposes conflicting error variant fields named `message` as
+  `detail`, because Kotlin exceptions already have
+  `Throwable.message`. The affected variants are `CoreError`
+  `InvalidApiRequest` and `ResponseParseFailed`,
+  `CoordinatorError` `InvalidCoordinatorTree`, `DeepLinkError`
+  `Malformed`, `RouterError` `RouteDeserializationFailed`,
+  `ItemsError` `InvalidConfig`, and `SampleError` `InvalidConfig`
+  and `Domain`. Rust, Swift, Python, and WASM keep the original
+  names, and serialized JSON is unchanged. Application
+  client-core crates can use the same `[bindings.kotlin.rename]`
+  configuration for their own Kotlin collisions. UniFFI reads
+  each crate's `uniffi.toml` when it can locate that crate through
+  cargo metadata; run a standard generator from the client-core
+  crate directory. The sample generator explicitly supplies these
+  crate roots and works from any directory.
 - Apple XCFramework: the app builds its own `cdylib`/`staticlib`
   for the Apple targets (iOS device arm64, iOS simulator
   arm64 and x86_64, and macOS arm64 and x86_64), combines them
@@ -470,8 +493,9 @@ Follow the shapes recorded by the bindings spike (link
   JavaScript loads a helper from `snippets/`.
 - Generated bindings are not committed in the sample:
   `samples/sample-client-core/generated/` is in `.gitignore`.
-- Swift and Kotlin bindings are generated on Linux CI but not
-  compiled or run there.
+- Kotlin bindings are now compiled by the Kotlin CI workflow, but
+  are not executed there. Swift bindings are generated on Linux
+  and are not compiled there.
 
 ## Versioning and compatibility
 
@@ -551,10 +575,11 @@ Follow the shapes recorded by the bindings spike (link
   run its own fixtures, including route serialization round
   trips and navigation guards; running the fixtures through
   the iOS Swift bindings; and running them through the
-  Android Kotlin bindings. Swift and Kotlin bindings are not
-  compiled or executed on the Linux CI runner today. The
-  macOS status of the Swift bindings is recorded in the
-  [bindings decision report](bindings-decision-report.md).
+  Android Kotlin bindings. Kotlin bindings are compiled by the
+  Kotlin CI workflow but are not executed there, and Swift
+  bindings are not compiled or executed on the Linux CI runner
+  today. The macOS status of the Swift bindings is recorded in
+  the [bindings decision report](bindings-decision-report.md).
 - The sample is organized by layer, so its tests are not yet
   in the per-feature test layout.
 
