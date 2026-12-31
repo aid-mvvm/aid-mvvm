@@ -24,4 +24,4 @@ pub use types::{
 };
 
 #[cfg(target_arch = "wasm32")]
-pub use bindings::wasm_facade::SampleApp;
+pub use bindings::wasm_facade::{ItemsApp, SampleApp};
