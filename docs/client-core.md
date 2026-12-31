@@ -1,0 +1,593 @@
+# Client-core standard
+
+## Purpose and scope
+
+This standard describes how an app creates its own
+`<prefix>-client-core` repository. A client-core repository is a shared
+Rust crate that holds the app's configuration, view models, client
+rules, routes, and coordinators, and generates that app's own bindings.
+
+It works for private application repositories that depend on the
+public framework crates `aid-mvvm-core` and `aid-mvvm-router`. The
+framework provides only library crates. Each app ships one Rust
+binary from its own `<prefix>-client-core`. Platform libraries wrap
+the app-generated bindings and do not bundle a separate framework
+binary.
+
+The reference implementation is `samples/sample-client-core`. It is a
+standalone crate outside the framework workspace, and it depends on
+the framework crates by path.
+
+Related documents:
+
+- [sample README](../samples/sample-client-core/README.md)
+- [bindings spike report](bindings-spike-report.md)
+- [bindings decision report](bindings-decision-report.md)
+- [README](../README.md)
+
+Conventions used in this document: MUST/SHOULD language is not used;
+rules are stated directly. Where the standard prescribes something
+the sample does not do yet, the text says "The sample does not do
+this yet."
+
+## Repository layout
+
+A `<prefix>-client-core` repository is organized as follows.
+
+- App configuration: `src/config.rs`, a validated config record.
+  The sample has `SampleConfig` with `api_base_url`, `environment`,
+  and `max_items`. Its `validate()` rejects an empty or non-http(s)
+  `api_base_url`, an empty `environment`, and `max_items` of zero
+  with `SampleError::InvalidConfig`.
+- View models and client rules: per-feature reducers under
+  `src/features/<feature>/` (see the per-feature layout section).
+- Routes and coordinators: route enums and navigation projection.
+  The sample keeps these in `src/navigation.rs`; `SampleRoute`
+  implements the router `Route` trait, and navigation state is kept
+  inside `SampleState.navigation`.
+- Engine: a target-independent type wrapping the core `Store`. The
+  sample has `src/engine.rs` with `SampleClientCore`.
+- Binding entry points: `src/bindings/`, with a native UniFFI facade
+  and a WASM facade. The sample has
+  `src/bindings/uniffi_facade.rs` and
+  `src/bindings/wasm_facade.rs`, selected by `target_arch` in
+  `src/bindings/mod.rs`. Both expose `SampleApp`.
+- Binding generator: `src/bin/generate_bindings.rs` and
+  `scripts/generate-bindings.sh`.
+- WASM build: `scripts/build-wasm-bindings.sh`.
+- Tests: Rust tests in separate files under `tests/`, Node tests for
+  WASM bindings, and JSON fixtures under `fixtures/`.
+- Verification: one `scripts/verify.sh` at the repository root.
+- Crate settings: `crate-type = ["cdylib", "rlib"]`, its own
+  `[workspace]` table when it lives beside other crates,
+  `unsafe_code = "forbid"`, and Clippy denying `unwrap_used`,
+  `expect_used`, and `panic`, as the sample does.
+
+The sample's actual layout is:
+
+- `src/config.rs`
+- `src/types.rs`
+- `src/navigation.rs`
+- `src/reducer.rs`
+- `src/engine.rs`
+- `src/bindings/uniffi_facade.rs`
+- `src/bindings/wasm_facade.rs`
+- `src/bin/generate_bindings.rs`
+- `scripts/generate-bindings.sh`
+- `scripts/build-wasm-bindings.sh`
+- `scripts/check-conformance.sh`
+- `scripts/check-wasm-types.sh`
+- `tests/`
+- `fixtures/conformance/`
+
+The sample is organized by layer (`config.rs`, `types.rs`,
+`navigation.rs`, `reducer.rs`, `engine.rs`) rather than by feature.
+The sample does not use the per-feature layout yet.
+
+## Configuration and secrets
+
+Client configuration contains no secrets: no tokens, passwords, API
+keys, or signing keys. Credentials stay in platform secure storage,
+for example the platform keychain or keystore. When an effect needs
+a credential, the platform attaches it while executing the effect,
+for example by adding an authorization header when it transports an
+API request. Rust builds the request without the credential.
+
+Config is validated before the app is created. The sample's
+`SampleClientCore::new` calls `config.validate()` first. The sample
+config has no secret fields, which matches this rule.
+
+## Per-feature layout and naming
+
+Every client-core crate uses one standard per-feature layout, so a
+change to one feature does not require reading other features. For
+a feature named `item_list`:
+
+```text
+src/features/item_list/
+  mod.rs          short scope comment, public exports, and submodule declarations
+  state.rs        ItemListState
+  event.rs        ItemListEvent
+  effect.rs       ItemListEffect
+  reducer.rs      update(state, event)
+  routes.rs       ItemListRoute
+  tests/
+    reducer.rs
+    sequences.rs
+tests/item_list_conformance.rs    public integration tests
+fixtures/item_list/               JSON fixtures
+```
+
+Matching native names for the same feature are SwiftUI
+`ItemListView.swift`, Jetpack Compose `ItemListScreen.kt`, and React
+`item-list-view.tsx`. Native and web views only render state
+snapshots and send events. Any code generator, when added, produces
+this same layout.
+
+The sample does not use this layout yet. It keeps all types in
+`src/types.rs`, one reducer in `src/reducer.rs`, routes in
+`src/navigation.rs`, and tests in `tests/client_core_behavior.rs`,
+`tests/uniffi_facade_behavior.rs`,
+`tests/uniffi_binding_generation.rs`, `tests/wasm/`, and
+`tests/conformance/`, with fixtures in `fixtures/conformance/`.
+
+## Typed contracts
+
+Each feature uses distinct ID types (newtypes) instead of bare
+strings where identity matters. Each feature has feature-local
+event and effect enums and typed errors. Reducers use exhaustive
+`match` statements without wildcard (`_`) arms, so adding a variant
+is a compile error until every feature handles it.
+
+FFI types stay limited to records, enums, strings, and lists. Avoid
+custom procedural macros and deeply nested generics. Aim for
+roughly 150 to 300 lines per new reducer or contract file. Split
+large screens into child features. Keep the general limit of
+splitting files before about 1,000 lines.
+
+The sample differs: it uses `String` for
+`CatalogItem.id`, `selected_item_id`, and
+`SampleRoute::ItemDetail { item_id }` instead of distinct ID types,
+and its types are app-wide rather than feature-local. Its matches
+are exhaustive without wildcard arms, and its files are well under
+these limits.
+
+## Registering view models and route enums
+
+- An app defines its own concrete state, event, effect, route, and
+  error types in its client-core crate and instantiates the generic
+  core `Store<R>` with its own reducer, which implements the core
+  `Reducer` trait (`type State`, `type Event`, `type Effect:
+  HasEffectId`, `type Error`, and `fn reduce(&self, state, event) ->
+  Result<Transition<State, Effect>, Error>`).
+- The sample has one reducer, `SampleReducer`, and
+  `SampleClientCore::new` builds `Store::new(reducer.clone(),
+  initial)`.
+- Route enums: the app's route enum implements the router `Route`
+  trait (`to_serialized` and `from_serialized`). The sample's
+  `SampleRoute` does this in `src/navigation.rs`, mapping routes
+  to paths such as `/home`, `/items/detail` with an `id` parameter,
+  `/settings`, and `/help`. Deep links are parsed with
+  `aid_mvvm_router::parse_deep_link::<SampleRoute>`.
+- With several features, each feature owns its reducer and route
+  enum, and the app composes them into one app-level state, event
+  enum, and route enum that the facade exports. The sample does
+  not do this yet, because it has a single app-wide reducer and
+  route enum.
+- A central route and event registry is planned generator work and
+  does not exist yet.
+
+## Effect contract
+
+- Reducers are pure and synchronous. `reduce` takes the current
+  state and one event and returns a `Transition` with the next
+  state and a list of effects, or a typed error. The core does no
+  I/O itself: it does not open network connections, read files, or
+  start timers. Pass time and other external inputs as event data.
+- Platforms execute the effects the outcome returns and send result
+  events back.
+- Every effect carries an `EffectId` (`HasEffectId`). The store
+  registers emitted effect IDs. A result whose effect ID is no
+  longer active is ignored: the outcome has `ignored: true` and
+  the state is unchanged. Results after the screen is closed are
+  ignored too.
+- When a screen closes, `Store::close_screen` marks the snapshot
+  closed, clears queued events, deactivates outstanding effects,
+  and returns them as `cancelled_effects` so the platform can
+  cancel the matching work. The sample exposes this as `close()`.
+- API calls: Rust builds the request. `ApiRequest` holds
+  `effect_id`, `method` (`ApiMethod`: Get, Post, Put, Patch,
+  Delete), `path`, ordered headers, and an optional byte body.
+  The platform only transports the bytes and returns an
+  `ApiResponse` with the effect ID. Rust parses the response into
+  an event through the `ResponseParser` trait. The sample's
+  `SampleReducer` implements `ResponseParser<SampleEvent>` and
+  turns a successful JSON body into `SampleEvent::ItemsLoaded`.
+- The sample's `submit_api_response(effect_id, response)` also
+  requires the `effect_id` argument to equal `response.effect_id`;
+  a mismatch returns an ignored outcome.
+- Outcome fields the platform reads: `snapshot`, `effects`,
+  `cancelled_effects`, `ignored`, `queued`, and `later_errors`.
+  `queued` is true when the core store queued this call because
+  another dispatch was in progress, including a same-thread
+  re-entrant dispatch from an observer and a cross-thread
+  dispatch. The queued caller receives empty `effects` and the
+  snapshot from the moment it was queued, and the first caller
+  receives the combined effects and final snapshot. `queued` is
+  false when the call ran immediately or the outcome was ignored.
+- Platform capabilities: platforms report which capabilities
+  they support by sending that information as event data (for
+  example in the event that starts a screen), so a shared reducer
+  can enable an action only where the platform supports it. There
+  is no dedicated capability type in the framework, and the sample
+  does not report capabilities yet.
+- The sample's effects are `SampleEffect::FetchItems { effect_id,
+  request }` and `SampleEffect::TrackSelection { effect_id,
+  item_id }`.
+
+## Navigation as state
+
+- Navigation is state. The router's `NavigationState` holds the
+  active stack, tabs, and modals. The sample projects it into the
+  concrete `AppNavigationState` record (`active_tab`,
+  `active_stack`, `modals`, `current_route`, `serialized_current`)
+  stored in `SampleState.navigation`, so every snapshot carries the
+  current navigation state.
+- Platforms render the router's current navigation state from the
+  snapshot. They do not apply push, pop, present, or dismiss
+  commands themselves.
+- User navigation, including swipe-back on iOS, the system back
+  button on Android, and browser back on the web, is sent as an
+  event into the router. The sample sends
+  `SampleEvent::Navigate { action }` with an `AppNavigationAction`
+  (Push, Pop, Back, PopToRoot, PresentModal, DismissModal,
+  Reset), which the reducer converts to a router `NavigationEvent`
+  and applies with `reduce_navigation`. The router's
+  `NavigationEvent` also has PopToDepth, Replace,
+  DismissAllModals, and SwitchTab, which the sample's action enum
+  does not expose.
+- `NavigationEvent::Back` pops inside the top modal's stack if it
+  is deeper than its root, otherwise dismisses the top modal, and
+  if no modal is open pops the active stack.
+- Deep links arrive as `SampleEvent::OpenDeepLink { url }` and are
+  pushed as a route.
+
+## Binding type shapes
+
+Follow the shapes recorded by the bindings spike (link
+[bindings spike report](bindings-spike-report.md)):
+
+- Types that cross the bindings are concrete, owned, and
+  lifetime-free. Generic types and generic exported functions are
+  rejected by both UniFFI and wasm-bindgen, and plain trait objects
+  (`Box<dyn Trait>`) are rejected. Export concrete types from the
+  app crate.
+- Records (`struct`) become Swift structs, Kotlin data classes,
+  and TypeScript interfaces. Enums with unit and named-field
+  variants become Swift enums, Kotlin sealed classes, and
+  TypeScript discriminated unions tagged with `kind`
+  (`#[serde(tag = "kind", rename_all = "snake_case")]`). An
+  internally tagged unit variant is sent as `{ kind: "..." }`, not
+  as a plain string.
+- Typed errors: UniFFI maps them to thrown errors (Swift error
+  enum, Kotlin `*Exception`). WASM throws a plain object tagged
+  with `kind`, for example `{ kind: "empty_item_id" }`; invalid
+  WASM binding input throws `{ kind: "invalid_argument",
+  message }`.
+- Observers: a UniFFI callback interface on native targets
+  (`AppStateObserver` in the sample) and a JavaScript function on
+  WASM.
+- Lists and optionals: `Vec<T>` and `Option<T>` become Swift `[T]`
+  and `T?`, Kotlin `List<T>` and `T?`, and TypeScript `T[]` and
+  `T | undefined`. A Rust `None` arrives in JavaScript as
+  `undefined`. `Vec<u8>` becomes Swift `Data`, Kotlin `ByteArray`,
+  and TypeScript `number[]`.
+- The facade is generic-free and has the same method set on
+  UniFFI and WASM: constructor, config, snapshot, navigation
+  state, active effect IDs, dispatch, submit effect result,
+  submit API response, add observer, remove observer, and close.
+
+## Binding features
+
+- The framework binding features are optional and disabled by
+  default. `aid-mvvm-core` and `aid-mvvm-router` each have
+  `uniffi` (native) and `wasm` (which enables `tsify` and
+  `wasm-bindgen`) features, with `default = []`.
+- They apply only to concrete framework-owned types that cross
+  the boundary, such as `EffectId`, `CancelEffect`,
+  `ApiRequest`, `ApiMethod`, `Header`, `ApiResponse`,
+  `ObserverId`, and router types such as `TabId`,
+  `ModalPresentation`, and `SerializedRoute`. Generic internal
+  types stay plain Rust.
+- The client-core enables the native feature (`uniffi`) for
+  native builds and the WASM feature (`wasm`) for WASM, using
+  target-specific dependencies. The sample does this:
+
+  ```toml
+  [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+  aid-mvvm-core = { path = "../../crates/aid-mvvm-core", features = ["uniffi"] }
+  aid-mvvm-router = { path = "../../crates/aid-mvvm-router", features = ["uniffi"] }
+
+  [target.'cfg(target_arch = "wasm32")'.dependencies]
+  aid-mvvm-core = { path = "../../crates/aid-mvvm-core", features = ["wasm"] }
+  aid-mvvm-router = { path = "../../crates/aid-mvvm-router", features = ["wasm"] }
+  ```
+
+  An app repository replaces the path with its pinned framework
+  dependency (see versioning).
+- The client-core's own build generates and includes the
+  framework's Swift and Kotlin files with the app's bindings.
+  The sample generates with `crate_filter: None`, so app and
+  framework bindings come from the single compiled library.
+  Generation writes `swift/`, `kotlin/`, and `python/` folders;
+  the Swift and Kotlin outputs include the app file plus
+  `aid_mvvm_core` and `aid_mvvm_router` files.
+- Swift files compile in the same module. Kotlin builds include
+  each generated framework package.
+- The framework's default build stays free of binding
+  dependencies; the repository README lists the verification
+  checks that confirm this.
+
+## Binding generation
+
+- Each app ships one Rust binary from its `<prefix>-client-core`.
+  The platform libraries wrap those app-generated bindings and
+  do not bundle a separate framework binary.
+- Native library:
+  `cargo build --manifest-path samples/sample-client-core/Cargo.toml --lib --locked`
+  produces one native `cdylib` (`libsample_client_core`).
+- UniFFI Swift and Kotlin bindings:
+  `samples/sample-client-core/scripts/generate-bindings.sh --out-dir <dir>`
+  builds the `cdylib`, locates it, and runs the
+  `generate-bindings` binary (feature `bindgen-cli`, UniFFI
+  0.33.0), which writes `swift/`, `kotlin/`, and `python/`.
+  Python bindings are used by the conformance check on Linux.
+- Apple XCFramework: the app builds its own `cdylib`/`staticlib`
+  for the Apple targets (iOS device arm64, iOS simulator
+  arm64 and x86_64, and macOS arm64 and x86_64), combines them
+  into one XCFramework, and packages it with the generated
+  Swift sources and FFI headers. The Swift platform library
+  wraps this app XCFramework. The sample does not build an
+  XCFramework yet, and the framework has no XCFramework build
+  script yet.
+- Android libraries: the app cross-compiles its own library for
+  each Android ABI (arm64-v8a, armeabi-v7a, x86_64) and
+  packages the `.so` files with the generated Kotlin sources in
+  the Android library (AAR) that the Kotlin platform library
+  wraps. The sample does not build Android libraries yet, and
+  the framework has no Android build script yet.
+- WASM/TypeScript package:
+  `samples/sample-client-core/scripts/build-wasm-bindings.sh [--out-dir DIR] [--target nodejs|bundler|web]`
+  builds the release `wasm32-unknown-unknown` library and runs
+  wasm-bindgen with `--typescript`. It uses a wasm-bindgen CLI
+  whose version matches the wasm-bindgen crate in `Cargo.lock`
+  and fails if no matching CLI can be obtained. Distribute
+  the whole output directory together:
+  `sample_client_core.js`, `sample_client_core.d.ts`,
+  `sample_client_core_bg.wasm`, `sample_client_core_bg.wasm.d.ts`,
+  and the `snippets/` directory, because the generated
+  JavaScript loads a helper from `snippets/`.
+- Generated bindings are not committed in the sample:
+  `samples/sample-client-core/generated/` is in `.gitignore`.
+- Swift and Kotlin bindings are generated on Linux CI but not
+  compiled or run there.
+
+## Versioning and compatibility
+
+- App repositories pin a framework version: depend on
+  `aid-mvvm-core` and `aid-mvvm-router` at one exact released
+  version or commit, record it in the lockfile (`--locked`
+  builds), and upgrade both crates together. The framework
+  crates share the workspace version, currently `0.1.0`, and
+  there are no release tags yet. The sample depends on the
+  framework crates by path, so the sample does not pin a
+  released version yet.
+- Pin the binding tool versions too: UniFFI, wasm-bindgen, and
+  tsify versions come from the lockfile, and the wasm-bindgen
+  CLI must match the crate version.
+- Regeneration is deterministic: generating bindings twice
+  from the same sources, lockfile, and tool versions produces
+  the same files.
+- Apps verify that regeneration does not leave stale generated
+  files: regenerate into a clean directory and compare with
+  the committed generated files, failing on any difference or
+  missing file, without rewriting committed files during
+  verification. If generated files are not committed, the
+  check instead confirms that generation succeeds and produces
+  the expected files.
+- Current state: the sample's binding generation test checks
+  that Swift and Kotlin files are generated for the app and
+  both framework crates, and checks for duplicate types,
+  packages, and FFI symbols. A generated-file drift check that
+  compares regenerated output with committed files does not
+  exist yet; the framework README lists generated-file drift
+  checks as a planned `scripts/verify.d/` extension.
+
+## Tests and verification
+
+- Rust reducer tests live in separate files, not inline in
+  production files. In the per-feature layout they are
+  `src/features/<feature>/tests/reducer.rs` and
+  `tests/sequences.rs`, with public integration tests in
+  `tests/<feature>_conformance.rs`. Test names describe the
+  condition and expected outcome and do not contain ticket keys.
+- JSON conformance scenarios use the golden sequence format
+  (`schema_version: 1`) with `name`, optional `description`,
+  `initial_state`, `initial_navigation`, and `steps`, each step
+  with an optional `label`, an `input`, and an `expected`
+  outcome. Sample sequences add one top-level `config` field,
+  because the sample app is constructed from its config. Inputs
+  are an event, an effect result, an API response, or closing
+  the screen. Recorded outcomes include `state`, `effects`,
+  `cancelled_effects` when non-empty, `navigation`, `ignored`,
+  `queued`, and `error` when the call fails.
+- Every client-core repository provides a single
+  `scripts/verify.sh`, consistent with the framework's
+  verification command and its deterministic tests. It never
+  rewrites files, lockfiles, or golden fixtures. Golden
+  fixtures change only through an explicit update command, as
+  the framework's `scripts/update-goldens.sh` does.
+- Checks required now, as the sample runs them from
+  `scripts/verify.d/sample-client-core.sh` inside the
+  framework's `scripts/verify.sh`:
+  - `cargo fmt --check`, `cargo clippy --all-targets
+    --all-features --locked -- -D warnings`, the library
+    build, and `cargo test --locked` for the client-core crate.
+  - Swift, Kotlin, and Python UniFFI binding generation from
+    the compiled library, with checks for expected files and
+    duplicate types and symbols.
+  - `cargo clippy` for `wasm32-unknown-unknown`, the WASM
+    binding build, Node.js tests of the generated WASM
+    bindings, and a strict TypeScript check of the generated
+    declarations with a pinned TypeScript compiler.
+  - The cross-binding conformance check, which replays each
+    fixture through native Rust, the generated Python UniFFI
+    bindings, and the WASM bindings in Node.js, and fails on
+    any difference in state, effects, navigation, cancelled
+    effects, ignored, queued, or error.
+- Checks added by later conformance work: shared conformance
+  fixtures and a WebAssembly runner published so any app can
+  run its own fixtures, including route serialization round
+  trips and navigation guards; running the fixtures through
+  the iOS Swift bindings; and running them through the
+  Android Kotlin bindings. Swift and Kotlin bindings are not
+  compiled or executed on the Linux CI runner today. The
+  macOS status of the Swift bindings is recorded in the
+  [bindings decision report](bindings-decision-report.md).
+- The sample is organized by layer, so its tests are not yet
+  in the per-feature test layout.
+
+## Platform limits
+
+- Minimum targets: iOS 16 or later with SwiftUI, Android with
+  Jetpack Compose, Next.js on the web, and native macOS 13 or
+  later with SwiftUI.
+- iOS 16 uses `ObservableObject` rather than `@Observable`,
+  because `@Observable` requires a newer OS version. A SwiftUI
+  wrapper observes state snapshots delivered by the observer.
+- Next.js server rendering uses a deterministic initial
+  snapshot or a matching static shell, because WASM loaded
+  only in client components does not render that state on the
+  server. The server and the first client render must produce
+  the same markup, and the client then applies snapshots from
+  the WASM module.
+- Swift observer protocols require `AnyObject, Sendable`;
+  deliver updates on the main actor for SwiftUI. Kotlin
+  generated records have mutable `var` fields; treat them as
+  immutable snapshots and close or dispose app handles.
+- WASM runs on the JavaScript thread. If an observer callback
+  throws, the exception is rethrown asynchronously through
+  `queueMicrotask`, and the dispatch still completes.
+
+## Walkthrough: the sample client core
+
+These steps use `samples/sample-client-core` from the root of
+a checkout of this repository. Requirements: the Rust
+toolchain pinned in `rust-toolchain.toml` (including the
+`wasm32-unknown-unknown` target), Python 3, Node.js and npm,
+and either a matching wasm-bindgen CLI, curl, or
+`cargo install`.
+
+1. Build the native library:
+
+   ```sh
+   cargo build --manifest-path samples/sample-client-core/Cargo.toml --lib --locked
+   ```
+
+   This compiles the client-core crate as a native library.
+
+2. Run the client-core tests:
+
+   ```sh
+   cargo test --manifest-path samples/sample-client-core/Cargo.toml --locked
+   ```
+
+   This runs the Rust tests for the sample crate.
+
+3. Generate UniFFI bindings:
+
+   ```sh
+   samples/sample-client-core/scripts/generate-bindings.sh --out-dir samples/sample-client-core/generated
+   ```
+
+   Then list the output:
+
+   ```sh
+   find samples/sample-client-core/generated -type f | sort
+   ```
+
+   Each language output contains the app file and the
+   `aid_mvvm_core` and `aid_mvvm_router` files. The Kotlin files
+   are under `kotlin/uniffi/<crate>/`.
+
+4. Build WASM bindings:
+
+   ```sh
+   samples/sample-client-core/scripts/build-wasm-bindings.sh --target nodejs
+   ```
+
+   Then `ls samples/sample-client-core/generated/wasm` shows
+   the four files and `snippets/`.
+
+5. Run the Node.js tests of the WASM bindings:
+
+   ```sh
+   WASM_BINDINGS_DIR="$PWD/samples/sample-client-core/generated/wasm" node --test samples/sample-client-core/tests/wasm/*.test.cjs
+   ```
+
+   This exercises the generated WASM bindings from Node.js.
+   `WASM_BINDINGS_DIR` must be an absolute path, because the test
+   resolves a relative value against the test file's directory.
+
+6. Type-check the generated declarations:
+
+   ```sh
+   samples/sample-client-core/scripts/check-wasm-types.sh
+   ```
+
+   This checks the generated TypeScript declarations with a
+   pinned TypeScript compiler.
+
+7. Replay the conformance fixtures through all three bindings:
+
+   ```sh
+   bash samples/sample-client-core/scripts/check-conformance.sh "$PWD/samples/sample-client-core/generated" "$PWD/samples/sample-client-core/generated/wasm"
+   ```
+
+   It prints `ok: conformance matches for native Rust, Python
+   UniFFI, and WASM bindings`. Run it with `bash`, because the
+   script is not executable, and pass absolute directories,
+   because the WASM replay resolves a relative bindings
+   directory against the script's directory.
+
+8. Run the full verification:
+
+   ```sh
+   scripts/verify.sh
+   ```
+
+   This runs the framework verification, including the sample
+   client-core checks.
+
+An app follows the same steps in its own
+`<prefix>-client-core` repository, replacing the sample paths
+with its own, and using the per-feature layout for new
+features.
+
+## Follow-up framework work
+
+The following are follow-ups, not implemented here:
+
+- Non-interactive generators for client-core repositories and
+  features that produce this layout.
+- Deterministic generation of bindings, a central route and
+  event registry, and API DTOs, with generated-file drift
+  checks in `scripts/verify.sh`.
+- Shared conformance fixtures and runners for WASM, Swift, and
+  Kotlin bindings.
+- Build scripts that package an app's XCFramework and Android
+  libraries.
+- Moving the sample to the per-feature layout, distinct ID
+  types, and capability reporting.
+- Publishing released framework versions that app
+  repositories can pin.
