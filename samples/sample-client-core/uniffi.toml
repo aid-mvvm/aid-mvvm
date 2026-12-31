@@ -1,0 +1,8 @@
+# Kotlin-only renames to avoid collisions in generated UniFFI 0.33.0 bindings.
+# Swift, Python, and WASM names are unchanged.
+[bindings.kotlin.rename]
+"SampleApp.close" = "close_screen"
+"ItemsApp.close" = "close_screen"
+"ItemsError.InvalidConfig.message" = "detail"
+"SampleError.InvalidConfig.message" = "detail"
+"SampleError.Domain.message" = "detail"
