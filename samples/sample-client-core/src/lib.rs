@@ -5,12 +5,18 @@ pub mod bindings;
 pub mod config;
 pub mod conformance;
 pub mod engine;
+pub mod features;
 pub mod navigation;
 pub mod reducer;
 pub mod types;
 
 pub use config::SampleConfig;
 pub use engine::SampleClientCore;
+pub use features::items::{
+    ItemDetail, ItemDetailStatus, ItemSummary, ItemsClientCore, ItemsDispatchOutcome, ItemsEffect,
+    ItemsError, ItemsEvent, ItemsListStatus, ItemsModalEntry, ItemsNavigationAction,
+    ItemsNavigationState, ItemsReducer, ItemsRoute, ItemsSnapshot, ItemsState,
+};
 pub use reducer::SampleReducer;
 pub use types::{
     AppDispatchOutcome, AppModalEntry, AppNavigationAction, AppNavigationState, AppSnapshot,

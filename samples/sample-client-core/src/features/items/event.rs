@@ -1,0 +1,21 @@
+use serde::{Deserialize, Serialize};
+
+use super::routes::ItemsNavigationAction;
+use super::state::{ItemDetail, ItemSummary};
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Enum))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ItemsEvent {
+    LoadList,
+    ListLoaded { items: Vec<ItemSummary> },
+    ListLoadFailed { message: String },
+    OpenItem { item_id: String },
+    LoadDetail { item_id: String },
+    DetailLoaded { item: ItemDetail },
+    DetailLoadFailed { item_id: String, message: String },
+    Navigate { action: ItemsNavigationAction },
+    Back,
+    OpenDeepLink { url: String },
+}
