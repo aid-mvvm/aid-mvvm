@@ -1,0 +1,80 @@
+name: Apple CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  apple-macos:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install pinned toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim, aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Show versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustc --version
+          cargo --version
+          xcodebuild -version
+
+      - name: Build framework crates for Apple targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin; do
+            echo "Building framework crates for $target"
+            cargo build --locked --features uniffi --target "$target" -p aid-mvvm-core -p aid-mvvm-router
+          done
+
+      - name: Build sample client-core for Apple targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin; do
+            echo "Building samples/sample-client-core for $target"
+            cargo build --manifest-path samples/sample-client-core/Cargo.toml --lib --locked --target "$target"
+          done
+
+      - name: Generate Swift bindings for Apple targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in aarch64-apple-ios aarch64-apple-ios-sim aarch64-apple-darwin x86_64-apple-darwin; do
+            echo "Generating Swift bindings for $target"
+            lib_dir="samples/sample-client-core/target/$target/debug"
+            lib=""
+            if [ -f "$lib_dir/libsample_client_core.dylib" ]; then
+              lib="$lib_dir/libsample_client_core.dylib"
+            elif [ -f "$lib_dir/libsample_client_core.a" ]; then
+              lib="$lib_dir/libsample_client_core.a"
+            else
+              echo "compiled libsample_client_core library not found for $target in $lib_dir" >&2
+              exit 1
+            fi
+            out="${RUNNER_TEMP}/apple-bindings/$target"
+            cargo run --manifest-path samples/sample-client-core/Cargo.toml --bin generate-bindings --features bindgen-cli --locked -- --library "$lib" --out-dir "$out"
+            if [ -z "$(find "$out/swift" -type f -name '*.swift' -print -quit 2>/dev/null)" ]; then
+              echo "no Swift files generated in $out/swift for $target" >&2
+              exit 1
+            fi
+            echo "Generated Swift files for $target:"
+            find "$out/swift" -type f -name '*.swift' -print
+          done
