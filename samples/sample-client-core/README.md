@@ -122,9 +122,11 @@ ignores stale, unknown, or duplicate ids.
 Native Rust UniFFI facade tests, Swift/Kotlin UniFFI binding generation from
 the compiled library, duplicate symbol/type verification, the wasm32 build,
 wasm-bindgen generation, Node.js execution of the generated bindings, and
-TypeScript checking of the generated declarations.
+TypeScript checking of the generated declarations. Kotlin CI compiles the
+generated Kotlin bindings with `kotlinc`.
 
 ## What cannot run without Apple / JVM toolchains
 
-`swiftc` compilation and runtime execution, and `kotlinc` compilation and
-runtime execution.
+Running the Kotlin bindings on the JVM, and `swiftc` compilation and runtime
+execution. Compiling and running Swift, and running Kotlin bindings, still
+require the corresponding toolchains outside the default Linux verification.
