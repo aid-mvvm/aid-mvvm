@@ -13,6 +13,7 @@ cargo test --manifest-path "$CRATE/Cargo.toml" --locked
 "$CRATE/scripts/generate-bindings.sh" --out-dir "$TMP_OUT"
 cargo clippy --manifest-path "$CRATE/Cargo.toml" --locked --target wasm32-unknown-unknown -- -D warnings
 bash "$CRATE/scripts/build-wasm-bindings.sh" --out-dir "$TMP_OUT/wasm" --target nodejs
+bash "$CRATE/scripts/check-conformance.sh" "$TMP_OUT" "$TMP_OUT/wasm"
 if ! command -v node >/dev/null 2>&1; then
   echo "error: node is required to verify WASM bindings but was not found on PATH" >&2
   exit 1

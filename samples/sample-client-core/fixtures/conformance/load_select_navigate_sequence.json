@@ -1,0 +1,476 @@
+{
+  "config": {
+    "api_base_url": "https://example.test",
+    "environment": "test",
+    "max_items": 10
+  },
+  "description": "Load items, apply the fetch result, select an item, navigate, and reject an empty item id.",
+  "initial_navigation": {
+    "active_stack": [
+      {
+        "kind": "home"
+      }
+    ],
+    "active_tab": null,
+    "current_route": {
+      "kind": "home"
+    },
+    "modals": [],
+    "serialized_current": {
+      "params": [],
+      "path": "/home"
+    }
+  },
+  "initial_state": {
+    "environment": "test",
+    "items": [],
+    "last_error": null,
+    "loading": false,
+    "navigation": {
+      "active_stack": [
+        {
+          "kind": "home"
+        }
+      ],
+      "active_tab": null,
+      "current_route": {
+        "kind": "home"
+      },
+      "modals": [],
+      "serialized_current": {
+        "params": [],
+        "path": "/home"
+      }
+    },
+    "selected_item_id": null
+  },
+  "name": "load_select_navigate_sequence",
+  "schema_version": 1,
+  "steps": [
+    {
+      "expected": {
+        "effects": [
+          {
+            "effect_id": {
+              "value": "fetch-items-1"
+            },
+            "kind": "fetch_items",
+            "request": {
+              "body": null,
+              "effect_id": {
+                "value": "fetch-items-1"
+              },
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": {
+                "kind": "get"
+              },
+              "path": "/items?limit=10"
+            }
+          }
+        ],
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "home"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/home"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [],
+          "last_error": null,
+          "loading": true,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "home"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/home"
+            }
+          },
+          "selected_item_id": null
+        }
+      },
+      "input": {
+        "event": {
+          "kind": "load_items"
+        },
+        "kind": "event"
+      },
+      "label": "request load"
+    },
+    {
+      "expected": {
+        "effects": [],
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "home"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/home"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "last_error": null,
+          "loading": false,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "home"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/home"
+            }
+          },
+          "selected_item_id": null
+        }
+      },
+      "input": {
+        "effect_id": {
+          "value": "fetch-items-1"
+        },
+        "event": {
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "kind": "items_loaded"
+        },
+        "kind": "effect_result"
+      },
+      "label": "load succeeds"
+    },
+    {
+      "expected": {
+        "effects": [
+          {
+            "effect_id": {
+              "value": "track-selection-2"
+            },
+            "item_id": "1",
+            "kind": "track_selection"
+          }
+        ],
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "home"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/home"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "last_error": null,
+          "loading": false,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "home"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/home"
+            }
+          },
+          "selected_item_id": "1"
+        }
+      },
+      "input": {
+        "event": {
+          "item_id": "1",
+          "kind": "select_item"
+        },
+        "kind": "event"
+      },
+      "label": "select item"
+    },
+    {
+      "expected": {
+        "effects": [],
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            },
+            {
+              "kind": "settings"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "settings"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/settings"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "last_error": null,
+          "loading": false,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              },
+              {
+                "kind": "settings"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "settings"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/settings"
+            }
+          },
+          "selected_item_id": "1"
+        }
+      },
+      "input": {
+        "event": {
+          "action": {
+            "kind": "push",
+            "route": {
+              "kind": "settings"
+            }
+          },
+          "kind": "navigate"
+        },
+        "kind": "event"
+      },
+      "label": "open settings"
+    },
+    {
+      "expected": {
+        "effects": [],
+        "error": {
+          "error": {
+            "kind": "empty_item_id"
+          },
+          "kind": "reducer"
+        },
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            },
+            {
+              "kind": "settings"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "settings"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/settings"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "last_error": null,
+          "loading": false,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              },
+              {
+                "kind": "settings"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "settings"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/settings"
+            }
+          },
+          "selected_item_id": "1"
+        }
+      },
+      "input": {
+        "event": {
+          "item_id": "",
+          "kind": "select_item"
+        },
+        "kind": "event"
+      },
+      "label": "empty item id"
+    },
+    {
+      "expected": {
+        "cancelled_effects": [
+          {
+            "effect_id": {
+              "value": "track-selection-2"
+            }
+          }
+        ],
+        "effects": [],
+        "ignored": false,
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "home"
+            },
+            {
+              "kind": "settings"
+            }
+          ],
+          "active_tab": null,
+          "current_route": {
+            "kind": "settings"
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/settings"
+          }
+        },
+        "queued": false,
+        "state": {
+          "environment": "test",
+          "items": [
+            {
+              "completed": false,
+              "id": "1",
+              "title": "One"
+            }
+          ],
+          "last_error": null,
+          "loading": false,
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "home"
+              },
+              {
+                "kind": "settings"
+              }
+            ],
+            "active_tab": null,
+            "current_route": {
+              "kind": "settings"
+            },
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/settings"
+            }
+          },
+          "selected_item_id": "1"
+        }
+      },
+      "input": {
+        "kind": "close_screen"
+      },
+      "label": "close"
+    }
+  ]
+}

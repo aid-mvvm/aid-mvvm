@@ -65,5 +65,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (library, out_dir) = parse_args(&args)?;
     generate(&library, &out_dir, TargetLanguage::Swift, "swift")?;
     generate(&library, &out_dir, TargetLanguage::Kotlin, "kotlin")?;
+    generate(&library, &out_dir, TargetLanguage::Python, "python")?;
     Ok(())
 }
