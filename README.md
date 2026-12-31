@@ -73,8 +73,8 @@ requests and pushes to `main`.
 
 ### Apple CI
 
-Apple CI (`.github/workflows/apple-ci.yml`) runs on GitHub-hosted
-`macos-15-intel` for pull requests and pushes to `main`. It builds the
+Apple CI (`.github/workflows/apple-ci.yml`) runs on GitHub-hosted Apple silicon
+`macos-26` for pull requests and pushes to `main`. It builds the
 framework crates for iOS device, iOS simulator, and macOS targets and
 checks Swift binding generation from the sample client-core library.
 
