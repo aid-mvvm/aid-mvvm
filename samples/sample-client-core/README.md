@@ -49,7 +49,9 @@ the single compiled library.
   `{ kind: "empty_item_id" }`. Invalid binding input throws
   `{ kind: "invalid_argument", message }`.
 - `addObserver` takes a JS callback that receives an AppSnapshot. A dispatch
-  from inside the callback is queued and returns `queued` true.
+  from inside the callback is queued and returns `queued` true. If the
+  callback throws, the exception is rethrown asynchronously through
+  `queueMicrotask`, and the dispatch still completes.
 
 ## Build WASM bindings
 

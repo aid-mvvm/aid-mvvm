@@ -41,6 +41,14 @@ where
         .map_err(|err| invalid_argument(err.to_string()))
 }
 
+#[wasm_bindgen(
+    inline_js = "export function rethrowLater(error) { queueMicrotask(() => { throw error; }); }"
+)]
+extern "C" {
+    #[wasm_bindgen(js_name = rethrowLater)]
+    fn rethrow_later(error: JsValue);
+}
+
 struct JsObserver {
     callback: Function,
 }
@@ -54,7 +62,9 @@ impl Observer<SampleState> for JsObserver {
         };
         if let Ok(ts) = tsify::Ts::from_rust(&app_snapshot) {
             let js_value: JsValue = ts.into();
-            let _ = self.callback.call1(&JsValue::NULL, &js_value);
+            if let Err(error) = self.callback.call1(&JsValue::NULL, &js_value) {
+                rethrow_later(error);
+            }
         }
     }
 }
@@ -86,7 +96,7 @@ impl SampleApp {
         to_ts(&self.core.navigation_state())
     }
 
-    #[wasm_bindgen(js_name = activeEffectIds)]
+    #[wasm_bindgen(js_name = activeEffectIds, unchecked_return_type = "EffectId[]")]
     pub fn active_effect_ids(&self) -> Result<JsValue, JsValue> {
         serde_wasm_bindgen::to_value(&self.core.active_effect_ids())
             .map_err(|err| invalid_argument(err.to_string()))
@@ -132,7 +142,11 @@ impl SampleApp {
     }
 
     #[wasm_bindgen(js_name = addObserver)]
-    pub fn add_observer(&self, callback: Function) -> Result<tsify::Ts<ObserverId>, JsValue> {
+    pub fn add_observer(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "(snapshot: AppSnapshot) => void")]
+        callback: Function,
+    ) -> Result<tsify::Ts<ObserverId>, JsValue> {
         let observer_id = self.core.add_observer(JsObserver { callback });
         to_ts(&observer_id)
     }
@@ -143,6 +157,7 @@ impl SampleApp {
         Ok(self.core.remove_observer(observer_id))
     }
 
+    #[wasm_bindgen(unchecked_return_type = "CancelEffect[]")]
     pub fn close(&self) -> Result<JsValue, JsValue> {
         serde_wasm_bindgen::to_value(&self.core.close())
             .map_err(|err| invalid_argument(err.to_string()))

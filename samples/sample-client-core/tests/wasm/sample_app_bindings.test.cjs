@@ -5,6 +5,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const { spawnSync } = require("node:child_process");
 
 const bindingsDir =
   process.env.WASM_BINDINGS_DIR ||
@@ -217,6 +218,39 @@ test("observer receives snapshots and stops after removal", () => {
   assert.equal(snapshots.length, 1);
 });
 
+test("surfaces an observer callback exception asynchronously without breaking dispatch", () => {
+  // Run in a child process: node:test intercepts uncaughtException and
+  // fails the test even when a user listener is installed, whereas a
+  // plain process with an uncaughtException listener observes the
+  // queueMicrotask rethrow without crashing.
+  const script = [
+    `const { SampleApp } = require(${JSON.stringify(bindingsPath)});`,
+    `const app = new SampleApp({ api_base_url: "https://example.test", environment: "test", max_items: 10 });`,
+    `const thrown = new Error("observer boom");`,
+    `const caught = [];`,
+    `const secondSnapshots = [];`,
+    `app.addObserver(() => { throw thrown; });`,
+    `app.addObserver((snapshot) => secondSnapshots.push(snapshot));`,
+    `process.on("uncaughtException", (error) => caught.push(error));`,
+    `const outcome = app.dispatch({ kind: "load_items" });`,
+    `if (outcome.snapshot.state.loading !== true) process.exit(2);`,
+    `if (secondSnapshots.length !== 1) process.exit(3);`,
+    `setImmediate(() => {`,
+    `  if (!caught.includes(thrown)) process.exit(4);`,
+    `  process.exit(0);`,
+    `});`,
+  ].join("\n");
+  const result = spawnSync(process.execPath, ["-e", script], {
+    encoding: "utf8",
+    env: process.env,
+  });
+  assert.equal(
+    result.status,
+    0,
+    `child process failed (status=${result.status}): ${result.stdout} ${result.stderr}`,
+  );
+});
+
 test("re-entrant dispatch from an observer is queued and the outer outcome combines effects", () => {
   const app = new SampleApp(validConfig());
   loadItemsViaEffectResult(app, [catalogItem("first", "First"), catalogItem("second", "Second")]);
@@ -258,4 +292,8 @@ test("generated type declarations declare SampleApp and the queued field", () =>
   );
   assert.ok(declarations.includes("export class SampleApp"));
   assert.ok(declarations.includes("queued"));
+  assert.ok(declarations.includes("export type SampleError ="));
+  assert.ok(declarations.includes("activeEffectIds(): EffectId[];"));
+  assert.ok(declarations.includes("close(): CancelEffect[];"));
+  assert.ok(declarations.includes("addObserver(callback: (snapshot: AppSnapshot) => void): ObserverId;"));
 });

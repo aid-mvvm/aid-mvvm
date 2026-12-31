@@ -121,10 +121,16 @@ cli_version() {
 }
 
 find_cached_cli() {
-  # Find an executable named wasm-bindgen under the version cache dir.
   if [ -d "$CACHE_DIR" ]; then
-    find "$CACHE_DIR" -type f -name wasm-bindgen -executable 2>/dev/null | head -n 1
+    local candidate
+    while IFS= read -r candidate; do
+      if [ -f "$candidate" ] && [ -x "$candidate" ] && [ "$(cli_version "$candidate")" = "$WASM_BINDGEN_VERSION" ]; then
+        printf '%s\n' "$candidate"
+        return 0
+      fi
+    done < <(find "$CACHE_DIR" -type f -name wasm-bindgen 2>/dev/null)
   fi
+  return 0
 }
 
 WASM_BINDGEN_BIN=""
@@ -145,7 +151,7 @@ if [ -z "$WASM_BINDGEN_BIN" ]; then
   fi
 fi
 
-# 3. Download the prebuilt release archive (never into /tmp).
+# 3. Download the prebuilt release archive.
 if [ -z "$WASM_BINDGEN_BIN" ]; then
   host=""
   case "$(uname -s)" in
@@ -193,13 +199,6 @@ fi
 if [ -z "$WASM_BINDGEN_BIN" ]; then
   echo "error: could not obtain a wasm-bindgen CLI matching version $WASM_BINDGEN_VERSION" >&2
   echo "error: checked PATH, $CACHE_DIR, prebuilt download, and cargo install" >&2
-  exit 1
-fi
-
-# Verify the chosen CLI reports exactly the pinned version.
-reported_version="$(cli_version "$WASM_BINDGEN_BIN")"
-if [ "$reported_version" != "$WASM_BINDGEN_VERSION" ]; then
-  echo "error: wasm-bindgen version mismatch: expected $WASM_BINDGEN_VERSION, got '${reported_version:-unknown}' from $WASM_BINDGEN_BIN" >&2
   exit 1
 fi
 
