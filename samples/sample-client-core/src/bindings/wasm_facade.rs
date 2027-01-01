@@ -219,6 +219,20 @@ impl ItemsApp {
         to_ts(&self.core.navigation_state())
     }
 
+    #[wasm_bindgen(js_name = saveTabs)]
+    pub fn save_tabs(&self) -> Result<String, JsValue> {
+        self.core.save_tabs().map_err(items_error_to_js)
+    }
+
+    #[wasm_bindgen(js_name = restoreTabs)]
+    pub fn restore_tabs(&self, json: String) -> Result<tsify::Ts<ItemsDispatchOutcome>, JsValue> {
+        let outcome = self
+            .core
+            .dispatch(ItemsEvent::RestoreTabs { json })
+            .map_err(items_error_to_js)?;
+        to_ts(&outcome)
+    }
+
     #[wasm_bindgen(js_name = activeEffectIds, unchecked_return_type = "EffectId[]")]
     pub fn active_effect_ids(&self) -> Result<JsValue, JsValue> {
         serde_wasm_bindgen::to_value(&self.core.active_effect_ids())

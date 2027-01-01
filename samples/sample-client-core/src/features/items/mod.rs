@@ -65,6 +65,14 @@ impl ItemsClientCore {
         self.snapshot().state.navigation
     }
 
+    pub fn save_tabs(&self) -> Result<String, ItemsError> {
+        let mut workspace = to_router_workspace(&self.snapshot().state.tabs)?;
+        for tab in &mut workspace.tabs {
+            tab.outstanding_effects.clear();
+        }
+        Ok(workspace.to_json()?)
+    }
+
     pub fn active_effect_ids(&self) -> Vec<EffectId> {
         self.store.active_effect_ids()
     }
