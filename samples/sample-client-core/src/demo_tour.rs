@@ -1081,6 +1081,23 @@ pub fn generate() -> Result<Value, String> {
 
     let mut document = recorder.into_document()?;
     document["tour_version"] = json!(1);
+    document["media_manifest"] = json!({
+        "manifest_version": 1,
+        "themes": ["light", "dark"],
+        "screenshot_extension": ".png",
+        "screenshot_filename_pattern": "{platform}-{scene_id}-{checkpoint_id}-{theme}.png",
+        "video_filename_pattern": "{platform}-demo-tour.mp4",
+        "video_min_duration_seconds": 20,
+        "video_max_duration_seconds": 40,
+        "required_fields": [
+            "manifest_version",
+            "tour_version",
+            "framework_commit",
+            "capturing_repository_commit",
+            "screenshots",
+            "videos"
+        ]
+    });
     document["scenes"] = json!(scenes);
     if let Some(steps) = document.get("steps").and_then(Value::as_array) {
         for (index, step) in steps.iter().enumerate() {
