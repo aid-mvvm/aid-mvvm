@@ -947,12 +947,31 @@ An app follows the same steps in its own
 with its own, and using the per-feature layout for new
 features.
 
+## Generating a client-core and features
+
+The `aid` CLI generates client-core crates and features
+non-interactively; all arguments are supplied on the command line:
+
+```sh
+cargo run -p aid-cli -- new-client-core --name <prefix> --dir <target-directory> [--framework-tag <tag>] [--framework-path <path>]
+cargo run -p aid-cli -- new-feature --name <feature_name> --dir <client-core-directory>
+```
+
+`new-client-core` creates a `<prefix>-client-core` crate. By
+default it depends on the framework crates at a pinned framework
+release; `--framework-path` points at a local framework checkout
+instead, and `--framework-tag` selects the pinned release tag.
+`new-feature` adds a feature to an existing client-core directory.
+
+Invalid names and path-traversal values are rejected. Generation
+is deterministic: the same inputs produce identical file contents
+in different directories. Generation refuses to overwrite existing
+files and leaves the target directory unchanged when it refuses.
+
 ## Follow-up framework work
 
 The following are follow-ups, not implemented here:
 
-- Non-interactive generators for client-core repositories and
-  features that produce this layout.
 - Deterministic generation of bindings, a central route and
   event registry, and API DTOs, with generated-file drift
   checks in `scripts/verify.sh`.
