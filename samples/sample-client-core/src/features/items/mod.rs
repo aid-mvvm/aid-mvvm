@@ -154,6 +154,8 @@ impl ItemsClientCore {
                 .into_iter()
                 .map(ItemsError::from)
                 .collect(),
+            effect_schedules: outcome.effect_schedules,
+            priority_changes: outcome.priority_changes,
         }
     }
 
@@ -211,6 +213,8 @@ impl ItemsClientCore {
                 ignored: true,
                 queued: false,
                 later_errors: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
             });
         }
         let outcome = self.store.dispatch_api_response(&response, &self.parser)?;

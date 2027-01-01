@@ -33,7 +33,10 @@ import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.ConcurrentHashMap
 import uniffi.aid_mvvm_core.EffectId
 import uniffi.aid_mvvm_core.FfiConverterTypeEffectId
+import uniffi.aid_mvvm_core.FfiConverterTypeScreenId
+import uniffi.aid_mvvm_core.ScreenId
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectId
+import uniffi.aid_mvvm_core.RustBuffer as RustBufferScreenId
 
 // This is a helper for safely working with byte buffers returned from the Rust code.
 // A rust-owned buffer is represented by its capacity, its current length, and a
@@ -1601,6 +1604,39 @@ public object FfiConverterTypeSerializedNavigationState: FfiConverterRustBuffer<
 
 
 
+data class SerializedReconstructedStack (
+    var `entries`: List<SerializedScreenEntry>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSerializedReconstructedStack: FfiConverterRustBuffer<SerializedReconstructedStack> {
+    override fun read(buf: ByteBuffer): SerializedReconstructedStack {
+        return SerializedReconstructedStack(
+            FfiConverterSequenceTypeSerializedScreenEntry.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SerializedReconstructedStack) = (
+            FfiConverterSequenceTypeSerializedScreenEntry.allocationSize(value.`entries`)
+    )
+
+    override fun write(value: SerializedReconstructedStack, buf: ByteBuffer) {
+            FfiConverterSequenceTypeSerializedScreenEntry.write(value.`entries`, buf)
+    }
+}
+
+
+
 data class SerializedRoute (
     var `path`: kotlin.String
     , 
@@ -1634,6 +1670,44 @@ public object FfiConverterTypeSerializedRoute: FfiConverterRustBuffer<Serialized
     override fun write(value: SerializedRoute, buf: ByteBuffer) {
             FfiConverterString.write(value.`path`, buf)
             FfiConverterSequenceTypeRouteParam.write(value.`params`, buf)
+    }
+}
+
+
+
+data class SerializedScreenEntry (
+    var `screenId`: ScreenId
+    , 
+    var `route`: SerializedRoute
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSerializedScreenEntry: FfiConverterRustBuffer<SerializedScreenEntry> {
+    override fun read(buf: ByteBuffer): SerializedScreenEntry {
+        return SerializedScreenEntry(
+            FfiConverterTypeScreenId.read(buf),
+            FfiConverterTypeSerializedRoute.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SerializedScreenEntry) = (
+            FfiConverterTypeScreenId.allocationSize(value.`screenId`) +
+            FfiConverterTypeSerializedRoute.allocationSize(value.`route`)
+    )
+
+    override fun write(value: SerializedScreenEntry, buf: ByteBuffer) {
+            FfiConverterTypeScreenId.write(value.`screenId`, buf)
+            FfiConverterTypeSerializedRoute.write(value.`route`, buf)
     }
 }
 
@@ -2391,6 +2465,22 @@ sealed class DeepLinkException: kotlin.Exception() {
             get() = "path=${ `path` }"
     }
     
+    class CycleDetected(
+        
+        val `path`: kotlin.String
+        ) : DeepLinkException() {
+        override val message
+            get() = "path=${ `path` }"
+    }
+    
+    class HierarchyTooDeep(
+        
+        val `maxDepth`: kotlin.UInt
+        ) : DeepLinkException() {
+        override val message
+            get() = "maxDepth=${ `maxDepth` }"
+    }
+    
 
     
 
@@ -2417,6 +2507,12 @@ public object FfiConverterTypeDeepLinkError : FfiConverterRustBuffer<DeepLinkExc
             2 -> DeepLinkException.Unknown(
                 FfiConverterString.read(buf),
                 )
+            3 -> DeepLinkException.CycleDetected(
+                FfiConverterString.read(buf),
+                )
+            4 -> DeepLinkException.HierarchyTooDeep(
+                FfiConverterUInt.read(buf),
+                )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -2434,6 +2530,16 @@ public object FfiConverterTypeDeepLinkError : FfiConverterRustBuffer<DeepLinkExc
                 4UL
                 + FfiConverterString.allocationSize(value.`path`)
             )
+            is DeepLinkException.CycleDetected -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`path`)
+            )
+            is DeepLinkException.HierarchyTooDeep -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterUInt.allocationSize(value.`maxDepth`)
+            )
         }
     }
 
@@ -2450,6 +2556,16 @@ public object FfiConverterTypeDeepLinkError : FfiConverterRustBuffer<DeepLinkExc
                 FfiConverterString.write(value.`path`, buf)
                 Unit
             }
+            is DeepLinkException.CycleDetected -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`path`, buf)
+                Unit
+            }
+            is DeepLinkException.HierarchyTooDeep -> {
+                buf.putInt(4)
+                FfiConverterUInt.write(value.`maxDepth`, buf)
+                Unit
+            }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 
@@ -2461,7 +2577,8 @@ public object FfiConverterTypeDeepLinkError : FfiConverterRustBuffer<DeepLinkExc
 enum class DeepLinkTabPolicy {
     
     FOCUS_EXISTING,
-    OPEN_NEW;
+    OPEN_NEW,
+    REPLACE_ACTIVE;
 
     
 
@@ -3640,6 +3757,15 @@ sealed class SerializedNavigationEvent {
         companion object
     }
     
+    data class ReplaceStack(
+        val `routes`: List<uniffi.aid_mvvm_router.SerializedRoute>) : SerializedNavigationEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
     data class PresentModal(
         val `route`: uniffi.aid_mvvm_router.SerializedRoute, 
         val `presentation`: uniffi.aid_mvvm_router.ModalPresentation) : SerializedNavigationEvent()
@@ -3696,13 +3822,16 @@ public object FfiConverterTypeSerializedNavigationEvent : FfiConverterRustBuffer
             7 -> SerializedNavigationEvent.Reset(
                 FfiConverterTypeSerializedRoute.read(buf),
                 )
-            8 -> SerializedNavigationEvent.PresentModal(
+            8 -> SerializedNavigationEvent.ReplaceStack(
+                FfiConverterSequenceTypeSerializedRoute.read(buf),
+                )
+            9 -> SerializedNavigationEvent.PresentModal(
                 FfiConverterTypeSerializedRoute.read(buf),
                 FfiConverterTypeModalPresentation.read(buf),
                 )
-            9 -> SerializedNavigationEvent.DismissModal
-            10 -> SerializedNavigationEvent.DismissAllModals
-            11 -> SerializedNavigationEvent.SwitchTab(
+            10 -> SerializedNavigationEvent.DismissModal
+            11 -> SerializedNavigationEvent.DismissAllModals
+            12 -> SerializedNavigationEvent.SwitchTab(
                 FfiConverterTypeTabId.read(buf),
                 )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
@@ -3754,6 +3883,13 @@ public object FfiConverterTypeSerializedNavigationEvent : FfiConverterRustBuffer
             (
                 4UL
                 + FfiConverterTypeSerializedRoute.allocationSize(value.`root`)
+            )
+        }
+        is SerializedNavigationEvent.ReplaceStack -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceTypeSerializedRoute.allocationSize(value.`routes`)
             )
         }
         is SerializedNavigationEvent.PresentModal -> {
@@ -3819,22 +3955,27 @@ public object FfiConverterTypeSerializedNavigationEvent : FfiConverterRustBuffer
                 FfiConverterTypeSerializedRoute.write(value.`root`, buf)
                 Unit
             }
-            is SerializedNavigationEvent.PresentModal -> {
+            is SerializedNavigationEvent.ReplaceStack -> {
                 buf.putInt(8)
+                FfiConverterSequenceTypeSerializedRoute.write(value.`routes`, buf)
+                Unit
+            }
+            is SerializedNavigationEvent.PresentModal -> {
+                buf.putInt(9)
                 FfiConverterTypeSerializedRoute.write(value.`route`, buf)
                 FfiConverterTypeModalPresentation.write(value.`presentation`, buf)
                 Unit
             }
             is SerializedNavigationEvent.DismissModal -> {
-                buf.putInt(9)
-                Unit
-            }
-            is SerializedNavigationEvent.DismissAllModals -> {
                 buf.putInt(10)
                 Unit
             }
-            is SerializedNavigationEvent.SwitchTab -> {
+            is SerializedNavigationEvent.DismissAllModals -> {
                 buf.putInt(11)
+                Unit
+            }
+            is SerializedNavigationEvent.SwitchTab -> {
+                buf.putInt(12)
                 FfiConverterTypeTabId.write(value.`tabId`, buf)
                 Unit
             }
@@ -4012,6 +4153,19 @@ sealed class SerializedTabWorkspaceEvent {
         companion object
     }
     
+    data class OpenDeepLinkStack(
+        val `tabId`: uniffi.aid_mvvm_router.TabId, 
+        val `title`: kotlin.String, 
+        val `routes`: List<uniffi.aid_mvvm_router.SerializedRoute>, 
+        val `policy`: uniffi.aid_mvvm_router.DeepLinkTabPolicy, 
+        val `placement`: uniffi.aid_mvvm_router.TabPlacement) : SerializedTabWorkspaceEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
     data class TrackEffect(
         val `tabId`: uniffi.aid_mvvm_router.TabId, 
         val `effectId`: uniffi.aid_mvvm_core.EffectId) : SerializedTabWorkspaceEvent()
@@ -4087,14 +4241,21 @@ public object FfiConverterTypeSerializedTabWorkspaceEvent : FfiConverterRustBuff
                 FfiConverterTypeDeepLinkTabPolicy.read(buf),
                 FfiConverterTypeTabPlacement.read(buf),
                 )
-            10 -> SerializedTabWorkspaceEvent.TrackEffect(
+            10 -> SerializedTabWorkspaceEvent.OpenDeepLinkStack(
+                FfiConverterTypeTabId.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterSequenceTypeSerializedRoute.read(buf),
+                FfiConverterTypeDeepLinkTabPolicy.read(buf),
+                FfiConverterTypeTabPlacement.read(buf),
+                )
+            11 -> SerializedTabWorkspaceEvent.TrackEffect(
                 FfiConverterTypeTabId.read(buf),
                 FfiConverterTypeEffectId.read(buf),
                 )
-            11 -> SerializedTabWorkspaceEvent.CompleteEffect(
+            12 -> SerializedTabWorkspaceEvent.CompleteEffect(
                 FfiConverterTypeEffectId.read(buf),
                 )
-            12 -> SerializedTabWorkspaceEvent.Restore(
+            13 -> SerializedTabWorkspaceEvent.Restore(
                 FfiConverterTypeSerializedTabWorkspace.read(buf),
                 )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
@@ -4167,6 +4328,17 @@ public object FfiConverterTypeSerializedTabWorkspaceEvent : FfiConverterRustBuff
                 + FfiConverterTypeTabId.allocationSize(value.`tabId`)
                 + FfiConverterString.allocationSize(value.`title`)
                 + FfiConverterTypeSerializedRoute.allocationSize(value.`route`)
+                + FfiConverterTypeDeepLinkTabPolicy.allocationSize(value.`policy`)
+                + FfiConverterTypeTabPlacement.allocationSize(value.`placement`)
+            )
+        }
+        is SerializedTabWorkspaceEvent.OpenDeepLinkStack -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTabId.allocationSize(value.`tabId`)
+                + FfiConverterString.allocationSize(value.`title`)
+                + FfiConverterSequenceTypeSerializedRoute.allocationSize(value.`routes`)
                 + FfiConverterTypeDeepLinkTabPolicy.allocationSize(value.`policy`)
                 + FfiConverterTypeTabPlacement.allocationSize(value.`placement`)
             )
@@ -4248,19 +4420,28 @@ public object FfiConverterTypeSerializedTabWorkspaceEvent : FfiConverterRustBuff
                 FfiConverterTypeTabPlacement.write(value.`placement`, buf)
                 Unit
             }
-            is SerializedTabWorkspaceEvent.TrackEffect -> {
+            is SerializedTabWorkspaceEvent.OpenDeepLinkStack -> {
                 buf.putInt(10)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                FfiConverterString.write(value.`title`, buf)
+                FfiConverterSequenceTypeSerializedRoute.write(value.`routes`, buf)
+                FfiConverterTypeDeepLinkTabPolicy.write(value.`policy`, buf)
+                FfiConverterTypeTabPlacement.write(value.`placement`, buf)
+                Unit
+            }
+            is SerializedTabWorkspaceEvent.TrackEffect -> {
+                buf.putInt(11)
                 FfiConverterTypeTabId.write(value.`tabId`, buf)
                 FfiConverterTypeEffectId.write(value.`effectId`, buf)
                 Unit
             }
             is SerializedTabWorkspaceEvent.CompleteEffect -> {
-                buf.putInt(11)
+                buf.putInt(12)
                 FfiConverterTypeEffectId.write(value.`effectId`, buf)
                 Unit
             }
             is SerializedTabWorkspaceEvent.Restore -> {
-                buf.putInt(12)
+                buf.putInt(13)
                 FfiConverterTypeSerializedTabWorkspace.write(value.`workspace`, buf)
                 Unit
             }
@@ -5020,6 +5201,34 @@ public object FfiConverterSequenceTypeSerializedRoute: FfiConverterRustBuffer<Li
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSerializedScreenEntry: FfiConverterRustBuffer<List<SerializedScreenEntry>> {
+    override fun read(buf: ByteBuffer): List<SerializedScreenEntry> {
+        val len = buf.getInt()
+        return List<SerializedScreenEntry>(len) {
+            FfiConverterTypeSerializedScreenEntry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SerializedScreenEntry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSerializedScreenEntry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SerializedScreenEntry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSerializedScreenEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeSerializedTabStack: FfiConverterRustBuffer<List<SerializedTabStack>> {
     override fun read(buf: ByteBuffer): List<SerializedTabStack> {
         val len = buf.getInt()
@@ -5097,6 +5306,8 @@ public object FfiConverterSequenceTypeTabWorkspaceEffect: FfiConverterRustBuffer
         }
     }
 }
+
+
 
 
     @Throws(RouterException::class) fun `reduceSerializedTabWorkspace`(`state`: SerializedTabWorkspace, `event`: SerializedTabWorkspaceEvent): SerializedTabWorkspaceTransition {

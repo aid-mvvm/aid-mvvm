@@ -1,4 +1,5 @@
 use aid_mvvm_core::{ApiResponse, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_router::ResolvedNavigationTransition;
 use js_sys::{Function, Object, Reflect};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -9,8 +10,6 @@ use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
 };
-use aid_mvvm_router::ResolvedNavigationTransition;
-
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
@@ -25,6 +24,19 @@ pub fn resolve_navigation_transition_reduced_motion(
         .map_err(SampleError::from)
         .map_err(error_to_js)?;
     to_ts(&resolved)
+}
+
+#[wasm_bindgen(js_name = reconstructedStackRoutes)]
+pub fn reconstructed_stack_routes(
+    stack: tsify::Ts<aid_mvvm_router::SerializedReconstructedStack>,
+) -> Result<JsValue, JsValue> {
+    let stack = from_ts(stack)?;
+    let routes: Vec<aid_mvvm_router::SerializedRoute> = stack
+        .entries
+        .iter()
+        .map(|entry| entry.route.clone())
+        .collect();
+    serde_wasm_bindgen::to_value(&routes).map_err(|err| invalid_argument(err.to_string()))
 }
 
 fn invalid_argument(message: String) -> JsValue {

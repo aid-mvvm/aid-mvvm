@@ -1,8 +1,7 @@
-use std::path::{Path, PathBuf};
-
 use aid_mvvm_core::{ApiResponse, EffectId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::path::{Path, PathBuf};
 
 use crate::config::SampleConfig;
 use crate::features::items::{
@@ -71,6 +70,10 @@ pub struct ItemsExpectedOutcome {
     pub saved_tabs: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub observer_queued: Option<bool>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_schedules: Vec<aid_mvvm_core::EffectMetadata>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub priority_changes: Vec<aid_mvvm_core::EffectPriorityChange>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -84,6 +87,14 @@ struct ActualOutcome {
     error: Option<Value>,
     saved_tabs: Option<String>,
     observer_queued: Option<bool>,
+    effect_schedules: Vec<aid_mvvm_core::EffectMetadata>,
+    priority_changes: Vec<aid_mvvm_core::EffectPriorityChange>,
+}
+
+fn has_non_default_schedule(schedules: &[aid_mvvm_core::EffectMetadata]) -> bool {
+    schedules
+        .iter()
+        .any(|schedule| !schedule.is_default_schedule())
 }
 
 fn default_config() -> SampleConfig {
@@ -116,6 +127,8 @@ fn outcome_from_dispatch(outcome: ItemsDispatchOutcome) -> ActualOutcome {
         error: None,
         saved_tabs: None,
         observer_queued: None,
+        effect_schedules: outcome.effect_schedules,
+        priority_changes: outcome.priority_changes,
     }
 }
 
@@ -132,6 +145,8 @@ fn error_outcome(core: &ItemsClientCore, error: &ItemsError) -> Result<ActualOut
         error: Some(error_value(error)?),
         saved_tabs: None,
         observer_queued: None,
+        effect_schedules: Vec::new(),
+        priority_changes: Vec::new(),
     })
 }
 
@@ -158,6 +173,8 @@ fn close_screen_outcome(core: &ItemsClientCore) -> ActualOutcome {
         error: None,
         saved_tabs: None,
         observer_queued: None,
+        effect_schedules: Vec::new(),
+        priority_changes: Vec::new(),
     }
 }
 
@@ -180,6 +197,8 @@ fn save_tabs_outcome(
                 error: None,
                 saved_tabs: Some(json),
                 observer_queued: None,
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
             })
         }
         Err(error) => error_outcome(core, &error),
@@ -232,6 +251,11 @@ fn execute_step(
 }
 
 fn expected_from_actual(actual: ActualOutcome) -> ItemsExpectedOutcome {
+    let effect_schedules = if has_non_default_schedule(&actual.effect_schedules) {
+        actual.effect_schedules
+    } else {
+        Vec::new()
+    };
     ItemsExpectedOutcome {
         state: actual.state,
         effects: actual.effects,
@@ -242,6 +266,8 @@ fn expected_from_actual(actual: ActualOutcome) -> ItemsExpectedOutcome {
         error: actual.error,
         saved_tabs: actual.saved_tabs,
         observer_queued: actual.observer_queued,
+        effect_schedules,
+        priority_changes: actual.priority_changes,
     }
 }
 
@@ -365,6 +391,16 @@ fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> 
     }
     if actual.observer_queued != expected.observer_queued {
         fields.push("observer_queued".to_string());
+    }
+    if (!expected.effect_schedules.is_empty() || has_non_default_schedule(&actual.effect_schedules))
+        && actual.effect_schedules != expected.effect_schedules
+    {
+        fields.push("effect_schedules".to_string());
+    }
+    if (!expected.priority_changes.is_empty() || !actual.priority_changes.is_empty())
+        && actual.priority_changes != expected.priority_changes
+    {
+        fields.push("priority_changes".to_string());
     }
     fields
 }

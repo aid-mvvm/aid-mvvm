@@ -134,4 +134,8 @@ pub struct ItemsDispatchOutcome {
     pub ignored: bool,
     pub queued: bool,
     pub later_errors: Vec<ItemsError>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_schedules: Vec<aid_mvvm_core::EffectMetadata>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub priority_changes: Vec<aid_mvvm_core::EffectPriorityChange>,
 }

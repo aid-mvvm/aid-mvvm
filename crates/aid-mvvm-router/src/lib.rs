@@ -16,16 +16,22 @@ pub mod tabs;
 pub mod transition;
 pub mod transition_resolve;
 
+pub use aid_mvvm_core::ScreenId;
 pub use coordinator::{
     CoordinatorAction, CoordinatorError, CoordinatorFinishReason, CoordinatorHandler,
     CoordinatorId, CoordinatorInfo, CoordinatorOutcome, CoordinatorTree,
 };
-pub use deep_link::{DeepLinkError, parse_deep_link, parse_deep_link_to_serialized};
+pub use deep_link::{
+    DEFAULT_MAX_DEEP_LINK_STACK_DEPTH, DeepLinkError, ReconstructedStack, ScreenEntry,
+    SerializedReconstructedStack, SerializedScreenEntry, assign_screen_ids, parse_deep_link,
+    parse_deep_link_to_serialized, resolve_deep_link_stack, resolve_deep_link_stack_with_limit,
+    resolve_route_stack, resolve_route_stack_with_limit,
+};
 pub use error::RouterError;
 pub use event::{NavigationCommand, NavigationEvent};
 pub use guard::{
     DEFAULT_MAX_GUARD_REDIRECTS, GuardDecision, GuardError, NavigationGuard,
-    NavigationGuardDecision, evaluate_guards,
+    NavigationGuardDecision, evaluate_guards, evaluate_stack_guards,
 };
 pub use reducer::{RouterEffect, RouterReducer, reduce_navigation};
 pub use route::{Route, RouteParam, SerializedRoute};
@@ -56,5 +62,6 @@ pub use transition::{
 };
 pub use transition_resolve::{
     NavigationReduction, built_in_default_transition, reduce_navigation_command,
-    reduce_navigation_deep_link, resolve_navigation_transition,
+    reduce_navigation_deep_link, reduce_navigation_deep_link_stack,
+    reduce_navigation_deep_link_stack_with_limits, resolve_navigation_transition,
 };

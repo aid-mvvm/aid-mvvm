@@ -73,6 +73,11 @@ pub fn reduce_navigation<R: Clone>(
             next.active_stack_mut()?.reset(root);
             next.modals.clear();
         }
+        NavigationEvent::ReplaceStack { routes } => {
+            let stack = NavigationStack::from_routes(routes)?;
+            *next.active_stack_mut()? = stack;
+            next.modals.clear();
+        }
         NavigationEvent::PresentModal {
             route,
             presentation,

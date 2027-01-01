@@ -139,6 +139,10 @@ pub struct AppDispatchOutcome {
     /// False when this call ran immediately or the outcome was ignored.
     pub queued: bool,
     pub later_errors: Vec<SampleError>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_schedules: Vec<aid_mvvm_core::EffectMetadata>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub priority_changes: Vec<aid_mvvm_core::EffectPriorityChange>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Error))]

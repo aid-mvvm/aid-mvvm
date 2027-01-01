@@ -18,6 +18,7 @@ export const itemsapp_saveTabs: (a: number) => [number, number, number, number];
 export const itemsapp_snapshot: (a: number) => [number, number, number];
 export const itemsapp_submitApiResponse: (a: number, b: any, c: any) => [number, number, number];
 export const itemsapp_submitEffectResult: (a: number, b: any, c: any) => [number, number, number];
+export const reconstructedStackRoutes: (a: any) => [number, number, number];
 export const reduce_serialized_navigation_command_json: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
 export const reduce_serialized_tab_workspace_command_json: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
 export const reduce_serialized_tab_workspace_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];

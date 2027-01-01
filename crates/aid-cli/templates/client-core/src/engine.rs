@@ -48,7 +48,7 @@ pub fn update(state: AppState, event: AppEvent) -> Transition<AppState, AppEffec
     match event {
         AppEvent::LoadItems => {
             if state.loading || state.closed {
-                return Transition { state, effects };
+                return Transition::new(state, effects);
             }
             if let Ok(effect_id) = EffectId::new("fetch-items") {
                 let request = ApiRequest {
@@ -65,7 +65,7 @@ pub fn update(state: AppState, event: AppEvent) -> Transition<AppState, AppEffec
         }
         AppEvent::ItemsLoaded { effect_id, items } => {
             if state.active_effect_id.as_ref() != Some(&effect_id) {
-                return Transition { state, effects };
+                return Transition::new(state, effects);
             }
             state.items = items;
             state.loading = false;
@@ -78,7 +78,7 @@ pub fn update(state: AppState, event: AppEvent) -> Transition<AppState, AppEffec
             state.active_effect_id = None;
         }
     }
-    Transition { state, effects }
+    Transition::new(state, effects)
 }
 
 #[derive(Debug, Clone, Default)]

@@ -199,6 +199,9 @@ pub fn reduce_tab_workspace_command<R: Route>(
                 TabWorkspaceEvent::OpenDeepLink { route, .. } => {
                     (NavigationTransitionKind::DeepLink, Some(route.clone()))
                 }
+                TabWorkspaceEvent::OpenDeepLinkStack { routes, .. } => {
+                    (NavigationTransitionKind::DeepLink, routes.last().cloned())
+                }
                 TabWorkspaceEvent::Restore { .. } => (NavigationTransitionKind::Restore, None),
                 TabWorkspaceEvent::Navigate { .. }
                 | TabWorkspaceEvent::TrackEffect { .. }
