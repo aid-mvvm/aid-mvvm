@@ -419,7 +419,7 @@
       },
       "checkpoints": [
         {
-          "caption": "The queued Home selection is held while Cedar Ridge opens.",
+          "caption": "The queued Home selection returns to the list after Cedar Ridge opens.",
           "id": "queued",
           "step": 56
         }

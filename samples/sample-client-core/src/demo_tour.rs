@@ -963,7 +963,7 @@ pub fn generate() -> Result<Value, String> {
         &mut checkpoints,
         last_step(&recorder),
         "queued",
-        "The queued Home selection is held while Cedar Ridge opens.",
+        "The queued Home selection returns to the list after Cedar Ridge opens.",
     );
     scenes.push(scene_value(SceneValue {
         id: "desktop-queued-dispatch",
