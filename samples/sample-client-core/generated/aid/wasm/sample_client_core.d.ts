@@ -299,7 +299,7 @@ export type NavigationTransitionKind = { kind: "push" } | { kind: "pop" } | { ki
 
 export type PopoverFallback = { kind: "sheet" } | { kind: "full_screen" } | { kind: "alert" };
 
-export type RouterError = { kind: "empty_stack" } | { kind: "empty_tab_id" } | { kind: "duplicate_tab_id"; tab_id: string } | { kind: "empty_tabs" } | { kind: "tabs_not_configured" } | { kind: "unknown_tab"; tab_id: string } | { kind: "cannot_pop_root" } | { kind: "invalid_depth"; depth: number; current_depth: number } | { kind: "no_modal_to_dismiss" } | { kind: "invalid_route_path"; path: string } | { kind: "empty_route_param_key" } | { kind: "route_deserialization_failed"; message: string } | { kind: "unknown_route"; path: string } | { kind: "cannot_close_pinned_tab" } | { kind: "no_active_tab" } | { kind: "invalid_tab_index"; index: number; tab_count: number } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "empty_effect_id" } | { kind: "cannot_reorder_pinned_tab" } | { kind: "tab_workspace_json"; message: string } | { kind: "empty_transition_element_key" } | { kind: "empty_custom_transition_name" } | { kind: "invalid_transition_timing"; message: string } | { kind: "empty_sheet_detents" } | { kind: "invalid_sheet_detent"; message: string } | { kind: "empty_popover_anchor_key" };
+export type RouterError = { kind: "empty_stack" } | { kind: "empty_tab_id" } | { kind: "duplicate_tab_id"; tab_id: string } | { kind: "empty_tabs" } | { kind: "tabs_not_configured" } | { kind: "unknown_tab"; tab_id: string } | { kind: "cannot_pop_root" } | { kind: "invalid_depth"; depth: number; current_depth: number } | { kind: "no_modal_to_dismiss" } | { kind: "invalid_route_path"; path: string } | { kind: "empty_route_param_key" } | { kind: "route_deserialization_failed"; message: string } | { kind: "unknown_route"; path: string } | { kind: "cannot_close_pinned_tab" } | { kind: "no_active_tab" } | { kind: "invalid_tab_index"; index: number; tab_count: number } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "empty_effect_id" } | { kind: "cannot_reorder_pinned_tab" } | { kind: "tab_workspace_json"; message: string } | { kind: "empty_transition_element_key" } | { kind: "empty_custom_transition_name" } | { kind: "invalid_transition_timing"; message: string } | { kind: "empty_sheet_detents" } | { kind: "invalid_sheet_detent"; message: string } | { kind: "empty_popover_anchor_key" } | { kind: "transition_conformance_failed"; message: string };
 
 export type SampleEffect = { kind: "fetch_items"; effect_id: EffectId; request: ApiRequest } | { kind: "track_selection"; effect_id: EffectId; item_id: string };
 
@@ -370,6 +370,8 @@ export function reduce_serialized_navigation_command_json(state_json: string, co
 export function reduce_serialized_tab_workspace_command_json(state_json: string, command_json: string, defaults_json: string, next_sequence_id: bigint): string;
 
 export function reduce_serialized_tab_workspace_json(state_json: string, event_json: string): string;
+
+export function replay_transition_conformance_json(fixture_json: string): string;
 
 export function resolveNavigationTransitionReducedMotion(resolved: ResolvedNavigationTransition, reduced_motion: boolean): ResolvedNavigationTransition;
 

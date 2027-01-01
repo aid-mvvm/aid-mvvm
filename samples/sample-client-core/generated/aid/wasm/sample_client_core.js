@@ -436,6 +436,32 @@ function reduce_serialized_tab_workspace_json(state_json, event_json) {
 exports.reduce_serialized_tab_workspace_json = reduce_serialized_tab_workspace_json;
 
 /**
+ * @param {string} fixture_json
+ * @returns {string}
+ */
+function replay_transition_conformance_json(fixture_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(fixture_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.replay_transition_conformance_json(ptr0, len0);
+        var ptr2 = ret[0];
+        var len2 = ret[1];
+        if (ret[3]) {
+            ptr2 = 0; len2 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred3_0 = ptr2;
+        deferred3_1 = len2;
+        return getStringFromWasm0(ptr2, len2);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+exports.replay_transition_conformance_json = replay_transition_conformance_json;
+
+/**
  * @param {ResolvedNavigationTransition} resolved
  * @param {boolean} reduced_motion
  * @returns {ResolvedNavigationTransition}

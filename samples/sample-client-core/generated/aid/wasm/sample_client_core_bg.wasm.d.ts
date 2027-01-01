@@ -21,6 +21,7 @@ export const itemsapp_submitEffectResult: (a: number, b: any, c: any) => [number
 export const reduce_serialized_navigation_command_json: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
 export const reduce_serialized_tab_workspace_command_json: (a: number, b: number, c: number, d: number, e: number, f: number, g: bigint) => [number, number, number, number];
 export const reduce_serialized_tab_workspace_json: (a: number, b: number, c: number, d: number) => [number, number, number, number];
+export const replay_transition_conformance_json: (a: number, b: number) => [number, number, number, number];
 export const resolveNavigationTransitionReducedMotion: (a: any, b: number) => [number, number, number];
 export const resolve_reduced_motion_json: (a: number, b: number, c: number) => [number, number, number, number];
 export const resolve_transition_for_reduced_motion_json: (a: number, b: number, c: number) => [number, number, number, number];

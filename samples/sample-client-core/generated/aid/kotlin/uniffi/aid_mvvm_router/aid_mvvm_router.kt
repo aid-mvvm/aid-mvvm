@@ -742,6 +742,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion(
     ): Int
+    external fun uniffi_aid_mvvm_router_checksum_func_replay_transition_conformance_json(
+    ): Int
     external fun ffi_aid_mvvm_router_uniffi_contract_version(
     ): Int
 
@@ -764,6 +766,8 @@ internal object UniffiLib {
     external fun uniffi_aid_mvvm_router_fn_func_resolve_reduced_motion(`transition`: RustBuffer.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_aid_mvvm_router_fn_func_resolve_transition_for_reduced_motion(`resolved`: RustBuffer.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_aid_mvvm_router_fn_func_replay_transition_conformance_json(`fixtureJson`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_aid_mvvm_router_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -891,6 +895,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion() and 0xFFFF) != 49275) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_aid_mvvm_router_checksum_func_replay_transition_conformance_json() and 0xFFFF) != 53833) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -3272,6 +3279,14 @@ sealed class RouterException: kotlin.Exception() {
             get() = ""
     }
     
+    class TransitionConformanceFailed(
+        
+        val `detail`: kotlin.String
+        ) : RouterException() {
+        override val message
+            get() = "detail=${ `detail` }"
+    }
+    
 
     
 
@@ -3341,6 +3356,9 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
                 FfiConverterString.read(buf),
                 )
             26 -> RouterException.EmptyPopoverAnchorKey()
+            27 -> RouterException.TransitionConformanceFailed(
+                FfiConverterString.read(buf),
+                )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -3464,6 +3482,11 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
+            is RouterException.TransitionConformanceFailed -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
         }
     }
 
@@ -3584,6 +3607,11 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
             }
             is RouterException.EmptyPopoverAnchorKey -> {
                 buf.putInt(26)
+                Unit
+            }
+            is RouterException.TransitionConformanceFailed -> {
+                buf.putInt(27)
+                FfiConverterString.write(value.`detail`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -5133,6 +5161,18 @@ public object FfiConverterSequenceTypeTabWorkspaceEffect: FfiConverterRustBuffer
         
         FfiConverterTypeResolvedNavigationTransition.lower(`resolved`),
         FfiConverterBoolean.lower(`reducedMotion`),_status)
+}
+    )
+    }
+    
+
+    @Throws(RouterException::class) fun `replayTransitionConformanceJson`(`fixtureJson`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(RouterException) { _status ->
+    UniffiLib.uniffi_aid_mvvm_router_fn_func_replay_transition_conformance_json(
+    
+        
+        FfiConverterString.lower(`fixtureJson`),_status)
 }
     )
     }
