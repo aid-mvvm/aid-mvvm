@@ -1,6 +1,7 @@
 #[cfg(not(target_arch = "wasm32"))]
 uniffi::setup_scaffolding!();
 
+pub mod api_example;
 pub mod bindings;
 pub mod config;
 pub mod conformance;
