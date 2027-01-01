@@ -1,0 +1,21 @@
+[output]
+directory = "generated/aid"
+
+[[routes]]
+source = "src/types.rs"
+enum = "SampleRoute"
+
+[[routes]]
+source = "src/features/items/routes.rs"
+enum = "ItemsRoute"
+
+[[events]]
+source = "src/types.rs"
+enum = "SampleEvent"
+
+[[events]]
+source = "src/features/items/event.rs"
+enum = "ItemsEvent"
+
+[openapi]
+document = "openapi/catalog.json"

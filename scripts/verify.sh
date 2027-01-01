@@ -334,7 +334,7 @@ fi
 
 # clippy
 if [ "$FAST" -eq 1 ]; then
-  if cargo clippy --all-targets -p "$PKG" --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
+  if cargo clippy --offline --all-targets -p "$PKG" --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
     parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
     cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
     summary "clippy" "passed"
@@ -348,7 +348,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "clippy" "failed"
   fi
 else
-  if cargo clippy --all-targets --locked --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
+  if cargo clippy --offline --all-targets --message-format=json -- -D warnings >"$TMPDIR_WORK/clippy.json" 2>"$TMPDIR_WORK/clippy.err"; then
     parse_json "$TMPDIR_WORK/clippy.json" "clippy" >"$TMPDIR_WORK/clippy.diag"
     cat "$TMPDIR_WORK/clippy.diag" >> "$DIAG_FILE"
     summary "clippy" "passed"
@@ -365,7 +365,7 @@ fi
 
 # test
 if [ "$FAST" -eq 1 ]; then
-  if cargo test -p "$PKG" --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
+  if cargo test --offline -p "$PKG" --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
     parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
     cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
     summary "test" "passed"
@@ -379,7 +379,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "test" "failed"
   fi
 else
-  if cargo test --locked --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
+  if cargo test --offline --message-format=json >"$TMPDIR_WORK/test.json" 2>"$TMPDIR_WORK/test.err"; then
     parse_json "$TMPDIR_WORK/test.json" "test" >"$TMPDIR_WORK/test.diag"
     cat "$TMPDIR_WORK/test.diag" >> "$DIAG_FILE"
     summary "test" "passed"
@@ -396,7 +396,7 @@ fi
 
 # wasm check
 if [ "$FAST" -eq 1 ]; then
-  if cargo check -p "$PKG" --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
+  if cargo check --offline -p "$PKG" --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
     parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
     cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
     summary "wasm-check" "passed"
@@ -410,7 +410,7 @@ if [ "$FAST" -eq 1 ]; then
     summary "wasm-check" "failed"
   fi
 else
-  if cargo check --workspace --locked --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
+  if cargo check --offline --workspace --target wasm32-unknown-unknown --message-format=json >"$TMPDIR_WORK/wasm.json" 2>"$TMPDIR_WORK/wasm.err"; then
     parse_json "$TMPDIR_WORK/wasm.json" "rustc" >"$TMPDIR_WORK/wasm.diag"
     cat "$TMPDIR_WORK/wasm.diag" >> "$DIAG_FILE"
     summary "wasm-check" "passed"
@@ -453,8 +453,8 @@ run_cargo_check() {
 # aid-mvvm-core binding feature matrix (full mode only).
 if [ "$FAST" -eq 0 ]; then
   # core-default-deps: default build must have no binding dependencies.
-  if cargo tree -p aid-mvvm-core --locked >"$TMPDIR_WORK/core-default-deps-native.log" 2>"$TMPDIR_WORK/core-default-deps-native.err" \
-    && cargo tree -p aid-mvvm-core --locked --target wasm32-unknown-unknown >"$TMPDIR_WORK/core-default-deps-wasm.log" 2>"$TMPDIR_WORK/core-default-deps-wasm.err" \
+  if cargo tree --offline -p aid-mvvm-core >"$TMPDIR_WORK/core-default-deps-native.log" 2>"$TMPDIR_WORK/core-default-deps-native.err" \
+    && cargo tree --offline -p aid-mvvm-core --target wasm32-unknown-unknown >"$TMPDIR_WORK/core-default-deps-wasm.log" 2>"$TMPDIR_WORK/core-default-deps-wasm.err" \
     && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/core-default-deps-native.log" \
     && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/core-default-deps-wasm.log"; then
     summary "core-default-deps" "passed"
@@ -465,8 +465,8 @@ if [ "$FAST" -eq 0 ]; then
 
   # core-default-native
   core_default_native_status=0
-  run_cargo_check core-default-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --locked --message-format=json -- -D warnings || core_default_native_status=1
-  run_cargo_check core-default-native-test test cargo test -p aid-mvvm-core --locked --message-format=json || core_default_native_status=1
+  run_cargo_check core-default-native-clippy clippy cargo clippy --offline -p aid-mvvm-core --all-targets --message-format=json -- -D warnings || core_default_native_status=1
+  run_cargo_check core-default-native-test test cargo test --offline -p aid-mvvm-core --message-format=json || core_default_native_status=1
   if [ "$core_default_native_status" -eq 0 ]; then
     summary "core-default-native" "passed"
   else
@@ -474,7 +474,7 @@ if [ "$FAST" -eq 0 ]; then
   fi
 
   # core-default-wasm
-  if run_cargo_check core-default-wasm rustc cargo clippy -p aid-mvvm-core --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+  if run_cargo_check core-default-wasm rustc cargo clippy --offline -p aid-mvvm-core --lib --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "core-default-wasm" "passed"
   else
     summary "core-default-wasm" "failed"
@@ -482,8 +482,8 @@ if [ "$FAST" -eq 0 ]; then
 
   # core-uniffi-native
   core_uniffi_native_status=0
-  run_cargo_check core-uniffi-native-clippy clippy cargo clippy -p aid-mvvm-core --all-targets --features uniffi --locked --message-format=json -- -D warnings || core_uniffi_native_status=1
-  run_cargo_check core-uniffi-native-test test cargo test -p aid-mvvm-core --features uniffi --locked --message-format=json || core_uniffi_native_status=1
+  run_cargo_check core-uniffi-native-clippy clippy cargo clippy --offline -p aid-mvvm-core --all-targets --features uniffi --message-format=json -- -D warnings || core_uniffi_native_status=1
+  run_cargo_check core-uniffi-native-test test cargo test --offline -p aid-mvvm-core --features uniffi --message-format=json || core_uniffi_native_status=1
   if [ "$core_uniffi_native_status" -eq 0 ]; then
     summary "core-uniffi-native" "passed"
   else
@@ -491,15 +491,15 @@ if [ "$FAST" -eq 0 ]; then
   fi
 
   # core-wasm-feature
-  if run_cargo_check core-wasm-feature rustc cargo clippy -p aid-mvvm-core --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+  if run_cargo_check core-wasm-feature rustc cargo clippy --offline -p aid-mvvm-core --lib --features wasm --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "core-wasm-feature" "passed"
   else
     summary "core-wasm-feature" "failed"
   fi
 
   # router-default-deps: default build must have no binding dependencies.
-  if cargo tree -p aid-mvvm-router --locked >"$TMPDIR_WORK/router-default-deps-native.log" 2>"$TMPDIR_WORK/router-default-deps-native.err" \
-    && cargo tree -p aid-mvvm-router --locked --target wasm32-unknown-unknown >"$TMPDIR_WORK/router-default-deps-wasm.log" 2>"$TMPDIR_WORK/router-default-deps-wasm.err" \
+  if cargo tree --offline -p aid-mvvm-router >"$TMPDIR_WORK/router-default-deps-native.log" 2>"$TMPDIR_WORK/router-default-deps-native.err" \
+    && cargo tree --offline -p aid-mvvm-router --target wasm32-unknown-unknown >"$TMPDIR_WORK/router-default-deps-wasm.log" 2>"$TMPDIR_WORK/router-default-deps-wasm.err" \
     && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/router-default-deps-native.log" \
     && ! grep -qE 'uniffi|tsify|wasm-bindgen' "$TMPDIR_WORK/router-default-deps-wasm.log"; then
     summary "router-default-deps" "passed"
@@ -510,8 +510,8 @@ if [ "$FAST" -eq 0 ]; then
 
   # router-default-native
   router_default_native_status=0
-  run_cargo_check router-default-native-clippy clippy cargo clippy -p aid-mvvm-router --all-targets --locked --message-format=json -- -D warnings || router_default_native_status=1
-  run_cargo_check router-default-native-test test cargo test -p aid-mvvm-router --locked --message-format=json || router_default_native_status=1
+  run_cargo_check router-default-native-clippy clippy cargo clippy --offline -p aid-mvvm-router --all-targets --message-format=json -- -D warnings || router_default_native_status=1
+  run_cargo_check router-default-native-test test cargo test --offline -p aid-mvvm-router --message-format=json || router_default_native_status=1
   if [ "$router_default_native_status" -eq 0 ]; then
     summary "router-default-native" "passed"
   else
@@ -519,7 +519,7 @@ if [ "$FAST" -eq 0 ]; then
   fi
 
   # router-default-wasm
-  if run_cargo_check router-default-wasm rustc cargo clippy -p aid-mvvm-router --lib --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+  if run_cargo_check router-default-wasm rustc cargo clippy --offline -p aid-mvvm-router --lib --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "router-default-wasm" "passed"
   else
     summary "router-default-wasm" "failed"
@@ -527,8 +527,8 @@ if [ "$FAST" -eq 0 ]; then
 
   # router-uniffi-native
   router_uniffi_native_status=0
-  run_cargo_check router-uniffi-native-clippy clippy cargo clippy -p aid-mvvm-router --all-targets --features uniffi --locked --message-format=json -- -D warnings || router_uniffi_native_status=1
-  run_cargo_check router-uniffi-native-test test cargo test -p aid-mvvm-router --features uniffi --locked --message-format=json || router_uniffi_native_status=1
+  run_cargo_check router-uniffi-native-clippy clippy cargo clippy --offline -p aid-mvvm-router --all-targets --features uniffi --message-format=json -- -D warnings || router_uniffi_native_status=1
+  run_cargo_check router-uniffi-native-test test cargo test --offline -p aid-mvvm-router --features uniffi --message-format=json || router_uniffi_native_status=1
   if [ "$router_uniffi_native_status" -eq 0 ]; then
     summary "router-uniffi-native" "passed"
   else
@@ -536,7 +536,7 @@ if [ "$FAST" -eq 0 ]; then
   fi
 
   # router-wasm-feature
-  if run_cargo_check router-wasm-feature rustc cargo clippy -p aid-mvvm-router --lib --features wasm --locked --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
+  if run_cargo_check router-wasm-feature rustc cargo clippy --offline -p aid-mvvm-router --lib --features wasm --target wasm32-unknown-unknown --message-format=json -- -D warnings; then
     summary "router-wasm-feature" "passed"
   else
     summary "router-wasm-feature" "failed"
