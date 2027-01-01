@@ -144,7 +144,16 @@ pub fn bundled_hierarchy_response(request: &ApiRequest) -> ApiResponse {
                 return not_found(request);
             };
             let items: Vec<String> = collection.items.iter().map(item_summary_json).collect();
-            response(request, 200, format!("[{}]", items.join(",")))
+            response(
+                request,
+                200,
+                format!(
+                    "{{\"collection_id\":{},\"title\":{},\"items\":[{}]}}",
+                    json_string(collection.id),
+                    json_string(collection.title),
+                    items.join(",")
+                ),
+            )
         }
         ["collections", collection_id, "items", item_id] => {
             let Some(collection) = find_collection(collection_id) else {
@@ -169,7 +178,8 @@ pub fn bundled_hierarchy_response(request: &ApiRequest) -> ApiResponse {
                 request,
                 200,
                 format!(
-                    "{{\"id\":{},\"title\":{},\"subtitle\":{},\"body\":{},\"sub_details\":[{}]}}",
+                    "{{\"collection_id\":{},\"item\":{{\"id\":{},\"title\":{},\"subtitle\":{},\"body\":{}}},\"sub_details\":[{}]}}",
+                    json_string(collection.id),
                     json_string(item.id),
                     json_string(item.title),
                     json_string(item.subtitle),
@@ -203,7 +213,9 @@ pub fn bundled_hierarchy_response(request: &ApiRequest) -> ApiResponse {
                 request,
                 200,
                 format!(
-                    "{{\"id\":{},\"title\":{},\"body\":{}}}",
+                    "{{\"collection_id\":{},\"item_id\":{},\"detail\":{{\"id\":{},\"title\":{},\"body\":{}}}}}",
+                    json_string(collection.id),
+                    json_string(item.id),
                     json_string(detail.id),
                     json_string(detail.title),
                     json_string(detail.body)

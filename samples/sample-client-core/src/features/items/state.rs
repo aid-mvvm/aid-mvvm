@@ -121,6 +121,8 @@ pub struct ScreenEntryState {
     pub route: super::routes::ItemsRoute,
     pub status: ScreenLoadStatus,
     pub active_effect_id: Option<EffectId>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub active_schedule: Option<aid_mvvm_core::EffectSchedule>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]

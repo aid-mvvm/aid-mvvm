@@ -36,6 +36,9 @@ pub enum ItemsEvent {
     OpenDeepLink {
         url: String,
     },
+    ReplaceDeepLink {
+        url: String,
+    },
     SelectTab {
         tab_id: TabId,
     },

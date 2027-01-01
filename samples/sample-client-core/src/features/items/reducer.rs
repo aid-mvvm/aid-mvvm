@@ -1,27 +1,31 @@
 use std::sync::{
     Arc,
-    atomic::{AtomicU32, Ordering},
+    atomic::{AtomicU32, AtomicU64, Ordering},
 };
 
 use aid_mvvm_core::{
-    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, HasEffectId, Reducer, ResponseParser,
-    Transition,
+    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, EffectMetadata, EffectPriority,
+    EffectSchedule, HasEffectId, Reducer, ResponseParser, Transition,
 };
 use aid_mvvm_router::{
-    DeepLinkTabPolicy, NavigationEvent, RouterError, TabId, TabPlacement, TabWorkspace,
-    TabWorkspaceEvent,
+    DeepLinkTabPolicy, NavigationEvent, NavigationStack, NavigationState, Route, RouterError,
+    TabId, TabPlacement, TabWorkspace, TabWorkspaceEvent,
 };
+use serde::Deserialize;
 
 use super::effect::ItemsEffect;
 use super::event::ItemsEvent;
 use super::routes::{
-    ItemsRoute, action_to_event, initial_navigation, navigation_from_projection,
-    parse_items_deep_link, project_navigation,
+    ItemsNavigationAction, ItemsRoute, action_to_event, initial_navigation,
+    navigation_from_projection, parse_items_deep_link, project_navigation,
 };
-use super::state::{ItemDetail, ItemDetailStatus, ItemsError, ItemsListStatus, ItemsState};
+use super::state::{
+    CollectionSummary, ItemDetail, ItemDetailStatus, ItemsError, ItemsListStatus, ItemsState,
+    ScreenContent, ScreenEntryState, ScreenLoadStatus, SubDetail, SubDetailSummary,
+};
 use super::tabs::{
-    apply_workspace_event_with_transition, home_tab_id, initial_tab_workspace, item_tab_id,
-    latest_transition, sync_active_tab,
+    apply_workspace_event_with_transition, find_route_tab_index, hierarchy_tab_id, home_tab_id,
+    initial_tab_workspace, item_tab_id, latest_transition, sync_active_tab, title_for_route,
 };
 use crate::config::SampleConfig;
 
@@ -29,6 +33,7 @@ use crate::config::SampleConfig;
 pub struct ItemsReducer {
     pub config: SampleConfig,
     next_effect_seq: Arc<AtomicU32>,
+    next_screen_seq: Arc<AtomicU64>,
 }
 
 impl ItemsReducer {
@@ -36,7 +41,418 @@ impl ItemsReducer {
         Self {
             config,
             next_effect_seq: Arc::new(AtomicU32::new(1)),
+            next_screen_seq: Arc::new(AtomicU64::new(0)),
         }
+    }
+
+    fn assign_screen_ids(
+        &self,
+        routes: Vec<ItemsRoute>,
+    ) -> Result<aid_mvvm_router::ReconstructedStack<ItemsRoute>, ItemsError> {
+        let mut next = self
+            .next_screen_seq
+            .fetch_add(routes.len() as u64, Ordering::Relaxed);
+        aid_mvvm_router::assign_screen_ids(routes, &mut next).map_err(ItemsError::from)
+    }
+
+    fn load_screen_kind(route: &ItemsRoute) -> Option<&'static str> {
+        match route {
+            ItemsRoute::Collections => Some("collections"),
+            ItemsRoute::CollectionItems { .. } => Some("collection-items"),
+            ItemsRoute::CollectionItemDetail { .. } => Some("collection-item-detail"),
+            ItemsRoute::CollectionItemSubDetail { .. } => Some("collection-item-subdetail"),
+            _ => None,
+        }
+    }
+
+    fn load_screen_effect_id(
+        &self,
+        route: &ItemsRoute,
+        screen_id: &aid_mvvm_core::ScreenId,
+    ) -> EffectId {
+        let kind = Self::load_screen_kind(route).unwrap_or("collections");
+        let seq = self.next_effect_seq.fetch_add(1, Ordering::Relaxed);
+        EffectId {
+            value: format!("load-screen-{kind}-{}-{seq}", screen_id.value),
+        }
+    }
+
+    fn load_screen_request(
+        &self,
+        effect_id: EffectId,
+        route: &ItemsRoute,
+    ) -> Result<ApiRequest, ItemsError> {
+        let path = route.to_serialized().path;
+        Ok(ApiRequest::new(effect_id, ApiMethod::Get, path)?
+            .with_header("accept", "application/json")?)
+    }
+
+    fn active_tab_index(&self, next: &ItemsState) -> Result<usize, ItemsError> {
+        let active_id = next
+            .tabs
+            .active_tab
+            .clone()
+            .ok_or(RouterError::NoActiveTab)?;
+        next.tabs
+            .tabs
+            .iter()
+            .position(|tab| tab.id == active_id)
+            .ok_or_else(|| RouterError::UnknownTab {
+                tab_id: active_id.value.clone(),
+            })
+            .map_err(ItemsError::from)
+    }
+
+    fn schedule_reconstructed_stack(
+        &self,
+        next: &mut ItemsState,
+        tab_index: usize,
+        stack_routes: Vec<ItemsRoute>,
+        high_priority_destination: bool,
+    ) -> Result<Vec<ItemsEffect>, ItemsError> {
+        if stack_routes.is_empty() {
+            return Ok(Vec::new());
+        }
+        let reconstructed = self.assign_screen_ids(stack_routes)?;
+        let destination = reconstructed
+            .entries
+            .last()
+            .cloned()
+            .ok_or(ItemsError::EmptyItemId)?;
+        let destination_effect_id =
+            self.load_screen_effect_id(&destination.route, &destination.screen_id);
+        let mut schedules =
+            reconstructed.deep_link_schedules(std::slice::from_ref(&destination_effect_id));
+        if !high_priority_destination && let Some((_, schedule)) = schedules.first_mut() {
+            schedule.priority = EffectPriority::Background;
+        }
+        let mut entries: Vec<ScreenEntryState> = Vec::new();
+        let mut effects: Vec<ItemsEffect> = Vec::new();
+        for (screen_id, schedule) in &schedules {
+            let Some(entry) = reconstructed
+                .entries
+                .iter()
+                .find(|e| &e.screen_id == screen_id)
+            else {
+                continue;
+            };
+            let effect_id = if *screen_id == destination.screen_id {
+                destination_effect_id.clone()
+            } else {
+                self.load_screen_effect_id(&entry.route, screen_id)
+            };
+            let request = self.load_screen_request(effect_id.clone(), &entry.route)?;
+            entries.push(ScreenEntryState {
+                screen_id: screen_id.clone(),
+                route: entry.route.clone(),
+                status: ScreenLoadStatus::Loading,
+                active_effect_id: Some(effect_id.clone()),
+                active_schedule: Some(schedule.clone()),
+            });
+            effects.push(ItemsEffect::LoadScreen {
+                effect_id,
+                screen_id: screen_id.clone(),
+                route: entry.route.clone(),
+                request,
+                schedule: schedule.clone(),
+            });
+        }
+        // Preserve reconstructed order (root -> destination) for screen_entries.
+        entries.sort_by_key(|e| {
+            reconstructed
+                .entries
+                .iter()
+                .position(|r| r.screen_id == e.screen_id)
+                .unwrap_or(usize::MAX)
+        });
+        let tab_id = next
+            .tabs
+            .tabs
+            .get(tab_index)
+            .map(|t| t.id.clone())
+            .ok_or(ItemsError::EmptyItemId)?;
+        next.tabs.tabs[tab_index].screen_entries = entries;
+        for effect in &effects {
+            next.tabs = apply_workspace_event_with_transition(
+                &next.tabs,
+                TabWorkspaceEvent::TrackEffect {
+                    tab_id: tab_id.clone(),
+                    effect_id: effect.effect_id().clone(),
+                },
+            )?;
+        }
+        Ok(effects)
+    }
+
+    fn push_hierarchical(
+        &self,
+        mut next: ItemsState,
+        route: ItemsRoute,
+    ) -> Result<Transition<ItemsState, ItemsEffect>, ItemsError> {
+        self.apply_navigation_to_active_tab(
+            &mut next,
+            NavigationEvent::Push {
+                route: route.clone(),
+            },
+        )?;
+        let tab_index = self.active_tab_index(&next)?;
+        let reconstructed = self.assign_screen_ids(vec![route.clone()])?;
+        let entry = reconstructed
+            .entries
+            .into_iter()
+            .next()
+            .ok_or(ItemsError::EmptyItemId)?;
+        let effect_id = self.load_screen_effect_id(&route, &entry.screen_id);
+        let request = self.load_screen_request(effect_id.clone(), &route)?;
+        let schedule = EffectSchedule {
+            screen_id: Some(entry.screen_id.clone()),
+            priority: EffectPriority::High,
+            prerequisite_effect_ids: Vec::new(),
+        };
+        next.tabs.tabs[tab_index]
+            .screen_entries
+            .push(ScreenEntryState {
+                screen_id: entry.screen_id.clone(),
+                route: route.clone(),
+                status: ScreenLoadStatus::Loading,
+                active_effect_id: Some(effect_id.clone()),
+                active_schedule: Some(schedule.clone()),
+            });
+        let tab_id = next.tabs.tabs[tab_index].id.clone();
+        next.tabs = apply_workspace_event_with_transition(
+            &next.tabs,
+            TabWorkspaceEvent::TrackEffect {
+                tab_id,
+                effect_id: effect_id.clone(),
+            },
+        )?;
+        sync_active_tab(&mut next);
+        Ok(Transition::new(
+            next,
+            vec![ItemsEffect::LoadScreen {
+                effect_id,
+                screen_id: entry.screen_id,
+                route,
+                request,
+                schedule,
+            }],
+        ))
+    }
+
+    fn open_deep_link(
+        &self,
+        mut next: ItemsState,
+        url: &str,
+    ) -> Result<Transition<ItemsState, ItemsEffect>, ItemsError> {
+        let route = parse_items_deep_link(url)?;
+        match route {
+            ItemsRoute::List => {
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::Select {
+                        tab_id: home_tab_id(),
+                    },
+                )?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsRoute::Detail { item_id } => {
+                let tab_id = item_tab_id(&item_id)?;
+                if next.tabs.tab(&tab_id).is_some() {
+                    next.tabs = apply_workspace_event_with_transition(
+                        &next.tabs,
+                        TabWorkspaceEvent::Select {
+                            tab_id: tab_id.clone(),
+                        },
+                    )?;
+                } else {
+                    let title = self.title_for_item(&next, &item_id);
+                    next.tabs = apply_workspace_event_with_transition(
+                        &next.tabs,
+                        TabWorkspaceEvent::OpenDeepLink {
+                            tab_id: tab_id.clone(),
+                            title,
+                            route: ItemsRoute::Detail {
+                                item_id: item_id.clone(),
+                            },
+                            policy: DeepLinkTabPolicy::FocusExisting,
+                            placement: TabPlacement::End,
+                        },
+                    )?;
+                }
+                sync_active_tab(&mut next);
+                self.fetch_detail(next, &item_id)
+            }
+            _ => {
+                let stack = aid_mvvm_router::resolve_deep_link_stack::<ItemsRoute>(url)?;
+                let stack_routes = stack.routes.clone();
+                let Some(destination) = stack_routes.last().cloned() else {
+                    return Ok(Transition::state_only(next));
+                };
+                if let Some(idx) = find_route_tab_index(&next.tabs, &destination) {
+                    let tab_id = next.tabs.tabs[idx].id.clone();
+                    next.tabs = apply_workspace_event_with_transition(
+                        &next.tabs,
+                        TabWorkspaceEvent::Select { tab_id },
+                    )?;
+                    sync_active_tab(&mut next);
+                    return Ok(Transition::state_only(next));
+                }
+                let tab_id = hierarchy_tab_id(&destination)?;
+                let title = title_for_route(&destination);
+                let root = stack_routes
+                    .first()
+                    .cloned()
+                    .unwrap_or_else(|| destination.clone());
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::OpenDeepLink {
+                        tab_id: tab_id.clone(),
+                        title,
+                        route: root,
+                        policy: DeepLinkTabPolicy::FocusExisting,
+                        placement: TabPlacement::End,
+                    },
+                )?;
+                let idx = next
+                    .tabs
+                    .tabs
+                    .iter()
+                    .position(|t| t.id == tab_id)
+                    .ok_or(ItemsError::EmptyItemId)?;
+                let last_transition = next.tabs.tabs[idx].navigation.last_transition.clone();
+                let nav_state = NavigationState::with_stack(NavigationStack::from_routes(
+                    stack_routes.clone(),
+                )?)?;
+                next.tabs.tabs[idx].navigation =
+                    super::routes::project_navigation_with_transition(&nav_state, last_transition);
+                let effects =
+                    self.schedule_reconstructed_stack(&mut next, idx, stack_routes, true)?;
+                sync_active_tab(&mut next);
+                Ok(Transition::new(next, effects))
+            }
+        }
+    }
+
+    fn handle_back_or_pop(
+        &self,
+        mut next: ItemsState,
+        event: NavigationEvent<ItemsRoute>,
+    ) -> Result<Transition<ItemsState, ItemsEffect>, ItemsError> {
+        let captured = (|| -> Option<(usize, ItemsRoute, ScreenEntryState, usize)> {
+            let idx = self.active_tab_index(&next).ok()?;
+            let tab = &next.tabs.tabs[idx];
+            let current = tab.navigation.current_route.clone();
+            let top = tab.screen_entries.last().cloned()?;
+            if top.route != current {
+                return None;
+            }
+            Some((idx, current, top, tab.navigation.active_stack.len()))
+        })();
+        self.apply_navigation_to_active_tab(&mut next, event)?;
+        if let Some((_, before_route, popped, before_len)) = captured {
+            let Ok(idx) = self.active_tab_index(&next) else {
+                sync_active_tab(&mut next);
+                return Ok(Transition::state_only(next));
+            };
+            let tab = &next.tabs.tabs[idx];
+            if tab.navigation.active_stack.len() >= before_len
+                || tab.navigation.current_route == before_route
+            {
+                sync_active_tab(&mut next);
+                return Ok(Transition::state_only(next));
+            }
+            let active_metadata: Vec<EffectMetadata> = tab
+                .screen_entries
+                .iter()
+                .filter_map(|e| {
+                    e.active_effect_id.clone().map(|id| {
+                        EffectMetadata::from_schedule(
+                            id,
+                            e.active_schedule.clone().unwrap_or_default(),
+                        )
+                    })
+                })
+                .collect();
+            next.tabs.tabs[idx]
+                .screen_entries
+                .retain(|e| e.screen_id != popped.screen_id);
+            let visible_screen_id = next.tabs.tabs[idx]
+                .screen_entries
+                .last()
+                .filter(|e| e.route == next.tabs.tabs[idx].navigation.current_route)
+                .map(|e| e.screen_id.clone());
+            let (cancelled, promotions) = aid_mvvm_core::reconcile_screen_effects_on_back(
+                std::slice::from_ref(&popped.screen_id),
+                visible_screen_id.as_ref(),
+                &active_metadata,
+            );
+            for effect_id in cancelled {
+                if let Ok(ws) = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::CompleteEffect { effect_id },
+                ) {
+                    next.tabs = ws;
+                }
+            }
+            for promotion in &promotions {
+                if let Some(entry) = next.tabs.tabs[idx]
+                    .screen_entries
+                    .iter_mut()
+                    .find(|e| e.active_effect_id.as_ref() == Some(&promotion.effect_id))
+                {
+                    entry.active_schedule = Some(EffectSchedule {
+                        screen_id: Some(entry.screen_id.clone()),
+                        priority: EffectPriority::High,
+                        prerequisite_effect_ids: Vec::new(),
+                    });
+                }
+            }
+            sync_active_tab(&mut next);
+            return Ok(Transition::state_only(next).with_priority_changes(promotions));
+        }
+        sync_active_tab(&mut next);
+        Ok(Transition::state_only(next))
+    }
+
+    fn handle_screen_result(
+        &self,
+        mut next: ItemsState,
+        screen_id: aid_mvvm_core::ScreenId,
+        status: ScreenLoadStatus,
+    ) -> Result<Transition<ItemsState, ItemsEffect>, ItemsError> {
+        let Some((tab_idx, entry_idx)) = next.tabs.tabs.iter().enumerate().find_map(|(ti, tab)| {
+            tab.screen_entries
+                .iter()
+                .position(|e| e.screen_id == screen_id)
+                .map(|ei| (ti, ei))
+        }) else {
+            return Ok(Transition::state_only(next));
+        };
+        let Some(effect_id) = next.tabs.tabs[tab_idx].screen_entries[entry_idx]
+            .active_effect_id
+            .clone()
+        else {
+            return Ok(Transition::state_only(next));
+        };
+        next.tabs.tabs[tab_idx].screen_entries[entry_idx].status = status;
+        next.tabs.tabs[tab_idx].screen_entries[entry_idx].active_effect_id = None;
+        next.tabs.tabs[tab_idx].screen_entries[entry_idx].active_schedule = None;
+        for other in next.tabs.tabs[tab_idx].screen_entries.iter_mut() {
+            if let Some(schedule) = &mut other.active_schedule {
+                schedule
+                    .prerequisite_effect_ids
+                    .retain(|id| id != &effect_id);
+            }
+        }
+        if let Ok(ws) = apply_workspace_event_with_transition(
+            &next.tabs,
+            TabWorkspaceEvent::CompleteEffect { effect_id },
+        ) {
+            next.tabs = ws;
+        }
+        sync_active_tab(&mut next);
+        Ok(Transition::state_only(next))
     }
 
     pub fn initial_state(&self) -> ItemsState {
@@ -220,6 +636,38 @@ impl ItemsReducer {
                 current = transition.state;
             }
         }
+        // Hierarchical restored tabs: active first, then others.
+        let active_idx = current
+            .tabs
+            .active_tab
+            .as_ref()
+            .and_then(|id| current.tabs.tabs.iter().position(|t| &t.id == id));
+        let mut order: Vec<usize> = Vec::new();
+        if let Some(idx) = active_idx {
+            order.push(idx);
+        }
+        for idx in 0..current.tabs.tabs.len() {
+            if Some(idx) != active_idx {
+                order.push(idx);
+            }
+        }
+        for idx in order {
+            let hierarchical: Vec<ItemsRoute> = current.tabs.tabs[idx]
+                .navigation
+                .active_stack
+                .iter()
+                .filter(|r| r.is_hierarchical())
+                .cloned()
+                .collect();
+            if hierarchical.is_empty() {
+                continue;
+            }
+            let high = Some(idx) == active_idx;
+            let scheduled =
+                self.schedule_reconstructed_stack(&mut current, idx, hierarchical, high)?;
+            effects.extend(scheduled);
+        }
+        sync_active_tab(&mut current);
         Ok(Transition::new(current, effects))
     }
 }
@@ -268,13 +716,56 @@ impl Reducer for ItemsReducer {
                     push_unique(&mut candidates, active_id);
                 }
             }
+            ItemsEvent::ReplaceDeepLink { .. } => {
+                if let Some(active) = state.tabs.active() {
+                    for entry in &active.screen_entries {
+                        if let Some(id) = &entry.active_effect_id {
+                            push_unique(&mut candidates, id);
+                        }
+                    }
+                }
+            }
+            ItemsEvent::Back => {
+                if let Some(active) = state.tabs.active()
+                    && let Some(top) = active.screen_entries.last()
+                    && top.route == active.navigation.current_route
+                    && let Some(id) = &top.active_effect_id
+                {
+                    push_unique(&mut candidates, id);
+                }
+            }
+            ItemsEvent::Navigate { action } => {
+                if matches!(
+                    action,
+                    super::routes::ItemsNavigationAction::Back
+                        | super::routes::ItemsNavigationAction::Pop
+                ) && let Some(active) = state.tabs.active()
+                    && let Some(top) = active.screen_entries.last()
+                    && top.route == active.navigation.current_route
+                    && let Some(id) = &top.active_effect_id
+                {
+                    push_unique(&mut candidates, id);
+                }
+            }
+            ItemsEvent::RetryScreen { screen_id } => {
+                for tab in &state.tabs.tabs {
+                    if let Some(entry) = tab
+                        .screen_entries
+                        .iter()
+                        .find(|e| &e.screen_id == screen_id)
+                        && let Some(id) = &entry.active_effect_id
+                    {
+                        push_unique(&mut candidates, id);
+                    }
+                }
+            }
             _ => {}
         }
         let is_close = matches!(
             event,
             ItemsEvent::CloseTab { .. } | ItemsEvent::CloseOtherTabs { .. }
         );
-        let transition = self.reduce(state, event)?;
+        let transition = self.reduce(state, event.clone())?;
         let mut cancellations = candidates;
         if is_close {
             let removed_ids: Vec<TabId> = state
@@ -295,6 +786,27 @@ impl Reducer for ItemsReducer {
                 }
             }
             cancellations.retain(|effect_id| removed_effects.contains(effect_id));
+        }
+        // Back/Pop only cancels when the stack actually shrank.
+        if matches!(event, ItemsEvent::Back)
+            || matches!(
+                event,
+                ItemsEvent::Navigate {
+                    action: super::routes::ItemsNavigationAction::Back
+                        | super::routes::ItemsNavigationAction::Pop
+                }
+            )
+        {
+            let shrank = state
+                .tabs
+                .active()
+                .zip(transition.state.tabs.active())
+                .is_some_and(|(before, after)| {
+                    after.navigation.active_stack.len() < before.navigation.active_stack.len()
+                });
+            if !shrank {
+                cancellations.clear();
+            }
         }
         let emitted: Vec<EffectId> = transition
             .effects
@@ -401,56 +913,50 @@ impl Reducer for ItemsReducer {
                 self.complete_previous_detail_effect(&mut next);
                 Ok(Transition::state_only(next))
             }
-            ItemsEvent::Navigate { action } => {
-                self.apply_navigation_to_active_tab(&mut next, action_to_event(action))?;
-                Ok(Transition::state_only(next))
-            }
-            ItemsEvent::Back => {
-                self.apply_navigation_to_active_tab(&mut next, NavigationEvent::Back)?;
-                Ok(Transition::state_only(next))
-            }
-            ItemsEvent::OpenDeepLink { url } => {
-                let route = parse_items_deep_link(&url)?;
-                match route {
-                    ItemsRoute::List => {
-                        next.tabs = apply_workspace_event_with_transition(
-                            &next.tabs,
-                            TabWorkspaceEvent::Select {
-                                tab_id: home_tab_id(),
-                            },
-                        )?;
-                        sync_active_tab(&mut next);
-                        Ok(Transition::state_only(next))
-                    }
-                    ItemsRoute::Detail { item_id } => {
-                        let tab_id = item_tab_id(&item_id)?;
-                        if next.tabs.tab(&tab_id).is_some() {
-                            next.tabs = apply_workspace_event_with_transition(
-                                &next.tabs,
-                                TabWorkspaceEvent::Select {
-                                    tab_id: tab_id.clone(),
-                                },
-                            )?;
-                        } else {
-                            let title = self.title_for_item(&next, &item_id);
-                            next.tabs = apply_workspace_event_with_transition(
-                                &next.tabs,
-                                TabWorkspaceEvent::OpenDeepLink {
-                                    tab_id: tab_id.clone(),
-                                    title,
-                                    route: ItemsRoute::Detail {
-                                        item_id: item_id.clone(),
-                                    },
-                                    policy: DeepLinkTabPolicy::FocusExisting,
-                                    placement: TabPlacement::End,
-                                },
-                            )?;
-                        }
-                        sync_active_tab(&mut next);
-                        self.fetch_detail(next, &item_id)
-                    }
-                    _ => Ok(Transition::state_only(next)),
+            ItemsEvent::Navigate { action } => match action {
+                ItemsNavigationAction::Back | ItemsNavigationAction::Pop => {
+                    self.handle_back_or_pop(next, action_to_event(action))
                 }
+                action => {
+                    self.apply_navigation_to_active_tab(&mut next, action_to_event(action))?;
+                    Ok(Transition::state_only(next))
+                }
+            },
+            ItemsEvent::Back => self.handle_back_or_pop(next, NavigationEvent::Back),
+            ItemsEvent::OpenDeepLink { url } => self.open_deep_link(next, &url),
+            ItemsEvent::ReplaceDeepLink { url } => {
+                let stack = aid_mvvm_router::resolve_deep_link_stack::<ItemsRoute>(&url)?;
+                let stack_routes = stack.routes.clone();
+                let Some(destination) = stack_routes.last().cloned() else {
+                    return Ok(Transition::state_only(next));
+                };
+                if !destination.is_hierarchical() {
+                    return self.open_deep_link(next, &url);
+                }
+                let tab_index = self.active_tab_index(&next)?;
+                let stale: Vec<EffectId> = next.tabs.tabs[tab_index]
+                    .screen_entries
+                    .iter()
+                    .filter_map(|e| e.active_effect_id.clone())
+                    .collect();
+                for effect_id in stale {
+                    if let Ok(ws) = apply_workspace_event_with_transition(
+                        &next.tabs,
+                        TabWorkspaceEvent::CompleteEffect { effect_id },
+                    ) {
+                        next.tabs = ws;
+                    }
+                }
+                let last_transition = next.tabs.tabs[tab_index].navigation.last_transition.clone();
+                let nav_state = NavigationState::with_stack(NavigationStack::from_routes(
+                    stack_routes.clone(),
+                )?)?;
+                next.tabs.tabs[tab_index].navigation =
+                    super::routes::project_navigation_with_transition(&nav_state, last_transition);
+                let effects =
+                    self.schedule_reconstructed_stack(&mut next, tab_index, stack_routes, true)?;
+                sync_active_tab(&mut next);
+                Ok(Transition::new(next, effects))
             }
             ItemsEvent::SelectTab { tab_id } => {
                 next.tabs = apply_workspace_event_with_transition(
@@ -522,14 +1028,125 @@ impl Reducer for ItemsReducer {
                 next.transition_gallery_requested = Some(true);
                 Ok(Transition::state_only(next))
             }
-            ItemsEvent::OpenCollections
-            | ItemsEvent::OpenCollection { .. }
-            | ItemsEvent::OpenCollectionItem { .. }
-            | ItemsEvent::OpenCollectionItemDetail { .. }
-            | ItemsEvent::ScreenLoaded { .. }
-            | ItemsEvent::ScreenEmpty { .. }
-            | ItemsEvent::ScreenLoadFailed { .. }
-            | ItemsEvent::RetryScreen { .. } => Ok(Transition::state_only(next)),
+            ItemsEvent::OpenCollections => self.push_hierarchical(next, ItemsRoute::Collections),
+            ItemsEvent::OpenCollection { collection_id } => {
+                if collection_id.trim().is_empty() {
+                    return Err(ItemsError::EmptyItemId);
+                }
+                self.push_hierarchical(next, ItemsRoute::CollectionItems { collection_id })
+            }
+            ItemsEvent::OpenCollectionItem {
+                collection_id,
+                item_id,
+            } => {
+                if collection_id.trim().is_empty() || item_id.trim().is_empty() {
+                    return Err(ItemsError::EmptyItemId);
+                }
+                self.push_hierarchical(
+                    next,
+                    ItemsRoute::CollectionItemDetail {
+                        collection_id,
+                        item_id,
+                    },
+                )
+            }
+            ItemsEvent::OpenCollectionItemDetail {
+                collection_id,
+                item_id,
+                detail_id,
+            } => {
+                if collection_id.trim().is_empty()
+                    || item_id.trim().is_empty()
+                    || detail_id.trim().is_empty()
+                {
+                    return Err(ItemsError::EmptyItemId);
+                }
+                self.push_hierarchical(
+                    next,
+                    ItemsRoute::CollectionItemSubDetail {
+                        collection_id,
+                        item_id,
+                        detail_id,
+                    },
+                )
+            }
+            ItemsEvent::ScreenLoaded { screen_id, content } => {
+                self.handle_screen_result(next, screen_id, ScreenLoadStatus::Loaded { content })
+            }
+            ItemsEvent::ScreenEmpty { screen_id } => {
+                self.handle_screen_result(next, screen_id, ScreenLoadStatus::Empty)
+            }
+            ItemsEvent::ScreenLoadFailed { screen_id, message } => {
+                self.handle_screen_result(next, screen_id, ScreenLoadStatus::Error { message })
+            }
+            ItemsEvent::RetryScreen { screen_id } => {
+                let Some((tab_idx, entry_idx)) =
+                    next.tabs.tabs.iter().enumerate().find_map(|(ti, tab)| {
+                        tab.screen_entries
+                            .iter()
+                            .position(|e| e.screen_id == screen_id)
+                            .map(|ei| (ti, ei))
+                    })
+                else {
+                    return Ok(Transition::state_only(next));
+                };
+                let tab_id = next.tabs.tabs[tab_idx].id.clone();
+                if let Some(prev) = next.tabs.tabs[tab_idx].screen_entries[entry_idx]
+                    .active_effect_id
+                    .clone()
+                    && let Ok(ws) = apply_workspace_event_with_transition(
+                        &next.tabs,
+                        TabWorkspaceEvent::CompleteEffect { effect_id: prev },
+                    )
+                {
+                    next.tabs = ws;
+                }
+                let is_visible_top = next.tabs.active_tab.as_ref() == Some(&tab_id)
+                    && next.tabs.tabs[tab_idx]
+                        .screen_entries
+                        .last()
+                        .is_some_and(|e| e.screen_id == screen_id)
+                    && next.tabs.tabs[tab_idx].screen_entries[entry_idx].route
+                        == next.tabs.tabs[tab_idx].navigation.current_route;
+                let route = next.tabs.tabs[tab_idx].screen_entries[entry_idx]
+                    .route
+                    .clone();
+                let effect_id = self.load_screen_effect_id(&route, &screen_id);
+                let request = self.load_screen_request(effect_id.clone(), &route)?;
+                let schedule = EffectSchedule {
+                    screen_id: Some(screen_id.clone()),
+                    priority: if is_visible_top {
+                        EffectPriority::High
+                    } else {
+                        EffectPriority::Background
+                    },
+                    prerequisite_effect_ids: Vec::new(),
+                };
+                next.tabs.tabs[tab_idx].screen_entries[entry_idx].status =
+                    ScreenLoadStatus::Loading;
+                next.tabs.tabs[tab_idx].screen_entries[entry_idx].active_effect_id =
+                    Some(effect_id.clone());
+                next.tabs.tabs[tab_idx].screen_entries[entry_idx].active_schedule =
+                    Some(schedule.clone());
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::TrackEffect {
+                        tab_id,
+                        effect_id: effect_id.clone(),
+                    },
+                )?;
+                sync_active_tab(&mut next);
+                Ok(Transition::new(
+                    next,
+                    vec![ItemsEffect::LoadScreen {
+                        effect_id,
+                        screen_id,
+                        route,
+                        request,
+                        schedule,
+                    }],
+                ))
+            }
         }
     }
 }
@@ -541,7 +1158,101 @@ impl ResponseParser<ItemsEvent> for ItemsReducer {
                 message: format!("unexpected response status: {}", response.status),
             });
         }
-        if response.effect_id.value.starts_with("fetch-items-list-") {
+        if response.effect_id.value.starts_with("load-screen-") {
+            let rest = &response.effect_id.value["load-screen-".len()..];
+            let Some(pos) = rest.find("-screen-") else {
+                return Err(CoreError::ResponseParseFailed {
+                    message: format!("unknown effect id: {}", response.effect_id.value),
+                });
+            };
+            let kind = &rest[..pos];
+            let after = &rest[pos + 1..]; // screen-<n>-<seq>
+            let Some(last_dash) = after.rfind('-') else {
+                return Err(CoreError::ResponseParseFailed {
+                    message: format!("unknown effect id: {}", response.effect_id.value),
+                });
+            };
+            let screen_id = aid_mvvm_core::ScreenId {
+                value: after[..last_dash].to_owned(),
+            };
+            if !response.is_success() {
+                return Ok(ItemsEvent::ScreenLoadFailed {
+                    screen_id,
+                    message: format!("HTTP {}", response.status),
+                });
+            }
+            match kind {
+                "collections" => {
+                    let collections: Vec<CollectionSummary> = response.parse_json()?;
+                    if collections.is_empty() {
+                        Ok(ItemsEvent::ScreenEmpty { screen_id })
+                    } else {
+                        Ok(ItemsEvent::ScreenLoaded {
+                            screen_id,
+                            content: ScreenContent::Collections { collections },
+                        })
+                    }
+                }
+                "collection-items" => {
+                    #[derive(Deserialize)]
+                    struct Payload {
+                        collection_id: String,
+                        title: String,
+                        items: Vec<super::state::ItemSummary>,
+                    }
+                    let payload: Payload = response.parse_json()?;
+                    if payload.items.is_empty() {
+                        Ok(ItemsEvent::ScreenEmpty { screen_id })
+                    } else {
+                        Ok(ItemsEvent::ScreenLoaded {
+                            screen_id,
+                            content: ScreenContent::CollectionItems {
+                                collection_id: payload.collection_id,
+                                title: payload.title,
+                                items: payload.items,
+                            },
+                        })
+                    }
+                }
+                "collection-item-detail" => {
+                    #[derive(Deserialize)]
+                    struct Payload {
+                        collection_id: String,
+                        item: ItemDetail,
+                        sub_details: Vec<SubDetailSummary>,
+                    }
+                    let payload: Payload = response.parse_json()?;
+                    Ok(ItemsEvent::ScreenLoaded {
+                        screen_id,
+                        content: ScreenContent::CollectionItemDetail {
+                            collection_id: payload.collection_id,
+                            item: payload.item,
+                            sub_details: payload.sub_details,
+                        },
+                    })
+                }
+                "collection-item-subdetail" => {
+                    #[derive(Deserialize)]
+                    struct Payload {
+                        collection_id: String,
+                        item_id: String,
+                        detail: SubDetail,
+                    }
+                    let payload: Payload = response.parse_json()?;
+                    Ok(ItemsEvent::ScreenLoaded {
+                        screen_id,
+                        content: ScreenContent::CollectionItemSubDetail {
+                            collection_id: payload.collection_id,
+                            item_id: payload.item_id,
+                            detail: payload.detail,
+                        },
+                    })
+                }
+                _ => Err(CoreError::ResponseParseFailed {
+                    message: format!("unknown effect id: {}", response.effect_id.value),
+                }),
+            }
+        } else if response.effect_id.value.starts_with("fetch-items-list-") {
             let items: Vec<super::state::ItemSummary> = response.parse_json()?;
             Ok(ItemsEvent::ListLoaded { items })
         } else if response.effect_id.value.starts_with("fetch-item-detail-") {
