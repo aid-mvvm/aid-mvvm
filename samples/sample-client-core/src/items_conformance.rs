@@ -23,7 +23,7 @@ pub struct ItemsConformanceSequence {
     pub steps: Vec<ItemsConformanceStep>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ItemsConformanceStep {
     #[serde(default)]
     pub label: Option<String>,
@@ -46,9 +46,11 @@ pub enum ItemsConformanceInput {
         response: ApiResponse,
     },
     CloseScreen,
+    SaveTabs,
+    RestoreSavedTabs,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ItemsExpectedOutcome {
     pub state: ItemsState,
     pub effects: Vec<ItemsEffect>,
@@ -61,6 +63,8 @@ pub struct ItemsExpectedOutcome {
     pub queued: Option<bool>,
     #[serde(default)]
     pub error: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_tabs: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,6 +76,7 @@ struct ActualOutcome {
     ignored: bool,
     queued: bool,
     error: Option<Value>,
+    saved_tabs: Option<String>,
 }
 
 fn default_config() -> SampleConfig {
@@ -102,6 +107,7 @@ fn outcome_from_dispatch(outcome: ItemsDispatchOutcome) -> ActualOutcome {
         ignored: outcome.ignored,
         queued: outcome.queued,
         error: None,
+        saved_tabs: None,
     }
 }
 
@@ -116,6 +122,7 @@ fn error_outcome(core: &ItemsClientCore, error: &ItemsError) -> Result<ActualOut
         ignored: false,
         queued: false,
         error: Some(error_value(error)?),
+        saved_tabs: None,
     })
 }
 
@@ -140,17 +147,50 @@ fn close_screen_outcome(core: &ItemsClientCore) -> ActualOutcome {
         ignored: false,
         queued: false,
         error: None,
+        saved_tabs: None,
+    }
+}
+
+fn save_tabs_outcome(
+    core: &ItemsClientCore,
+    saved: &mut Option<String>,
+) -> Result<ActualOutcome, String> {
+    match core.save_tabs() {
+        Ok(json) => {
+            let snapshot = core.snapshot();
+            let navigation = snapshot.state.navigation.clone();
+            *saved = Some(json.clone());
+            Ok(ActualOutcome {
+                state: snapshot.state,
+                effects: Vec::new(),
+                cancelled_effects: Vec::new(),
+                navigation,
+                ignored: false,
+                queued: false,
+                error: None,
+                saved_tabs: Some(json),
+            })
+        }
+        Err(error) => error_outcome(core, &error),
     }
 }
 
 fn execute_step(
     core: &ItemsClientCore,
     input: &ItemsConformanceInput,
+    saved: &mut Option<String>,
 ) -> Result<ActualOutcome, String> {
     use ItemsConformanceInput as Input;
 
     match input {
         Input::CloseScreen => Ok(close_screen_outcome(core)),
+        Input::SaveTabs => save_tabs_outcome(core, saved),
+        Input::RestoreSavedTabs => {
+            let Some(json) = saved.clone() else {
+                return Err("restore_saved_tabs requires a previous save_tabs".to_string());
+            };
+            outcome_or_error(core, core.dispatch(ItemsEvent::RestoreTabs { json }))
+        }
         Input::Event { event } => outcome_or_error(core, core.dispatch(event.clone())),
         Input::EffectResult { effect_id, event } => {
             outcome_or_error(core, core.submit_effect_result(effect_id, event.clone()))
@@ -186,6 +226,9 @@ fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> 
     if actual.error != expected.error {
         fields.push("error".to_string());
     }
+    if actual.saved_tabs != expected.saved_tabs {
+        fields.push("saved_tabs".to_string());
+    }
     fields
 }
 
@@ -216,8 +259,9 @@ pub fn replay(sequence_json: &str, source: &str) -> Result<(), String> {
             sequence.name
         ));
     }
+    let mut saved_tabs: Option<String> = None;
     for (index, step) in sequence.steps.iter().enumerate() {
-        let actual = execute_step(&core, &step.input)?;
+        let actual = execute_step(&core, &step.input, &mut saved_tabs)?;
         let fields = differing_fields(&actual, &step.expected);
         if !fields.is_empty() {
             return Err(format!(
