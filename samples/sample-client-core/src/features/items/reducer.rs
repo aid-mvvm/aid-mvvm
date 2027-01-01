@@ -47,6 +47,7 @@ impl ItemsReducer {
             active_detail_effect_id: None,
             navigation: project_navigation(&initial_navigation()),
             tabs: initial_tab_workspace(),
+            screen_entries: Vec::new(),
             transition_gallery_requested: None,
         }
     }
@@ -448,6 +449,7 @@ impl Reducer for ItemsReducer {
                         sync_active_tab(&mut next);
                         self.fetch_detail(next, &item_id)
                     }
+                    _ => Ok(Transition::state_only(next)),
                 }
             }
             ItemsEvent::SelectTab { tab_id } => {
@@ -520,6 +522,14 @@ impl Reducer for ItemsReducer {
                 next.transition_gallery_requested = Some(true);
                 Ok(Transition::state_only(next))
             }
+            ItemsEvent::OpenCollections
+            | ItemsEvent::OpenCollection { .. }
+            | ItemsEvent::OpenCollectionItem { .. }
+            | ItemsEvent::OpenCollectionItemDetail { .. }
+            | ItemsEvent::ScreenLoaded { .. }
+            | ItemsEvent::ScreenEmpty { .. }
+            | ItemsEvent::ScreenLoadFailed { .. }
+            | ItemsEvent::RetryScreen { .. } => Ok(Transition::state_only(next)),
         }
     }
 }

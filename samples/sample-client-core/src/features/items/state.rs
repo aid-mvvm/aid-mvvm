@@ -51,6 +51,81 @@ pub enum ItemDetailStatus {
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
 #[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CollectionSummary {
+    pub id: String,
+    pub title: String,
+    pub subtitle: String,
+    pub item_count: u32,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SubDetailSummary {
+    pub id: String,
+    pub title: String,
+    pub summary: String,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SubDetail {
+    pub id: String,
+    pub title: String,
+    pub body: String,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Enum))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ScreenContent {
+    Collections {
+        collections: Vec<CollectionSummary>,
+    },
+    CollectionItems {
+        collection_id: String,
+        title: String,
+        items: Vec<ItemSummary>,
+    },
+    CollectionItemDetail {
+        collection_id: String,
+        item: ItemDetail,
+        sub_details: Vec<SubDetailSummary>,
+    },
+    CollectionItemSubDetail {
+        collection_id: String,
+        item_id: String,
+        detail: SubDetail,
+    },
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Enum))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum ScreenLoadStatus {
+    Idle,
+    Loading,
+    Empty,
+    Loaded { content: ScreenContent },
+    Error { message: String },
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ScreenEntryState {
+    pub screen_id: aid_mvvm_core::ScreenId,
+    pub route: super::routes::ItemsRoute,
+    pub status: ScreenLoadStatus,
+    pub active_effect_id: Option<EffectId>,
+}
+
+#[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
+#[cfg_attr(target_arch = "wasm32", derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemsState {
     pub list: ItemsListStatus,
     pub detail: ItemDetailStatus,
@@ -58,6 +133,8 @@ pub struct ItemsState {
     pub active_detail_effect_id: Option<EffectId>,
     pub navigation: ItemsNavigationState,
     pub tabs: ItemsTabWorkspace,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub screen_entries: Vec<ScreenEntryState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub transition_gallery_requested: Option<bool>,
 }

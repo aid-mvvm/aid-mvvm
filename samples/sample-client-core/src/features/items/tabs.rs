@@ -22,6 +22,8 @@ pub struct ItemsDocumentTab {
     pub navigation: ItemsNavigationState,
     pub outstanding_effects: Vec<EffectId>,
     pub detail: ItemDetailStatus,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub screen_entries: Vec<super::state::ScreenEntryState>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
@@ -43,6 +45,7 @@ impl ItemsDocumentTab {
             navigation,
             outstanding_effects: Vec::new(),
             detail: ItemDetailStatus::Idle,
+            screen_entries: Vec::new(),
         }
     }
 }
@@ -151,6 +154,7 @@ pub fn from_router_workspace(
                 ),
                 outstanding_effects: tab.outstanding_effects,
                 detail,
+                screen_entries: Vec::new(),
             }
         })
         .collect();
