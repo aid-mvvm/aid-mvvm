@@ -21,6 +21,7 @@ the framework crates by path.
 Related documents:
 
 - [sample README](../samples/sample-client-core/README.md)
+- [conformance fixtures](conformance-fixtures.md)
 - [bindings spike report](bindings-spike-report.md)
 - [bindings decision report](bindings-decision-report.md)
 - [README](../README.md)
