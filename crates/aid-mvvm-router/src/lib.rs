@@ -11,6 +11,7 @@ pub mod guard;
 pub mod reducer;
 pub mod route;
 pub mod state;
+pub mod tabs;
 
 pub use coordinator::{
     CoordinatorAction, CoordinatorError, CoordinatorFinishReason, CoordinatorHandler,
@@ -28,4 +29,12 @@ pub use route::{Route, RouteParam, SerializedRoute};
 pub use state::{
     ModalEntry, ModalPresentation, NavigationRoot, NavigationStack, NavigationState, TabId,
     TabStack,
+};
+pub use tabs::{
+    DeepLinkTabPolicy, DocumentTab, SerializedDocumentTab, SerializedModalEntry,
+    SerializedNavigationEvent, SerializedNavigationRoot, SerializedNavigationStack,
+    SerializedNavigationState, SerializedTabStack, SerializedTabWorkspace,
+    SerializedTabWorkspaceEvent, SerializedTabWorkspaceTransition, TabPlacement, TabWorkspace,
+    TabWorkspaceEffect, TabWorkspaceEvent, TabWorkspaceReducer, reduce_serialized_tab_workspace,
+    reduce_tab_workspace,
 };

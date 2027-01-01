@@ -34,4 +34,18 @@ pub enum RouterError {
     RouteDeserializationFailed { message: String },
     #[error("unknown route: {path}")]
     UnknownRoute { path: String },
+    #[error("cannot close the pinned tab")]
+    CannotClosePinnedTab,
+    #[error("no active tab")]
+    NoActiveTab,
+    #[error("invalid tab index: {index} (tab count: {tab_count})")]
+    InvalidTabIndex { index: u32, tab_count: u32 },
+    #[error("duplicate effect id: {effect_id}")]
+    DuplicateEffectId { effect_id: String },
+    #[error("effect id must not be empty")]
+    EmptyEffectId,
+    #[error("cannot reorder the pinned tab")]
+    CannotReorderPinnedTab,
+    #[error("invalid tab workspace json: {message}")]
+    TabWorkspaceJson { message: String },
 }
