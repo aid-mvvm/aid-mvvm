@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-output="$(python3 -B -m unittest discover -s scripts -p test_build_source_release.py -v 2>&1)"
-status=$?
+status=0
+output="$(python3 -B -m unittest discover -s scripts -p test_build_source_release.py -v 2>&1)" || status=$?
 printf '%s\n' "$output"
 if [[ "$status" -ne 0 ]]; then
   exit "$status"

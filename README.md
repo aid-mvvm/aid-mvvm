@@ -72,7 +72,8 @@ rewrites files, updates lockfiles, or updates golden files.
 Generated-file drift checks and platform conformance checks are
 extension points under `scripts/verify.d/`. Executable scripts placed
 there run in sorted order. Until later work adds them, those checks are
-reported as skipped.
+reported as skipped. The `scripts/verify.d/source-release.sh` extension
+runs the source-release unit tests and fails if any are skipped.
 
 CI runs the same script on GitHub-hosted `ubuntu-latest` for pull
 requests and pushes to `main`.
@@ -233,6 +234,12 @@ Pass `core` or `router` to regenerate only that crate's fixtures, for example `s
 [`docs/client-core.md`](docs/client-core.md) describes how an app creates its own
 `<prefix>-client-core` repository: layout, the effect contract, binding generation,
 versioning, verification, and a walkthrough based on `samples/sample-client-core`.
+
+## Releases
+
+Framework source releases are distributed through tagged GitHub
+Releases. See [`docs/releasing.md`](docs/releasing.md) for what each
+release contains and how to cut one.
 
 ## Contributing
 
