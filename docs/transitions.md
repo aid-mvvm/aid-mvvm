@@ -237,4 +237,4 @@ The router transition resolution diagnostic reports the time to resolve a transi
 
 ## Conformance
 
-The shared transition conformance fixture lives under `crates/aid-mvvm-router/fixtures/transitions/navigation_transitions.json` and follows [conformance fixtures](conformance-fixtures.md). Platform repositories copy that fixture and record the source commit they copied.
+The shared transition conformance fixture lives under `crates/aid-mvvm-router/fixtures/transitions/navigation_transitions.json` and follows [conformance fixtures](conformance-fixtures.md). Platform repositories copy that fixture and record the source commit they copied. The React and Next.js conformance tests replay the same fixture.
