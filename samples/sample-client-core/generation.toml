@@ -9,6 +9,10 @@ enum = "SampleRoute"
 source = "src/features/items/routes.rs"
 enum = "ItemsRoute"
 
+[[routes]]
+source = "src/features/gallery/routes.rs"
+enum = "GalleryRoute"
+
 [[events]]
 source = "src/types.rs"
 enum = "SampleEvent"
@@ -16,6 +20,10 @@ enum = "SampleEvent"
 [[events]]
 source = "src/features/items/event.rs"
 enum = "ItemsEvent"
+
+[[events]]
+source = "src/features/gallery/event.rs"
+enum = "GalleryEvent"
 
 [openapi]
 document = "openapi/catalog.json"

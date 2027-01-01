@@ -5,6 +5,10 @@ use aid_mvvm_router::ResolvedNavigationTransition;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
+use crate::features::gallery::{
+    GalleryClientCore, GalleryDispatchOutcome, GalleryError, GalleryEvent, GalleryNavigationState,
+    GallerySnapshot, GalleryState,
+};
 use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
@@ -104,6 +108,69 @@ impl SampleApp {
 
     pub fn add_observer(&self, observer: Box<dyn AppStateObserver>) -> ObserverId {
         self.core.add_observer(ObserverAdapter { inner: observer })
+    }
+
+    pub fn remove_observer(&self, observer_id: ObserverId) -> bool {
+        self.core.remove_observer(observer_id)
+    }
+
+    pub fn close(&self) -> Vec<CancelEffect> {
+        self.core.close()
+    }
+}
+
+#[uniffi::export(callback_interface)]
+pub trait GalleryStateObserver: Send + Sync {
+    fn on_snapshot(&self, snapshot: GallerySnapshot);
+}
+
+struct GalleryObserverAdapter {
+    inner: Box<dyn GalleryStateObserver>,
+}
+
+impl Observer<GalleryState> for GalleryObserverAdapter {
+    fn on_snapshot(&self, snapshot: &Snapshot<GalleryState>) {
+        self.inner.on_snapshot(GallerySnapshot {
+            revision: snapshot.revision,
+            state: snapshot.state.clone(),
+            closed: snapshot.closed,
+        });
+    }
+}
+
+#[derive(uniffi::Object)]
+pub struct GalleryApp {
+    core: GalleryClientCore,
+}
+
+#[uniffi::export]
+impl GalleryApp {
+    #[uniffi::constructor]
+    pub fn new(config: SampleConfig) -> Result<Arc<Self>, GalleryError> {
+        Ok(Arc::new(Self {
+            core: GalleryClientCore::new(config)?,
+        }))
+    }
+
+    pub fn config(&self) -> SampleConfig {
+        self.core.config()
+    }
+
+    pub fn snapshot(&self) -> GallerySnapshot {
+        self.core.snapshot()
+    }
+
+    pub fn navigation_state(&self) -> GalleryNavigationState {
+        self.core.navigation_state()
+    }
+
+    pub fn dispatch(&self, event: GalleryEvent) -> Result<GalleryDispatchOutcome, GalleryError> {
+        self.core.dispatch(event)
+    }
+
+    pub fn add_observer(&self, observer: Box<dyn GalleryStateObserver>) -> ObserverId {
+        self.core
+            .add_observer(GalleryObserverAdapter { inner: observer })
     }
 
     pub fn remove_observer(&self, observer_id: ObserverId) -> bool {

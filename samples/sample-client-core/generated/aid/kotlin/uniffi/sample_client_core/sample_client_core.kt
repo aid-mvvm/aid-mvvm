@@ -55,12 +55,14 @@ import uniffi.aid_mvvm_router.FfiConverterTypeResolvedNavigationTransition
 import uniffi.aid_mvvm_router.FfiConverterTypeRouterError
 import uniffi.aid_mvvm_router.FfiConverterTypeSerializedReconstructedStack
 import uniffi.aid_mvvm_router.FfiConverterTypeSerializedRoute
+import uniffi.aid_mvvm_router.FfiConverterTypeSlideDirection
 import uniffi.aid_mvvm_router.FfiConverterTypeTabId
 import uniffi.aid_mvvm_router.ModalPresentation
 import uniffi.aid_mvvm_router.ResolvedNavigationTransition
 import uniffi.aid_mvvm_router.RouterException
 import uniffi.aid_mvvm_router.SerializedReconstructedStack
 import uniffi.aid_mvvm_router.SerializedRoute
+import uniffi.aid_mvvm_router.SlideDirection
 import uniffi.aid_mvvm_router.TabId
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferApiRequest
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferApiResponse
@@ -76,6 +78,7 @@ import uniffi.aid_mvvm_router.RustBuffer as RustBufferResolvedNavigationTransiti
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferRouterError
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferSerializedReconstructedStack
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferSerializedRoute
+import uniffi.aid_mvvm_router.RustBuffer as RustBufferSlideDirection
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferTabId
 
 // This is a helper for safely working with byte buffers returned from the Rust code.
@@ -757,6 +760,9 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 internal interface UniffiCallbackInterfaceAppStateObserverMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`snapshot`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceGalleryStateObserverMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`snapshot`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceItemsStateObserverMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`snapshot`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
@@ -773,6 +779,25 @@ internal open class UniffiVTableCallbackInterfaceAppStateObserver(
     ): UniffiVTableCallbackInterfaceAppStateObserver(`uniffiFree`,`uniffiClone`,`onSnapshot`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceAppStateObserver) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `onSnapshot` = other.`onSnapshot`
+    }
+
+}
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onSnapshot")
+internal open class UniffiVTableCallbackInterfaceGalleryStateObserver(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `onSnapshot`: UniffiCallbackInterfaceGalleryStateObserverMethod0? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `onSnapshot`: UniffiCallbackInterfaceGalleryStateObserverMethod0? = null,
+    ): UniffiVTableCallbackInterfaceGalleryStateObserver(`uniffiFree`,`uniffiClone`,`onSnapshot`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceGalleryStateObserver) {
         `uniffiFree` = other.`uniffiFree`
         `uniffiClone` = other.`uniffiClone`
         `onSnapshot` = other.`onSnapshot`
@@ -827,6 +852,20 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion(
     ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_add_observer(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_close(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_config(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_dispatch(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_navigation_state(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_remove_observer(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_galleryapp_snapshot(
+    ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids(
     ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsapp_add_observer(
@@ -871,11 +910,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_sample_client_core_checksum_method_sampleapp_submit_effect_result(
     ): Int
+    external fun uniffi_sample_client_core_checksum_constructor_galleryapp_new(
+    ): Int
     external fun uniffi_sample_client_core_checksum_constructor_itemsapp_new(
     ): Int
     external fun uniffi_sample_client_core_checksum_constructor_sampleapp_new(
     ): Int
     external fun uniffi_sample_client_core_checksum_method_appstateobserver_on_snapshot(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_method_gallerystateobserver_on_snapshot(
     ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsstateobserver_on_snapshot(
     ): Int
@@ -897,6 +940,7 @@ internal object UniffiLib {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "sample_client_core"))
         uniffiEnsureInitialized()
         uniffiCallbackInterfaceAppStateObserver.register(this)
+        uniffiCallbackInterfaceGalleryStateObserver.register(this)
         uniffiCallbackInterfaceItemsStateObserver.register(this)
         uniffi.aid_mvvm_core.uniffiEnsureInitialized()
         uniffi.aid_mvvm_router.uniffiEnsureInitialized()
@@ -904,6 +948,26 @@ internal object UniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_sample_client_core_fn_clone_galleryapp(`handle`: Long,uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_sample_client_core_fn_free_galleryapp(`handle`: Long,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_sample_client_core_fn_constructor_galleryapp_new(`config`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Long
+    external fun uniffi_sample_client_core_fn_method_galleryapp_add_observer(`ptr`: Long,`observer`: Long,uniffi_out_err: Pointer, 
+    ): RustBufferObserverId.ByValue
+    external fun uniffi_sample_client_core_fn_method_galleryapp_close(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sample_client_core_fn_method_galleryapp_config(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sample_client_core_fn_method_galleryapp_dispatch(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sample_client_core_fn_method_galleryapp_navigation_state(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sample_client_core_fn_method_galleryapp_remove_observer(`ptr`: Long,`observerId`: RustBufferObserverId.ByValue,uniffi_out_err: Pointer, 
+    ): Byte
+    external fun uniffi_sample_client_core_fn_method_galleryapp_snapshot(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_sample_client_core_fn_clone_itemsapp(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun uniffi_sample_client_core_fn_free_itemsapp(`handle`: Long,uniffi_out_err: Pointer, 
@@ -961,6 +1025,8 @@ internal object UniffiLib {
     external fun uniffi_sample_client_core_fn_method_sampleapp_submit_effect_result(`ptr`: Long,`effectId`: RustBufferEffectId.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_sample_client_core_fn_init_callback_vtable_appstateobserver(`vtable`: UniffiVTableCallbackInterfaceAppStateObserver,
+    ): Unit
+    external fun uniffi_sample_client_core_fn_init_callback_vtable_gallerystateobserver(`vtable`: UniffiVTableCallbackInterfaceGalleryStateObserver,
     ): Unit
     external fun uniffi_sample_client_core_fn_init_callback_vtable_itemsstateobserver(`vtable`: UniffiVTableCallbackInterfaceItemsStateObserver,
     ): Unit
@@ -1093,6 +1159,27 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() and 0xFFFF) != 2581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_add_observer() and 0xFFFF) != 18665) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_close() and 0xFFFF) != 538) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_config() and 0xFFFF) != 48192) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_dispatch() and 0xFFFF) != 2742) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_navigation_state() and 0xFFFF) != 22359) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_remove_observer() and 0xFFFF) != 2834) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_galleryapp_snapshot() and 0xFFFF) != 3822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids() and 0xFFFF) != 56391) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1159,6 +1246,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_sample_client_core_checksum_method_sampleapp_submit_effect_result() and 0xFFFF) != 54799) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_sample_client_core_checksum_constructor_galleryapp_new() and 0xFFFF) != 53454) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_sample_client_core_checksum_constructor_itemsapp_new() and 0xFFFF) != 31315) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1166,6 +1256,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sample_client_core_checksum_method_appstateobserver_on_snapshot() and 0xFFFF) != 9068) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_method_gallerystateobserver_on_snapshot() and 0xFFFF) != 4138) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sample_client_core_checksum_method_itemsstateobserver_on_snapshot() and 0xFFFF) != 3829) {
@@ -1459,6 +1552,369 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         val byteBuf = toUtf8(value)
         buf.putInt(byteBuf.limit())
         buf.put(byteBuf)
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+public interface GalleryAppInterface {
+    
+    fun `addObserver`(`observer`: GalleryStateObserver): ObserverId
+    
+    fun `close`(): List<CancelEffect>
+    
+    fun `config`(): SampleConfig
+    
+    fun `dispatch`(`event`: GalleryEvent): GalleryDispatchOutcome
+    
+    fun `navigationState`(): GalleryNavigationState
+    
+    fun `removeObserver`(`observerId`: ObserverId): kotlin.Boolean
+    
+    fun `snapshot`(): GallerySnapshot
+    
+    companion object
+}
+
+open class GalleryApp: Disposable, AutoCloseable, GalleryAppInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+    constructor(`config`: SampleConfig) :
+        this(UniffiWithHandle, 
+    uniffiRustCallWithError(GalleryException) { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_constructor_galleryapp_new(
+    
+        
+        FfiConverterTypeSampleConfig.lower(`config`),_status)
+}
+    )
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_sample_client_core_fn_free_galleryapp(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_sample_client_core_fn_clone_galleryapp(handle, status).also {
+                // Use a reachability fence to ensure this object isn't finalized while `handle` is
+                // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
+                // finalize this object and free the handle before Rust can clone it.
+                java.lang.ref.Reference.reachabilityFence(this)
+            }
+        }
+    }
+
+    override fun `addObserver`(`observer`: GalleryStateObserver): ObserverId {
+            return FfiConverterTypeObserverId.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_add_observer(
+        it,
+        
+        FfiConverterTypeGalleryStateObserver.lower(`observer`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `close`(): List<CancelEffect> {
+            return FfiConverterSequenceTypeCancelEffect.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_close(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `config`(): SampleConfig {
+            return FfiConverterTypeSampleConfig.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_config(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(GalleryException::class)override fun `dispatch`(`event`: GalleryEvent): GalleryDispatchOutcome {
+            return FfiConverterTypeGalleryDispatchOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(GalleryException) { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_dispatch(
+        it,
+        
+        FfiConverterTypeGalleryEvent.lower(`event`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `navigationState`(): GalleryNavigationState {
+            return FfiConverterTypeGalleryNavigationState.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_navigation_state(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `removeObserver`(`observerId`: ObserverId): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_remove_observer(
+        it,
+        
+        FfiConverterTypeObserverId.lower(`observerId`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `snapshot`(): GallerySnapshot {
+            return FfiConverterTypeGallerySnapshot.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_method_galleryapp_snapshot(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryApp: FfiConverter<GalleryApp, Long> {
+    override fun lower(value: GalleryApp): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): GalleryApp {
+        return GalleryApp(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): GalleryApp {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: GalleryApp) = 8UL
+
+    override fun write(value: GalleryApp, buf: ByteBuffer) {
+        buf.putLong(lower(value))
     }
 }
 
@@ -2580,6 +3036,357 @@ public object FfiConverterTypeCatalogItem: FfiConverterRustBuffer<CatalogItem> {
 
 
 
+data class GalleryDispatchOutcome (
+    var `snapshot`: GallerySnapshot
+    , 
+    var `effects`: List<GalleryEffect>
+    , 
+    var `cancelledEffects`: List<CancelEffect>
+    , 
+    var `ignored`: kotlin.Boolean
+    , 
+    var `queued`: kotlin.Boolean
+    , 
+    var `laterErrors`: List<GalleryException>
+    , 
+    var `effectSchedules`: List<EffectMetadata>
+    , 
+    var `priorityChanges`: List<EffectPriorityChange>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryDispatchOutcome: FfiConverterRustBuffer<GalleryDispatchOutcome> {
+    override fun read(buf: ByteBuffer): GalleryDispatchOutcome {
+        return GalleryDispatchOutcome(
+            FfiConverterTypeGallerySnapshot.read(buf),
+            FfiConverterSequenceTypeGalleryEffect.read(buf),
+            FfiConverterSequenceTypeCancelEffect.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeGalleryError.read(buf),
+            FfiConverterSequenceTypeEffectMetadata.read(buf),
+            FfiConverterSequenceTypeEffectPriorityChange.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryDispatchOutcome) = (
+            FfiConverterTypeGallerySnapshot.allocationSize(value.`snapshot`) +
+            FfiConverterSequenceTypeGalleryEffect.allocationSize(value.`effects`) +
+            FfiConverterSequenceTypeCancelEffect.allocationSize(value.`cancelledEffects`) +
+            FfiConverterBoolean.allocationSize(value.`ignored`) +
+            FfiConverterBoolean.allocationSize(value.`queued`) +
+            FfiConverterSequenceTypeGalleryError.allocationSize(value.`laterErrors`) +
+            FfiConverterSequenceTypeEffectMetadata.allocationSize(value.`effectSchedules`) +
+            FfiConverterSequenceTypeEffectPriorityChange.allocationSize(value.`priorityChanges`)
+    )
+
+    override fun write(value: GalleryDispatchOutcome, buf: ByteBuffer) {
+            FfiConverterTypeGallerySnapshot.write(value.`snapshot`, buf)
+            FfiConverterSequenceTypeGalleryEffect.write(value.`effects`, buf)
+            FfiConverterSequenceTypeCancelEffect.write(value.`cancelledEffects`, buf)
+            FfiConverterBoolean.write(value.`ignored`, buf)
+            FfiConverterBoolean.write(value.`queued`, buf)
+            FfiConverterSequenceTypeGalleryError.write(value.`laterErrors`, buf)
+            FfiConverterSequenceTypeEffectMetadata.write(value.`effectSchedules`, buf)
+            FfiConverterSequenceTypeEffectPriorityChange.write(value.`priorityChanges`, buf)
+    }
+}
+
+
+
+data class GalleryDocumentTab (
+    var `id`: TabId
+    , 
+    var `title`: kotlin.String
+    , 
+    var `pinned`: kotlin.Boolean
+    , 
+    var `navigation`: GalleryNavigationState
+    , 
+    var `outstandingEffects`: List<EffectId>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryDocumentTab: FfiConverterRustBuffer<GalleryDocumentTab> {
+    override fun read(buf: ByteBuffer): GalleryDocumentTab {
+        return GalleryDocumentTab(
+            FfiConverterTypeTabId.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterTypeGalleryNavigationState.read(buf),
+            FfiConverterSequenceTypeEffectId.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryDocumentTab) = (
+            FfiConverterTypeTabId.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterBoolean.allocationSize(value.`pinned`) +
+            FfiConverterTypeGalleryNavigationState.allocationSize(value.`navigation`) +
+            FfiConverterSequenceTypeEffectId.allocationSize(value.`outstandingEffects`)
+    )
+
+    override fun write(value: GalleryDocumentTab, buf: ByteBuffer) {
+            FfiConverterTypeTabId.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterBoolean.write(value.`pinned`, buf)
+            FfiConverterTypeGalleryNavigationState.write(value.`navigation`, buf)
+            FfiConverterSequenceTypeEffectId.write(value.`outstandingEffects`, buf)
+    }
+}
+
+
+
+data class GalleryModalEntry (
+    var `stack`: List<GalleryRoute>
+    , 
+    var `presentation`: ModalPresentation
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryModalEntry: FfiConverterRustBuffer<GalleryModalEntry> {
+    override fun read(buf: ByteBuffer): GalleryModalEntry {
+        return GalleryModalEntry(
+            FfiConverterSequenceTypeGalleryRoute.read(buf),
+            FfiConverterTypeModalPresentation.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryModalEntry) = (
+            FfiConverterSequenceTypeGalleryRoute.allocationSize(value.`stack`) +
+            FfiConverterTypeModalPresentation.allocationSize(value.`presentation`)
+    )
+
+    override fun write(value: GalleryModalEntry, buf: ByteBuffer) {
+            FfiConverterSequenceTypeGalleryRoute.write(value.`stack`, buf)
+            FfiConverterTypeModalPresentation.write(value.`presentation`, buf)
+    }
+}
+
+
+
+data class GalleryNavigationState (
+    var `activeStack`: List<GalleryRoute>
+    , 
+    var `modals`: List<GalleryModalEntry>
+    , 
+    var `currentRoute`: GalleryRoute
+    , 
+    var `serializedCurrent`: SerializedRoute
+    , 
+    var `lastTransition`: ResolvedNavigationTransition?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryNavigationState: FfiConverterRustBuffer<GalleryNavigationState> {
+    override fun read(buf: ByteBuffer): GalleryNavigationState {
+        return GalleryNavigationState(
+            FfiConverterSequenceTypeGalleryRoute.read(buf),
+            FfiConverterSequenceTypeGalleryModalEntry.read(buf),
+            FfiConverterTypeGalleryRoute.read(buf),
+            FfiConverterTypeSerializedRoute.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryNavigationState) = (
+            FfiConverterSequenceTypeGalleryRoute.allocationSize(value.`activeStack`) +
+            FfiConverterSequenceTypeGalleryModalEntry.allocationSize(value.`modals`) +
+            FfiConverterTypeGalleryRoute.allocationSize(value.`currentRoute`) +
+            FfiConverterTypeSerializedRoute.allocationSize(value.`serializedCurrent`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`lastTransition`)
+    )
+
+    override fun write(value: GalleryNavigationState, buf: ByteBuffer) {
+            FfiConverterSequenceTypeGalleryRoute.write(value.`activeStack`, buf)
+            FfiConverterSequenceTypeGalleryModalEntry.write(value.`modals`, buf)
+            FfiConverterTypeGalleryRoute.write(value.`currentRoute`, buf)
+            FfiConverterTypeSerializedRoute.write(value.`serializedCurrent`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`lastTransition`, buf)
+    }
+}
+
+
+
+data class GallerySnapshot (
+    var `revision`: kotlin.UInt
+    , 
+    var `state`: GalleryState
+    , 
+    var `closed`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGallerySnapshot: FfiConverterRustBuffer<GallerySnapshot> {
+    override fun read(buf: ByteBuffer): GallerySnapshot {
+        return GallerySnapshot(
+            FfiConverterUInt.read(buf),
+            FfiConverterTypeGalleryState.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GallerySnapshot) = (
+            FfiConverterUInt.allocationSize(value.`revision`) +
+            FfiConverterTypeGalleryState.allocationSize(value.`state`) +
+            FfiConverterBoolean.allocationSize(value.`closed`)
+    )
+
+    override fun write(value: GallerySnapshot, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`revision`, buf)
+            FfiConverterTypeGalleryState.write(value.`state`, buf)
+            FfiConverterBoolean.write(value.`closed`, buf)
+    }
+}
+
+
+
+data class GalleryState (
+    var `navigation`: GalleryNavigationState
+    , 
+    var `tabs`: GalleryTabWorkspace
+    , 
+    var `lastAction`: GalleryLastAction?
+    , 
+    var `customRegistered`: kotlin.Boolean?
+    , 
+    var `open`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryState: FfiConverterRustBuffer<GalleryState> {
+    override fun read(buf: ByteBuffer): GalleryState {
+        return GalleryState(
+            FfiConverterTypeGalleryNavigationState.read(buf),
+            FfiConverterTypeGalleryTabWorkspace.read(buf),
+            FfiConverterOptionalTypeGalleryLastAction.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryState) = (
+            FfiConverterTypeGalleryNavigationState.allocationSize(value.`navigation`) +
+            FfiConverterTypeGalleryTabWorkspace.allocationSize(value.`tabs`) +
+            FfiConverterOptionalTypeGalleryLastAction.allocationSize(value.`lastAction`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`customRegistered`) +
+            FfiConverterBoolean.allocationSize(value.`open`)
+    )
+
+    override fun write(value: GalleryState, buf: ByteBuffer) {
+            FfiConverterTypeGalleryNavigationState.write(value.`navigation`, buf)
+            FfiConverterTypeGalleryTabWorkspace.write(value.`tabs`, buf)
+            FfiConverterOptionalTypeGalleryLastAction.write(value.`lastAction`, buf)
+            FfiConverterOptionalBoolean.write(value.`customRegistered`, buf)
+            FfiConverterBoolean.write(value.`open`, buf)
+    }
+}
+
+
+
+data class GalleryTabWorkspace (
+    var `tabs`: List<GalleryDocumentTab>
+    , 
+    var `activeTab`: TabId?
+    , 
+    var `lastTransition`: ResolvedNavigationTransition?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryTabWorkspace: FfiConverterRustBuffer<GalleryTabWorkspace> {
+    override fun read(buf: ByteBuffer): GalleryTabWorkspace {
+        return GalleryTabWorkspace(
+            FfiConverterSequenceTypeGalleryDocumentTab.read(buf),
+            FfiConverterOptionalTypeTabId.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GalleryTabWorkspace) = (
+            FfiConverterSequenceTypeGalleryDocumentTab.allocationSize(value.`tabs`) +
+            FfiConverterOptionalTypeTabId.allocationSize(value.`activeTab`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`lastTransition`)
+    )
+
+    override fun write(value: GalleryTabWorkspace, buf: ByteBuffer) {
+            FfiConverterSequenceTypeGalleryDocumentTab.write(value.`tabs`, buf)
+            FfiConverterOptionalTypeTabId.write(value.`activeTab`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`lastTransition`, buf)
+    }
+}
+
+
+
 data class ItemDetail (
     var `id`: kotlin.String
     , 
@@ -2948,6 +3755,8 @@ data class ItemsState (
     var `navigation`: ItemsNavigationState
     , 
     var `tabs`: ItemsTabWorkspace
+    , 
+    var `transitionGalleryRequested`: kotlin.Boolean?
     
 ){
     
@@ -2970,6 +3779,7 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.read(buf),
             FfiConverterTypeItemsNavigationState.read(buf),
             FfiConverterTypeItemsTabWorkspace.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
         )
     }
 
@@ -2979,7 +3789,8 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.allocationSize(value.`activeListEffectId`) +
             FfiConverterOptionalTypeEffectId.allocationSize(value.`activeDetailEffectId`) +
             FfiConverterTypeItemsNavigationState.allocationSize(value.`navigation`) +
-            FfiConverterTypeItemsTabWorkspace.allocationSize(value.`tabs`)
+            FfiConverterTypeItemsTabWorkspace.allocationSize(value.`tabs`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`transitionGalleryRequested`)
     )
 
     override fun write(value: ItemsState, buf: ByteBuffer) {
@@ -2989,6 +3800,7 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.write(value.`activeDetailEffectId`, buf)
             FfiConverterTypeItemsNavigationState.write(value.`navigation`, buf)
             FfiConverterTypeItemsTabWorkspace.write(value.`tabs`, buf)
+            FfiConverterOptionalBoolean.write(value.`transitionGalleryRequested`, buf)
     }
 }
 
@@ -3295,6 +4107,1154 @@ public object FfiConverterTypeAppNavigationAction : FfiConverterRustBuffer<AppNa
             is AppNavigationAction.Reset -> {
                 buf.putInt(7)
                 FfiConverterTypeSampleRoute.write(value.`root`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+/**
+ * The gallery is navigation-only in this pass, so it emits no effects.
+ * A single `Noop` variant keeps `GalleryDispatchOutcome` shaped like
+ * the items one without crossing UniFFI with an empty enum, which
+ * generates invalid Python bindings. The reducer never emits this
+ * variant, so `GalleryDispatchOutcome.effects` stays empty in practice.
+ */
+sealed class GalleryEffect {
+    
+    data class Noop(
+        val `effectId`: uniffi.aid_mvvm_core.EffectId) : GalleryEffect()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryEffect : FfiConverterRustBuffer<GalleryEffect>{
+    override fun read(buf: ByteBuffer): GalleryEffect {
+        return when(buf.getInt()) {
+            1 -> GalleryEffect.Noop(
+                FfiConverterTypeEffectId.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: GalleryEffect): ULong = when(value) {
+        is GalleryEffect.Noop -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeEffectId.allocationSize(value.`effectId`)
+            )
+        }
+    }
+
+    override fun write(value: GalleryEffect, buf: ByteBuffer) {
+        when(value) {
+            is GalleryEffect.Noop -> {
+                buf.putInt(1)
+                FfiConverterTypeEffectId.write(value.`effectId`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+
+sealed class GalleryException: kotlin.Exception() {
+    
+    class EmptyId(
+        ) : GalleryException() {
+        override val message
+            get() = ""
+    }
+    
+    class InvalidConfig(
+        
+        val `message`: kotlin.String
+        ) : GalleryException() {
+        override val message
+            get() = "message=${ `message` }"
+    }
+    
+    class Core(
+        
+        val `source`: CoreException
+        ) : GalleryException() {
+        override val message
+            get() = "source=${ `source` }"
+    }
+    
+    class Router(
+        
+        val `source`: RouterException
+        ) : GalleryException() {
+        override val message
+            get() = "source=${ `source` }"
+    }
+    
+    class DeepLink(
+        
+        val `source`: DeepLinkException
+        ) : GalleryException() {
+        override val message
+            get() = "source=${ `source` }"
+    }
+    
+
+    
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<GalleryException> {
+        override fun lift(error_buf: RustBuffer.ByValue): GalleryException = FfiConverterTypeGalleryError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryError : FfiConverterRustBuffer<GalleryException> {
+    override fun read(buf: ByteBuffer): GalleryException {
+        
+
+        return when(buf.getInt()) {
+            1 -> GalleryException.EmptyId()
+            2 -> GalleryException.InvalidConfig(
+                FfiConverterString.read(buf),
+                )
+            3 -> GalleryException.Core(
+                FfiConverterTypeCoreError.read(buf),
+                )
+            4 -> GalleryException.Router(
+                FfiConverterTypeRouterError.read(buf),
+                )
+            5 -> GalleryException.DeepLink(
+                FfiConverterTypeDeepLinkError.read(buf),
+                )
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: GalleryException): ULong {
+        return when(value) {
+            is GalleryException.EmptyId -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is GalleryException.InvalidConfig -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`message`)
+            )
+            is GalleryException.Core -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterTypeCoreError.allocationSize(value.`source`)
+            )
+            is GalleryException.Router -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterTypeRouterError.allocationSize(value.`source`)
+            )
+            is GalleryException.DeepLink -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterTypeDeepLinkError.allocationSize(value.`source`)
+            )
+        }
+    }
+
+    override fun write(value: GalleryException, buf: ByteBuffer) {
+        when(value) {
+            is GalleryException.EmptyId -> {
+                buf.putInt(1)
+                Unit
+            }
+            is GalleryException.InvalidConfig -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`message`, buf)
+                Unit
+            }
+            is GalleryException.Core -> {
+                buf.putInt(3)
+                FfiConverterTypeCoreError.write(value.`source`, buf)
+                Unit
+            }
+            is GalleryException.Router -> {
+                buf.putInt(4)
+                FfiConverterTypeRouterError.write(value.`source`, buf)
+                Unit
+            }
+            is GalleryException.DeepLink -> {
+                buf.putInt(5)
+                FfiConverterTypeDeepLinkError.write(value.`source`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+sealed class GalleryEvent {
+    
+    object OpenGallery : GalleryEvent()
+    
+    
+    object CloseGallery : GalleryEvent()
+    
+    
+    data class Push(
+        val `route`: uniffi.sample_client_core.GalleryRoute) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Pop : GalleryEvent()
+    
+    
+    object Back : GalleryEvent()
+    
+    
+    object PopToRoot : GalleryEvent()
+    
+    
+    object SlideLeading : GalleryEvent()
+    
+    
+    object SlideTrailing : GalleryEvent()
+    
+    
+    object SlideUp : GalleryEvent()
+    
+    
+    object SlideDown : GalleryEvent()
+    
+    
+    object Fade : GalleryEvent()
+    
+    
+    object Scale : GalleryEvent()
+    
+    
+    object Sheet : GalleryEvent()
+    
+    
+    object FullScreen : GalleryEvent()
+    
+    
+    object Popover : GalleryEvent()
+    
+    
+    object Alert : GalleryEvent()
+    
+    
+    object DismissModal : GalleryEvent()
+    
+    
+    object DismissAllModals : GalleryEvent()
+    
+    
+    data class SwitchTab(
+        val `tabId`: uniffi.aid_mvvm_router.TabId) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object OpenDocumentTab : GalleryEvent()
+    
+    
+    data class CloseDocumentTab(
+        val `tabId`: uniffi.aid_mvvm_router.TabId) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class ReorderDocumentTab(
+        val `tabId`: uniffi.aid_mvvm_router.TabId, 
+        val `toIndex`: kotlin.UInt) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class SelectDocumentTab(
+        val `tabId`: uniffi.aid_mvvm_router.TabId) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Replace(
+        val `route`: uniffi.sample_client_core.GalleryRoute) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Reset(
+        val `root`: uniffi.sample_client_core.GalleryRoute) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object ZoomWithSource : GalleryEvent()
+    
+    
+    object ZoomWithoutSource : GalleryEvent()
+    
+    
+    data class DeepLink(
+        val `url`: kotlin.String) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Restore(
+        val `json`: kotlin.String) : GalleryEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object CustomRegistered : GalleryEvent()
+    
+    
+    object CustomUnregistered : GalleryEvent()
+    
+    
+    object PerRouteOverride : GalleryEvent()
+    
+    
+    object PerCommandOverride : GalleryEvent()
+    
+    
+    object ReturnToMenu : GalleryEvent()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryEvent : FfiConverterRustBuffer<GalleryEvent>{
+    override fun read(buf: ByteBuffer): GalleryEvent {
+        return when(buf.getInt()) {
+            1 -> GalleryEvent.OpenGallery
+            2 -> GalleryEvent.CloseGallery
+            3 -> GalleryEvent.Push(
+                FfiConverterTypeGalleryRoute.read(buf),
+                )
+            4 -> GalleryEvent.Pop
+            5 -> GalleryEvent.Back
+            6 -> GalleryEvent.PopToRoot
+            7 -> GalleryEvent.SlideLeading
+            8 -> GalleryEvent.SlideTrailing
+            9 -> GalleryEvent.SlideUp
+            10 -> GalleryEvent.SlideDown
+            11 -> GalleryEvent.Fade
+            12 -> GalleryEvent.Scale
+            13 -> GalleryEvent.Sheet
+            14 -> GalleryEvent.FullScreen
+            15 -> GalleryEvent.Popover
+            16 -> GalleryEvent.Alert
+            17 -> GalleryEvent.DismissModal
+            18 -> GalleryEvent.DismissAllModals
+            19 -> GalleryEvent.SwitchTab(
+                FfiConverterTypeTabId.read(buf),
+                )
+            20 -> GalleryEvent.OpenDocumentTab
+            21 -> GalleryEvent.CloseDocumentTab(
+                FfiConverterTypeTabId.read(buf),
+                )
+            22 -> GalleryEvent.ReorderDocumentTab(
+                FfiConverterTypeTabId.read(buf),
+                FfiConverterUInt.read(buf),
+                )
+            23 -> GalleryEvent.SelectDocumentTab(
+                FfiConverterTypeTabId.read(buf),
+                )
+            24 -> GalleryEvent.Replace(
+                FfiConverterTypeGalleryRoute.read(buf),
+                )
+            25 -> GalleryEvent.Reset(
+                FfiConverterTypeGalleryRoute.read(buf),
+                )
+            26 -> GalleryEvent.ZoomWithSource
+            27 -> GalleryEvent.ZoomWithoutSource
+            28 -> GalleryEvent.DeepLink(
+                FfiConverterString.read(buf),
+                )
+            29 -> GalleryEvent.Restore(
+                FfiConverterString.read(buf),
+                )
+            30 -> GalleryEvent.CustomRegistered
+            31 -> GalleryEvent.CustomUnregistered
+            32 -> GalleryEvent.PerRouteOverride
+            33 -> GalleryEvent.PerCommandOverride
+            34 -> GalleryEvent.ReturnToMenu
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: GalleryEvent): ULong = when(value) {
+        is GalleryEvent.OpenGallery -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.CloseGallery -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Push -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeGalleryRoute.allocationSize(value.`route`)
+            )
+        }
+        is GalleryEvent.Pop -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Back -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.PopToRoot -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.SlideLeading -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.SlideTrailing -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.SlideUp -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.SlideDown -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Fade -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Scale -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Sheet -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.FullScreen -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Popover -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.Alert -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.DismissModal -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.DismissAllModals -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.SwitchTab -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTabId.allocationSize(value.`tabId`)
+            )
+        }
+        is GalleryEvent.OpenDocumentTab -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.CloseDocumentTab -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTabId.allocationSize(value.`tabId`)
+            )
+        }
+        is GalleryEvent.ReorderDocumentTab -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTabId.allocationSize(value.`tabId`)
+                + FfiConverterUInt.allocationSize(value.`toIndex`)
+            )
+        }
+        is GalleryEvent.SelectDocumentTab -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTabId.allocationSize(value.`tabId`)
+            )
+        }
+        is GalleryEvent.Replace -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeGalleryRoute.allocationSize(value.`route`)
+            )
+        }
+        is GalleryEvent.Reset -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeGalleryRoute.allocationSize(value.`root`)
+            )
+        }
+        is GalleryEvent.ZoomWithSource -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.ZoomWithoutSource -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.DeepLink -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`url`)
+            )
+        }
+        is GalleryEvent.Restore -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`json`)
+            )
+        }
+        is GalleryEvent.CustomRegistered -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.CustomUnregistered -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.PerRouteOverride -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.PerCommandOverride -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryEvent.ReturnToMenu -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: GalleryEvent, buf: ByteBuffer) {
+        when(value) {
+            is GalleryEvent.OpenGallery -> {
+                buf.putInt(1)
+                Unit
+            }
+            is GalleryEvent.CloseGallery -> {
+                buf.putInt(2)
+                Unit
+            }
+            is GalleryEvent.Push -> {
+                buf.putInt(3)
+                FfiConverterTypeGalleryRoute.write(value.`route`, buf)
+                Unit
+            }
+            is GalleryEvent.Pop -> {
+                buf.putInt(4)
+                Unit
+            }
+            is GalleryEvent.Back -> {
+                buf.putInt(5)
+                Unit
+            }
+            is GalleryEvent.PopToRoot -> {
+                buf.putInt(6)
+                Unit
+            }
+            is GalleryEvent.SlideLeading -> {
+                buf.putInt(7)
+                Unit
+            }
+            is GalleryEvent.SlideTrailing -> {
+                buf.putInt(8)
+                Unit
+            }
+            is GalleryEvent.SlideUp -> {
+                buf.putInt(9)
+                Unit
+            }
+            is GalleryEvent.SlideDown -> {
+                buf.putInt(10)
+                Unit
+            }
+            is GalleryEvent.Fade -> {
+                buf.putInt(11)
+                Unit
+            }
+            is GalleryEvent.Scale -> {
+                buf.putInt(12)
+                Unit
+            }
+            is GalleryEvent.Sheet -> {
+                buf.putInt(13)
+                Unit
+            }
+            is GalleryEvent.FullScreen -> {
+                buf.putInt(14)
+                Unit
+            }
+            is GalleryEvent.Popover -> {
+                buf.putInt(15)
+                Unit
+            }
+            is GalleryEvent.Alert -> {
+                buf.putInt(16)
+                Unit
+            }
+            is GalleryEvent.DismissModal -> {
+                buf.putInt(17)
+                Unit
+            }
+            is GalleryEvent.DismissAllModals -> {
+                buf.putInt(18)
+                Unit
+            }
+            is GalleryEvent.SwitchTab -> {
+                buf.putInt(19)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                Unit
+            }
+            is GalleryEvent.OpenDocumentTab -> {
+                buf.putInt(20)
+                Unit
+            }
+            is GalleryEvent.CloseDocumentTab -> {
+                buf.putInt(21)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                Unit
+            }
+            is GalleryEvent.ReorderDocumentTab -> {
+                buf.putInt(22)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                FfiConverterUInt.write(value.`toIndex`, buf)
+                Unit
+            }
+            is GalleryEvent.SelectDocumentTab -> {
+                buf.putInt(23)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                Unit
+            }
+            is GalleryEvent.Replace -> {
+                buf.putInt(24)
+                FfiConverterTypeGalleryRoute.write(value.`route`, buf)
+                Unit
+            }
+            is GalleryEvent.Reset -> {
+                buf.putInt(25)
+                FfiConverterTypeGalleryRoute.write(value.`root`, buf)
+                Unit
+            }
+            is GalleryEvent.ZoomWithSource -> {
+                buf.putInt(26)
+                Unit
+            }
+            is GalleryEvent.ZoomWithoutSource -> {
+                buf.putInt(27)
+                Unit
+            }
+            is GalleryEvent.DeepLink -> {
+                buf.putInt(28)
+                FfiConverterString.write(value.`url`, buf)
+                Unit
+            }
+            is GalleryEvent.Restore -> {
+                buf.putInt(29)
+                FfiConverterString.write(value.`json`, buf)
+                Unit
+            }
+            is GalleryEvent.CustomRegistered -> {
+                buf.putInt(30)
+                Unit
+            }
+            is GalleryEvent.CustomUnregistered -> {
+                buf.putInt(31)
+                Unit
+            }
+            is GalleryEvent.PerRouteOverride -> {
+                buf.putInt(32)
+                Unit
+            }
+            is GalleryEvent.PerCommandOverride -> {
+                buf.putInt(33)
+                Unit
+            }
+            is GalleryEvent.ReturnToMenu -> {
+                buf.putInt(34)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class GalleryLastAction {
+    
+    OPEN_GALLERY,
+    CLOSE_GALLERY,
+    PUSH,
+    POP,
+    BACK,
+    POP_TO_ROOT,
+    SLIDE_LEADING,
+    SLIDE_TRAILING,
+    SLIDE_UP,
+    SLIDE_DOWN,
+    FADE,
+    SCALE,
+    SHEET,
+    FULL_SCREEN,
+    POPOVER,
+    ALERT,
+    DISMISS_MODAL,
+    DISMISS_ALL_MODALS,
+    SWITCH_TAB,
+    OPEN_DOCUMENT_TAB,
+    CLOSE_DOCUMENT_TAB,
+    REORDER_DOCUMENT_TAB,
+    SELECT_DOCUMENT_TAB,
+    REPLACE,
+    RESET,
+    ZOOM_WITH_SOURCE,
+    ZOOM_WITHOUT_SOURCE,
+    DEEP_LINK,
+    RESTORE,
+    CUSTOM_REGISTERED,
+    CUSTOM_UNREGISTERED,
+    PER_ROUTE_OVERRIDE,
+    PER_COMMAND_OVERRIDE,
+    RETURN_TO_MENU;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryLastAction: FfiConverterRustBuffer<GalleryLastAction> {
+    override fun read(buf: ByteBuffer) = try {
+        GalleryLastAction.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: GalleryLastAction) = 4UL
+
+    override fun write(value: GalleryLastAction, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+sealed class GalleryRoute {
+    
+    object Menu : GalleryRoute()
+    
+    
+    data class Detail(
+        val `id`: kotlin.String) : GalleryRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class SlideDemo(
+        val `direction`: uniffi.aid_mvvm_router.SlideDirection) : GalleryRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object FadeDemo : GalleryRoute()
+    
+    
+    object ScaleDemo : GalleryRoute()
+    
+    
+    data class ZoomDemo(
+        val `withSource`: kotlin.Boolean) : GalleryRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object SheetDemo : GalleryRoute()
+    
+    
+    object FullScreenDemo : GalleryRoute()
+    
+    
+    object PopoverDemo : GalleryRoute()
+    
+    
+    object AlertDemo : GalleryRoute()
+    
+    
+    object TabsDemo : GalleryRoute()
+    
+    
+    object DocumentTabsDemo : GalleryRoute()
+    
+    
+    data class CustomDemo(
+        val `registered`: kotlin.Boolean) : GalleryRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object OverrideDemo : GalleryRoute()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGalleryRoute : FfiConverterRustBuffer<GalleryRoute>{
+    override fun read(buf: ByteBuffer): GalleryRoute {
+        return when(buf.getInt()) {
+            1 -> GalleryRoute.Menu
+            2 -> GalleryRoute.Detail(
+                FfiConverterString.read(buf),
+                )
+            3 -> GalleryRoute.SlideDemo(
+                FfiConverterTypeSlideDirection.read(buf),
+                )
+            4 -> GalleryRoute.FadeDemo
+            5 -> GalleryRoute.ScaleDemo
+            6 -> GalleryRoute.ZoomDemo(
+                FfiConverterBoolean.read(buf),
+                )
+            7 -> GalleryRoute.SheetDemo
+            8 -> GalleryRoute.FullScreenDemo
+            9 -> GalleryRoute.PopoverDemo
+            10 -> GalleryRoute.AlertDemo
+            11 -> GalleryRoute.TabsDemo
+            12 -> GalleryRoute.DocumentTabsDemo
+            13 -> GalleryRoute.CustomDemo(
+                FfiConverterBoolean.read(buf),
+                )
+            14 -> GalleryRoute.OverrideDemo
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: GalleryRoute): ULong = when(value) {
+        is GalleryRoute.Menu -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.Detail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`id`)
+            )
+        }
+        is GalleryRoute.SlideDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSlideDirection.allocationSize(value.`direction`)
+            )
+        }
+        is GalleryRoute.FadeDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.ScaleDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.ZoomDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterBoolean.allocationSize(value.`withSource`)
+            )
+        }
+        is GalleryRoute.SheetDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.FullScreenDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.PopoverDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.AlertDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.TabsDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.DocumentTabsDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is GalleryRoute.CustomDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterBoolean.allocationSize(value.`registered`)
+            )
+        }
+        is GalleryRoute.OverrideDemo -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: GalleryRoute, buf: ByteBuffer) {
+        when(value) {
+            is GalleryRoute.Menu -> {
+                buf.putInt(1)
+                Unit
+            }
+            is GalleryRoute.Detail -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`id`, buf)
+                Unit
+            }
+            is GalleryRoute.SlideDemo -> {
+                buf.putInt(3)
+                FfiConverterTypeSlideDirection.write(value.`direction`, buf)
+                Unit
+            }
+            is GalleryRoute.FadeDemo -> {
+                buf.putInt(4)
+                Unit
+            }
+            is GalleryRoute.ScaleDemo -> {
+                buf.putInt(5)
+                Unit
+            }
+            is GalleryRoute.ZoomDemo -> {
+                buf.putInt(6)
+                FfiConverterBoolean.write(value.`withSource`, buf)
+                Unit
+            }
+            is GalleryRoute.SheetDemo -> {
+                buf.putInt(7)
+                Unit
+            }
+            is GalleryRoute.FullScreenDemo -> {
+                buf.putInt(8)
+                Unit
+            }
+            is GalleryRoute.PopoverDemo -> {
+                buf.putInt(9)
+                Unit
+            }
+            is GalleryRoute.AlertDemo -> {
+                buf.putInt(10)
+                Unit
+            }
+            is GalleryRoute.TabsDemo -> {
+                buf.putInt(11)
+                Unit
+            }
+            is GalleryRoute.DocumentTabsDemo -> {
+                buf.putInt(12)
+                Unit
+            }
+            is GalleryRoute.CustomDemo -> {
+                buf.putInt(13)
+                FfiConverterBoolean.write(value.`registered`, buf)
+                Unit
+            }
+            is GalleryRoute.OverrideDemo -> {
+                buf.putInt(14)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -3798,6 +5758,9 @@ sealed class ItemsEvent {
         companion object
     }
     
+    object OpenTransitionGallery : ItemsEvent()
+    
+    
 
     
 
@@ -3859,6 +5822,7 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
             17 -> ItemsEvent.RestoreTabs(
                 FfiConverterString.read(buf),
                 )
+            18 -> ItemsEvent.OpenTransitionGallery
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
     }
@@ -3981,6 +5945,12 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
                 + FfiConverterString.allocationSize(value.`json`)
             )
         }
+        is ItemsEvent.OpenTransitionGallery -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
     }
 
     override fun write(value: ItemsEvent, buf: ByteBuffer) {
@@ -4066,6 +6036,10 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
             is ItemsEvent.RestoreTabs -> {
                 buf.putInt(17)
                 FfiConverterString.write(value.`json`, buf)
+                Unit
+            }
+            is ItemsEvent.OpenTransitionGallery -> {
+                buf.putInt(18)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -5046,6 +7020,66 @@ public object FfiConverterTypeAppStateObserver: FfiConverterCallbackInterface<Ap
 
 
 
+public interface GalleryStateObserver {
+    
+    fun `onSnapshot`(`snapshot`: GallerySnapshot)
+    
+    companion object
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceGalleryStateObserver {
+    internal object `onSnapshot`: UniffiCallbackInterfaceGalleryStateObserverMethod0 {
+        override fun callback(`uniffiHandle`: Long,`snapshot`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeGalleryStateObserver.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onSnapshot`(
+                    FfiConverterTypeGallerySnapshot.lift(`snapshot`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeGalleryStateObserver.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeGalleryStateObserver.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceGalleryStateObserver.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `onSnapshot`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_sample_client_core_fn_init_callback_vtable_gallerystateobserver(vtable)
+    }
+}
+
+/**
+ * The ffiConverter which transforms the Callbacks in to handles to pass to Rust.
+ *
+ * @suppress
+ */
+public object FfiConverterTypeGalleryStateObserver: FfiConverterCallbackInterface<GalleryStateObserver>()
+
+
+
+
+
 public interface ItemsStateObserver {
     
     fun `onSnapshot`(`snapshot`: ItemsSnapshot)
@@ -5101,6 +7135,38 @@ internal object uniffiCallbackInterfaceItemsStateObserver {
  * @suppress
  */
 public object FfiConverterTypeItemsStateObserver: FfiConverterCallbackInterface<ItemsStateObserver>()
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalBoolean: FfiConverterRustBuffer<kotlin.Boolean?> {
+    override fun read(buf: ByteBuffer): kotlin.Boolean? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterBoolean.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Boolean?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterBoolean.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Boolean?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterBoolean.write(value, buf)
+        }
+    }
+}
 
 
 
@@ -5226,6 +7292,38 @@ public object FfiConverterOptionalTypeTabId: FfiConverterRustBuffer<TabId?> {
         } else {
             buf.put(1)
             FfiConverterTypeTabId.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeGalleryLastAction: FfiConverterRustBuffer<GalleryLastAction?> {
+    override fun read(buf: ByteBuffer): GalleryLastAction? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeGalleryLastAction.read(buf)
+    }
+
+    override fun allocationSize(value: GalleryLastAction?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeGalleryLastAction.allocationSize(value)
+        }
+    }
+
+    override fun write(value: GalleryLastAction?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeGalleryLastAction.write(value, buf)
         }
     }
 }
@@ -5432,6 +7530,62 @@ public object FfiConverterSequenceTypeCatalogItem: FfiConverterRustBuffer<List<C
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeGalleryDocumentTab: FfiConverterRustBuffer<List<GalleryDocumentTab>> {
+    override fun read(buf: ByteBuffer): List<GalleryDocumentTab> {
+        val len = buf.getInt()
+        return List<GalleryDocumentTab>(len) {
+            FfiConverterTypeGalleryDocumentTab.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GalleryDocumentTab>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGalleryDocumentTab.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GalleryDocumentTab>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGalleryDocumentTab.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGalleryModalEntry: FfiConverterRustBuffer<List<GalleryModalEntry>> {
+    override fun read(buf: ByteBuffer): List<GalleryModalEntry> {
+        val len = buf.getInt()
+        return List<GalleryModalEntry>(len) {
+            FfiConverterTypeGalleryModalEntry.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GalleryModalEntry>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGalleryModalEntry.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GalleryModalEntry>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGalleryModalEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeItemSummary: FfiConverterRustBuffer<List<ItemSummary>> {
     override fun read(buf: ByteBuffer): List<ItemSummary> {
         val len = buf.getInt()
@@ -5506,6 +7660,90 @@ public object FfiConverterSequenceTypeItemsModalEntry: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeItemsModalEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGalleryEffect: FfiConverterRustBuffer<List<GalleryEffect>> {
+    override fun read(buf: ByteBuffer): List<GalleryEffect> {
+        val len = buf.getInt()
+        return List<GalleryEffect>(len) {
+            FfiConverterTypeGalleryEffect.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GalleryEffect>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGalleryEffect.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GalleryEffect>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGalleryEffect.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGalleryError: FfiConverterRustBuffer<List<GalleryException>> {
+    override fun read(buf: ByteBuffer): List<GalleryException> {
+        val len = buf.getInt()
+        return List<GalleryException>(len) {
+            FfiConverterTypeGalleryError.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GalleryException>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGalleryError.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GalleryException>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGalleryError.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGalleryRoute: FfiConverterRustBuffer<List<GalleryRoute>> {
+    override fun read(buf: ByteBuffer): List<GalleryRoute> {
+        val len = buf.getInt()
+        return List<GalleryRoute>(len) {
+            FfiConverterTypeGalleryRoute.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GalleryRoute>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGalleryRoute.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GalleryRoute>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGalleryRoute.write(it, buf)
         }
     }
 }
@@ -5739,7 +7977,9 @@ object RouterExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<Ro
                 data = error_buf.data
             }
         )
-} fun `reconstructedStackRoutes`(`stack`: SerializedReconstructedStack): List<SerializedRoute> {
+}
+
+ fun `reconstructedStackRoutes`(`stack`: SerializedReconstructedStack): List<SerializedRoute> {
             return FfiConverterSequenceTypeSerializedRoute.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_sample_client_core_fn_func_reconstructed_stack_routes(
