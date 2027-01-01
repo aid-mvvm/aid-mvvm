@@ -1,0 +1,2390 @@
+{
+  "schema_version": 1,
+  "fixture_version": 1,
+  "name": "navigation_transition_conformance",
+  "description": "Shared navigation transition cases for Rust and bindings.",
+  "cases": [
+    {
+      "id": "push_slide_leading",
+      "covers": [
+        "push",
+        "slide_leading",
+        "overrides"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "leading"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "pop_reverses_entering",
+      "covers": [
+        "pop"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "pop"
+        },
+        "entering_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "pop"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "trailing"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "reverse"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "pop_to_root_multi_pop",
+      "covers": [
+        "multi_pop",
+        "pop"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "pop_to_root"
+        },
+        "entering_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "pop_to_root"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "trailing"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "reverse"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "push_slide_trailing",
+      "covers": [
+        "slide_trailing"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "trailing"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "trailing"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "push_slide_up",
+      "covers": [
+        "slide_up"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "up"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "up"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "push_slide_down",
+      "covers": [
+        "slide_down"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "down"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "down"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "push_fade",
+      "covers": [
+        "fade"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "fade",
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "fade",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Crossfade using the platform animation system.",
+          "ios": "Crossfade using the platform animation system.",
+          "macos": "Crossfade using the platform animation system.",
+          "web": "Crossfade using the platform animation system."
+        }
+      }
+    },
+    {
+      "id": "push_scale",
+      "covers": [
+        "scale"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "scale",
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "scale",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Scale using the platform animation system.",
+          "ios": "Scale using the platform animation system.",
+          "macos": "Scale using the platform animation system.",
+          "web": "Scale using the platform animation system."
+        }
+      }
+    },
+    {
+      "id": "present_sheet",
+      "covers": [
+        "sheet",
+        "sheet_detents"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "detents": [
+            {
+              "kind": "medium"
+            }
+          ],
+          "interactive_dismiss": true,
+          "kind": "sheet"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "configured_sheet_medium",
+      "covers": [
+        "sheet_detents"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "detents": [
+            {
+              "kind": "medium"
+            }
+          ],
+          "interactive_dismiss": true,
+          "kind": "configured_sheet"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "configured_sheet_large",
+      "covers": [
+        "sheet_detents"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "detents": [
+            {
+              "kind": "large"
+            }
+          ],
+          "interactive_dismiss": true,
+          "kind": "configured_sheet"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "configured_sheet_fraction",
+      "covers": [
+        "sheet_detents"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "detents": [
+            {
+              "basis_points": 5000,
+              "kind": "fraction"
+            }
+          ],
+          "interactive_dismiss": true,
+          "kind": "configured_sheet"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "configured_sheet_fixed_height",
+      "covers": [
+        "sheet_detents"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "detents": [
+            {
+              "height_points": 320.0,
+              "kind": "fixed_height"
+            }
+          ],
+          "interactive_dismiss": true,
+          "kind": "configured_sheet"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "present_full_screen",
+      "covers": [
+        "full_screen"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "kind": "full_screen"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "present_popover",
+      "covers": [
+        "popover"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "adaptive_fallback": {
+            "kind": "sheet"
+          },
+          "anchor_key": "anchor",
+          "kind": "popover"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "present_alert",
+      "covers": [
+        "alert"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "present_modal"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "modal_presentation": {
+          "kind": "alert"
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "present_modal"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Native presentation on each platform.",
+          "ios": "Native presentation on each platform.",
+          "macos": "Native presentation on each platform.",
+          "web": "Native presentation on each platform."
+        }
+      }
+    },
+    {
+      "id": "fixed_tab_switch_none",
+      "covers": [
+        "fixed_tab_switch"
+      ],
+      "input": {
+        "surface": "tab_workspace",
+        "kind": {
+          "kind": "switch_tab"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "switch_tab"
+          },
+          "transition": {
+            "kind": "none"
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "ios": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "macos": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "web": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate."
+        }
+      }
+    },
+    {
+      "id": "document_tab_open",
+      "covers": [
+        "document_tab_open"
+      ],
+      "input": {
+        "surface": "tab_workspace",
+        "kind": {
+          "kind": "document_tab_open"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "document_tab_open"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Preserve state. Animate the tab strip.",
+          "ios": "Preserve state. Animate the tab strip.",
+          "macos": "Preserve state. Animate the tab strip.",
+          "web": "Preserve state. Animate the tab strip."
+        }
+      }
+    },
+    {
+      "id": "document_tab_close",
+      "covers": [
+        "document_tab_close"
+      ],
+      "input": {
+        "surface": "tab_workspace",
+        "kind": {
+          "kind": "document_tab_close"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "document_tab_close"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "reverse"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Preserve state. Animate the tab strip.",
+          "ios": "Preserve state. Animate the tab strip.",
+          "macos": "Preserve state. Animate the tab strip.",
+          "web": "Preserve state. Animate the tab strip."
+        }
+      }
+    },
+    {
+      "id": "document_tab_select",
+      "covers": [
+        "document_tab_select"
+      ],
+      "input": {
+        "surface": "tab_workspace",
+        "kind": {
+          "kind": "document_tab_select"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "document_tab_select"
+          },
+          "transition": {
+            "kind": "none"
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "ios": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "macos": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate.",
+          "web": "Preserve state. Fixed tab switch is immediate by default, optional fade. Document-tab switching is immediate."
+        }
+      }
+    },
+    {
+      "id": "document_tab_reorder",
+      "covers": [
+        "document_tab_reorder"
+      ],
+      "input": {
+        "surface": "tab_workspace",
+        "kind": {
+          "kind": "document_tab_reorder"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "document_tab_reorder"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Preserve state. Animate the tab strip.",
+          "ios": "Preserve state. Animate the tab strip.",
+          "macos": "Preserve state. Animate the tab strip.",
+          "web": "Preserve state. Animate the tab strip."
+        }
+      }
+    },
+    {
+      "id": "replace_fade",
+      "covers": [
+        "replace",
+        "fade"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "replace"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "replace"
+          },
+          "transition": {
+            "kind": "fade",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Crossfade.",
+          "ios": "Crossfade.",
+          "macos": "Crossfade.",
+          "web": "Crossfade."
+        }
+      }
+    },
+    {
+      "id": "reset_fade",
+      "covers": [
+        "reset",
+        "fade"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "reset"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "reset"
+          },
+          "transition": {
+            "kind": "fade",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Crossfade.",
+          "ios": "Crossfade.",
+          "macos": "Crossfade.",
+          "web": "Crossfade."
+        }
+      }
+    },
+    {
+      "id": "zoom_present_source",
+      "covers": [
+        "zoom_present_source"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "zoom",
+          "element_key": "hero",
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "zoom",
+            "element_key": "hero",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared elements.",
+          "ios": "iOS 18 navigation zoom; iOS 16 and 17 fallback.",
+          "macos": "Matched or overlay animation.",
+          "web": "View Transitions."
+        }
+      }
+    },
+    {
+      "id": "zoom_missing_source",
+      "covers": [
+        "zoom_missing_source"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "zoom",
+          "element_key": "hero",
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": false,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "zoom",
+            "element_key": "hero",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Source element missing: use the platform fallback; Compose shared elements.",
+          "ios": "Source element missing: use the platform fallback; iOS 18 navigation zoom with iOS 16 fallback.",
+          "macos": "Source element missing: use the platform fallback; matched or overlay animation.",
+          "web": "Source element missing: use the platform fallback; View Transitions."
+        }
+      }
+    },
+    {
+      "id": "deep_link_reducer_none",
+      "covers": [
+        "deep_link"
+      ],
+      "input": {
+        "surface": "deep_link",
+        "kind": {
+          "kind": "deep_link"
+        },
+        "event": {
+          "kind": "push",
+          "route": "detail"
+        },
+        "initial_state": {
+          "stack": []
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "deep_link"
+          },
+          "transition": {
+            "kind": "none"
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "No animation.",
+          "ios": "No animation.",
+          "macos": "No animation.",
+          "web": "No animation."
+        }
+      }
+    },
+    {
+      "id": "restore_none",
+      "covers": [
+        "restore"
+      ],
+      "input": {
+        "surface": "restore",
+        "kind": {
+          "kind": "restore"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "restore"
+          },
+          "transition": {
+            "kind": "none"
+          },
+          "direction": {
+            "kind": "neutral"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "No animation.",
+          "ios": "No animation.",
+          "macos": "No animation.",
+          "web": "No animation."
+        }
+      }
+    },
+    {
+      "id": "custom_registered",
+      "covers": [
+        "custom_registered"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "custom",
+          "name": "hero_zoom",
+          "fallback": {
+            "kind": "fade"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "custom",
+            "name": "hero_zoom",
+            "fallback": {
+              "kind": "fade"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Registered native implementation named by the custom name.",
+          "ios": "Registered native implementation named by the custom name.",
+          "macos": "Registered native implementation named by the custom name.",
+          "web": "Registered native implementation named by the custom name."
+        }
+      }
+    },
+    {
+      "id": "custom_unregistered",
+      "covers": [
+        "custom_unregistered"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "custom",
+          "name": "hero_zoom",
+          "fallback": {
+            "kind": "fade"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": false
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "custom",
+            "name": "hero_zoom",
+            "fallback": {
+              "kind": "fade"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Custom unregistered: use the declared built-in fallback.",
+          "ios": "Custom unregistered: use the declared built-in fallback.",
+          "macos": "Custom unregistered: use the declared built-in fallback.",
+          "web": "Custom unregistered: use the declared built-in fallback."
+        }
+      }
+    },
+    {
+      "id": "command_override_beats_route",
+      "covers": [
+        "overrides"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "route_transition": {
+          "kind": "fade",
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "leading"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    },
+    {
+      "id": "interrupted_sequence_latest_wins",
+      "covers": [
+        "interrupted_sequence"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true,
+        "sequence": [
+          {
+            "surface": "navigation",
+            "kind": {
+              "kind": "push"
+            },
+            "command_transition": {
+              "kind": "slide",
+              "direction": {
+                "kind": "leading"
+              },
+              "timing": {
+                "kind": "platform_default"
+              }
+            },
+            "defaults": {
+              "push": null,
+              "pop": null,
+              "pop_to_root": null,
+              "pop_to_depth": null,
+              "replace": null,
+              "reset": null,
+              "present_modal": null,
+              "dismiss_modal": null,
+              "dismiss_all_modals": null,
+              "switch_tab": null,
+              "document_tab_open": null,
+              "document_tab_close": null,
+              "document_tab_reorder": null,
+              "document_tab_select": null
+            },
+            "reduced_motion": false,
+            "android_animations_disabled": false,
+            "rtl": false,
+            "zoom_source_present": true,
+            "custom_registered": true
+          },
+          {
+            "surface": "navigation",
+            "kind": {
+              "kind": "push"
+            },
+            "command_transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            },
+            "defaults": {
+              "push": null,
+              "pop": null,
+              "pop_to_root": null,
+              "pop_to_depth": null,
+              "replace": null,
+              "reset": null,
+              "present_modal": null,
+              "dismiss_modal": null,
+              "dismiss_all_modals": null,
+              "switch_tab": null,
+              "document_tab_open": null,
+              "document_tab_close": null,
+              "document_tab_reorder": null,
+              "document_tab_select": null
+            },
+            "reduced_motion": false,
+            "android_animations_disabled": false,
+            "rtl": false,
+            "zoom_source_present": true,
+            "custom_registered": true
+          }
+        ]
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 2,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "fade",
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "sequence_ids": [
+          1,
+          2
+        ],
+        "platforms": {
+          "android": "Crossfade using the platform animation system.",
+          "ios": "Crossfade using the platform animation system.",
+          "macos": "Crossfade using the platform animation system.",
+          "web": "Crossfade using the platform animation system."
+        }
+      }
+    },
+    {
+      "id": "pop_on_empty_no_op_or_rejected",
+      "covers": [
+        "no_op"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "pop"
+        },
+        "event": {
+          "kind": "pop"
+        },
+        "initial_state": {
+          "stack": []
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": null,
+        "error": "CannotPopRoot",
+        "platforms": {
+          "android": "No animation.",
+          "ios": "No animation.",
+          "macos": "No animation.",
+          "web": "No animation."
+        }
+      }
+    },
+    {
+      "id": "reduced_motion_fade",
+      "covers": [
+        "reduced_motion"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": true,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "fade",
+            "timing": {
+              "kind": "duration",
+              "duration_ms": 150,
+              "easing": {
+                "kind": "ease_in_out"
+              }
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Reduced motion: crossfade of at most 150 ms.",
+          "ios": "Reduced motion: crossfade of at most 150 ms.",
+          "macos": "Reduced motion: crossfade of at most 150 ms.",
+          "web": "Reduced motion: crossfade of at most 150 ms."
+        }
+      }
+    },
+    {
+      "id": "android_animations_disabled_none",
+      "covers": [
+        "reduced_motion"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": true,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "none"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "No animation (Android animations disabled uses none).",
+          "ios": "No animation (Android animations disabled uses none).",
+          "macos": "No animation (Android animations disabled uses none).",
+          "web": "No animation (Android animations disabled uses none)."
+        }
+      }
+    },
+    {
+      "id": "rtl_slide_leading_mirrored_platform_only",
+      "covers": [
+        "rtl",
+        "slide_leading"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "slide",
+          "direction": {
+            "kind": "leading"
+          },
+          "timing": {
+            "kind": "platform_default"
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": true,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "slide",
+            "direction": {
+              "kind": "leading"
+            },
+            "timing": {
+              "kind": "platform_default"
+            }
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back. In RTL, leading and trailing are mirrored.",
+          "ios": "NavigationStack with edge swipe-back. In RTL, leading and trailing are mirrored.",
+          "macos": "Short slide or fade with trackpad back. In RTL, leading and trailing are mirrored.",
+          "web": "Directional slides. In RTL, leading and trailing are mirrored."
+        }
+      }
+    },
+    {
+      "id": "invalid_duration_rejected",
+      "covers": [
+        "overrides"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "command_transition": {
+          "kind": "fade",
+          "timing": {
+            "kind": "duration",
+            "duration_ms": 0,
+            "easing": {
+              "kind": "linear"
+            }
+          }
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": null,
+        "error": "invalid_transition_timing",
+        "platforms": {
+          "android": "No animation.",
+          "ios": "No animation.",
+          "macos": "No animation.",
+          "web": "No animation."
+        }
+      }
+    },
+    {
+      "id": "reducer_push_platform_default",
+      "covers": [
+        "push"
+      ],
+      "input": {
+        "surface": "navigation",
+        "kind": {
+          "kind": "push"
+        },
+        "event": {
+          "kind": "push",
+          "route": "detail"
+        },
+        "initial_state": {
+          "stack": []
+        },
+        "defaults": {
+          "push": null,
+          "pop": null,
+          "pop_to_root": null,
+          "pop_to_depth": null,
+          "replace": null,
+          "reset": null,
+          "present_modal": null,
+          "dismiss_modal": null,
+          "dismiss_all_modals": null,
+          "switch_tab": null,
+          "document_tab_open": null,
+          "document_tab_close": null,
+          "document_tab_reorder": null,
+          "document_tab_select": null
+        },
+        "reduced_motion": false,
+        "android_animations_disabled": false,
+        "rtl": false,
+        "zoom_source_present": true,
+        "custom_registered": true
+      },
+      "expected": {
+        "transition": {
+          "sequence_id": 1,
+          "kind": {
+            "kind": "push"
+          },
+          "transition": {
+            "kind": "platform_default"
+          },
+          "direction": {
+            "kind": "forward"
+          },
+          "modal_presentation": null
+        },
+        "platforms": {
+          "android": "Compose shared-axis slides with predictive back.",
+          "ios": "NavigationStack with edge swipe-back.",
+          "macos": "Short slide or fade with trackpad back.",
+          "web": "Directional slides."
+        }
+      }
+    }
+  ]
+}
