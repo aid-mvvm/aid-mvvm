@@ -245,7 +245,9 @@ fi
 printf '%s\n' "$CHECKSUM" > "$CHECKSUM_FILE"
 
 # Create a local Swift package that consumes the XCFramework.
-SWIFT_PKG_DIR="$OUT_DIR/swift-package"
+# The directory name must match the package name declared in Package.swift,
+# because SwiftPM derives a local package identity from its directory name.
+SWIFT_PKG_DIR="$OUT_DIR/sample-client-core"
 SWIFT_SOURCES_DIR="$SWIFT_PKG_DIR/Sources/SampleClientCore"
 mkdir -p "$SWIFT_SOURCES_DIR"
 
