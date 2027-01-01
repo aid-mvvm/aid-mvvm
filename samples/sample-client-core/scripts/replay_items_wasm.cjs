@@ -157,7 +157,7 @@ function replayFixture(ItemsApp, source, sequence) {
 }
 function main() {
   const { bindingsDir, sequencePath } = parseArgs(process.argv.slice(2));
-  const bindings = require(path.join(bindingsDir, "sample_client_core.js"));
+  const bindings = require(path.resolve(path.join(bindingsDir, "sample_client_core.js")));
   const ItemsApp = bindings.ItemsApp || (bindings.default && bindings.default.ItemsApp) || bindings.default;
   if (typeof ItemsApp !== "function") throw new Error("ItemsApp not found in generated bindings");
   const stat = fs.statSync(sequencePath);

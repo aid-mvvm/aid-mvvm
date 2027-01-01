@@ -1,0 +1,672 @@
+{
+  "schema_version": 1,
+  "name": "hierarchy_invalid_links_sequence",
+  "initial_state": {
+    "list": {
+      "kind": "idle"
+    },
+    "detail": {
+      "kind": "idle"
+    },
+    "active_list_effect_id": null,
+    "active_detail_effect_id": null,
+    "navigation": {
+      "active_tab": null,
+      "active_stack": [
+        {
+          "kind": "list"
+        }
+      ],
+      "modals": [],
+      "current_route": {
+        "kind": "list"
+      },
+      "serialized_current": {
+        "path": "/items",
+        "params": []
+      },
+      "last_transition": null
+    },
+    "tabs": {
+      "tabs": [
+        {
+          "id": {
+            "value": "home"
+          },
+          "title": "Items",
+          "pinned": true,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "outstanding_effects": [],
+          "detail": {
+            "kind": "idle"
+          }
+        }
+      ],
+      "active_tab": {
+        "value": "home"
+      },
+      "last_transition": null
+    }
+  },
+  "initial_navigation": {
+    "active_tab": null,
+    "active_stack": [
+      {
+        "kind": "list"
+      }
+    ],
+    "modals": [],
+    "current_route": {
+      "kind": "list"
+    },
+    "serialized_current": {
+      "path": "/items",
+      "params": []
+    },
+    "last_transition": null
+  },
+  "steps": [
+    {
+      "label": "unknown path",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "url": "aid://unknown/col-1"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": null
+          }
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "list"
+          },
+          "serialized_current": {
+            "path": "/items",
+            "params": []
+          },
+          "last_transition": null
+        },
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "deep_link",
+            "source": {
+              "kind": "unknown",
+              "path": "/unknown/col-1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "empty segment",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "url": "aid://collections//items/item-1"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": null
+          }
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "list"
+          },
+          "serialized_current": {
+            "path": "/items",
+            "params": []
+          },
+          "last_transition": null
+        },
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "deep_link",
+            "source": {
+              "kind": "malformed",
+              "link": "aid://collections//items/item-1",
+              "message": "failed to deserialize route: hierarchical route segments must not be empty"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "extra trailing segment",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "url": "aid://collections/col-1/items/item-1/details/det-1/extra"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": null
+          }
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "list"
+          },
+          "serialized_current": {
+            "path": "/items",
+            "params": []
+          },
+          "last_transition": null
+        },
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "deep_link",
+            "source": {
+              "kind": "malformed",
+              "link": "aid://collections/col-1/items/item-1/details/det-1/extra",
+              "message": "failed to deserialize route: unexpected hierarchical route segment count"
+            }
+          }
+        }
+      }
+    },
+    {
+      "label": "valid link still works",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "url": "aid://collections"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "collections"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collections"
+            },
+            "serialized_current": {
+              "path": "/collections",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              },
+              {
+                "id": {
+                  "value": "collections"
+                },
+                "title": "Collections",
+                "pinned": false,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "collections"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collections"
+                  },
+                  "serialized_current": {
+                    "path": "/collections",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "load-screen-collections-screen-1-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collections-screen-1-1"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-1"
+                      },
+                      "priority": {
+                        "kind": "high"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "collections"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collections-screen-1-1"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-1"
+                },
+                "priority": {
+                  "kind": "high"
+                }
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "load_screen",
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-1"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "route": {
+              "kind": "collections"
+            },
+            "request": {
+              "effect_id": {
+                "value": "load-screen-collections-screen-1-1"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/collections",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            },
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "high"
+              }
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-1"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "high"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "collections"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collections"
+          },
+          "serialized_current": {
+            "path": "/collections",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    }
+  ]
+}

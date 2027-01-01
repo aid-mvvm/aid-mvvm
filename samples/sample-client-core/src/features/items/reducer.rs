@@ -1153,11 +1153,6 @@ impl Reducer for ItemsReducer {
 
 impl ResponseParser<ItemsEvent> for ItemsReducer {
     fn parse_response(&self, response: &ApiResponse) -> Result<ItemsEvent, CoreError> {
-        if !response.is_success() {
-            return Err(CoreError::ResponseParseFailed {
-                message: format!("unexpected response status: {}", response.status),
-            });
-        }
         if response.effect_id.value.starts_with("load-screen-") {
             let rest = &response.effect_id.value["load-screen-".len()..];
             let Some(pos) = rest.find("-screen-") else {
@@ -1252,6 +1247,10 @@ impl ResponseParser<ItemsEvent> for ItemsReducer {
                     message: format!("unknown effect id: {}", response.effect_id.value),
                 }),
             }
+        } else if !response.is_success() {
+            Err(CoreError::ResponseParseFailed {
+                message: format!("unexpected response status: {}", response.status),
+            })
         } else if response.effect_id.value.starts_with("fetch-items-list-") {
             let items: Vec<super::state::ItemSummary> = response.parse_json()?;
             Ok(ItemsEvent::ListLoaded { items })

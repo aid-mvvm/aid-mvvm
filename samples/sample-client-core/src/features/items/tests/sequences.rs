@@ -583,5 +583,45 @@ fn update_items_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
         dir.join("document_tabs_sequence.json"),
         &build_document_tabs_sequence()?,
     )?;
+    update_golden_file(
+        dir.join("hierarchy_cold_start_deepest_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_cold_start_deepest_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_replaced_deep_link_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_replaced_deep_link_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_back_after_load_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_back_after_load_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_back_before_ancestors_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_back_before_ancestors_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_out_of_order_results_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_out_of_order_results_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_empty_error_retry_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_empty_error_retry_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_cancel_then_late_result_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_cancel_then_late_result_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_invalid_links_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_invalid_links_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_document_tabs_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_document_tabs_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("hierarchy_tab_restore_sequence.json"),
+        &super::hierarchy_sequences::build_hierarchy_tab_restore_sequence(),
+    )?;
     Ok(())
 }

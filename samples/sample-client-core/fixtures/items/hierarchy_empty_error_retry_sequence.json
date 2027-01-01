@@ -1,0 +1,1939 @@
+{
+  "schema_version": 1,
+  "name": "hierarchy_empty_error_retry_sequence",
+  "initial_state": {
+    "list": {
+      "kind": "idle"
+    },
+    "detail": {
+      "kind": "idle"
+    },
+    "active_list_effect_id": null,
+    "active_detail_effect_id": null,
+    "navigation": {
+      "active_tab": null,
+      "active_stack": [
+        {
+          "kind": "list"
+        }
+      ],
+      "modals": [],
+      "current_route": {
+        "kind": "list"
+      },
+      "serialized_current": {
+        "path": "/items",
+        "params": []
+      },
+      "last_transition": null
+    },
+    "tabs": {
+      "tabs": [
+        {
+          "id": {
+            "value": "home"
+          },
+          "title": "Items",
+          "pinned": true,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "outstanding_effects": [],
+          "detail": {
+            "kind": "idle"
+          }
+        }
+      ],
+      "active_tab": {
+        "value": "home"
+      },
+      "last_transition": null
+    }
+  },
+  "initial_navigation": {
+    "active_tab": null,
+    "active_stack": [
+      {
+        "kind": "list"
+      }
+    ],
+    "modals": [],
+    "current_route": {
+      "kind": "list"
+    },
+    "serialized_current": {
+      "path": "/items",
+      "params": []
+    },
+    "last_transition": null
+  },
+  "steps": [
+    {
+      "label": "open collections",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_collections"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collections"
+            },
+            "serialized_current": {
+              "path": "/collections",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collections"
+                  },
+                  "serialized_current": {
+                    "path": "/collections",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "load-screen-collections-screen-1-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collections-screen-1-1"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-1"
+                      },
+                      "priority": {
+                        "kind": "high"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collections-screen-1-1"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-1"
+                },
+                "priority": {
+                  "kind": "high"
+                }
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "load_screen",
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-1"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "route": {
+              "kind": "collections"
+            },
+            "request": {
+              "effect_id": {
+                "value": "load-screen-collections-screen-1-1"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/collections",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            },
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "high"
+              }
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-1"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "high"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collections"
+          },
+          "serialized_current": {
+            "path": "/collections",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "api response for load-screen-collections-screen-1-1",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "load-screen-collections-screen-1-1"
+        },
+        "event": {
+          "kind": "screen_loaded",
+          "screen_id": {
+            "value": "screen-1"
+          },
+          "content": {
+            "kind": "collections",
+            "collections": [
+              {
+                "id": "col-1",
+                "title": "Collection One",
+                "subtitle": "First bundled collection",
+                "item_count": 2
+              },
+              {
+                "id": "col-2",
+                "title": "Collection Two",
+                "subtitle": "Second bundled collection",
+                "item_count": 1
+              },
+              {
+                "id": "col-empty",
+                "title": "Empty Collection",
+                "subtitle": "Bundled empty collection",
+                "item_count": 0
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collections"
+            },
+            "serialized_current": {
+              "path": "/collections",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collections"
+                  },
+                  "serialized_current": {
+                    "path": "/collections",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loaded",
+                      "content": {
+                        "kind": "collections",
+                        "collections": [
+                          {
+                            "id": "col-1",
+                            "title": "Collection One",
+                            "subtitle": "First bundled collection",
+                            "item_count": 2
+                          },
+                          {
+                            "id": "col-2",
+                            "title": "Collection Two",
+                            "subtitle": "Second bundled collection",
+                            "item_count": 1
+                          },
+                          {
+                            "id": "col-empty",
+                            "title": "Empty Collection",
+                            "subtitle": "Bundled empty collection",
+                            "item_count": 0
+                          }
+                        ]
+                      }
+                    },
+                    "active_effect_id": null
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loaded",
+                "content": {
+                  "kind": "collections",
+                  "collections": [
+                    {
+                      "id": "col-1",
+                      "title": "Collection One",
+                      "subtitle": "First bundled collection",
+                      "item_count": 2
+                    },
+                    {
+                      "id": "col-2",
+                      "title": "Collection Two",
+                      "subtitle": "Second bundled collection",
+                      "item_count": 1
+                    },
+                    {
+                      "id": "col-empty",
+                      "title": "Empty Collection",
+                      "subtitle": "Bundled empty collection",
+                      "item_count": 0
+                    }
+                  ]
+                }
+              },
+              "active_effect_id": null
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collections"
+          },
+          "serialized_current": {
+            "path": "/collections",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "open empty collection",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_collection",
+          "collection_id": "col-empty"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            },
+            "serialized_current": {
+              "path": "/collections/col-empty",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collection_items",
+                    "collection_id": "col-empty"
+                  },
+                  "serialized_current": {
+                    "path": "/collections/col-empty",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "load-screen-collection-items-screen-2-2"
+                  }
+                ],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loaded",
+                      "content": {
+                        "kind": "collections",
+                        "collections": [
+                          {
+                            "id": "col-1",
+                            "title": "Collection One",
+                            "subtitle": "First bundled collection",
+                            "item_count": 2
+                          },
+                          {
+                            "id": "col-2",
+                            "title": "Collection Two",
+                            "subtitle": "Second bundled collection",
+                            "item_count": 1
+                          },
+                          {
+                            "id": "col-empty",
+                            "title": "Empty Collection",
+                            "subtitle": "Bundled empty collection",
+                            "item_count": 0
+                          }
+                        ]
+                      }
+                    },
+                    "active_effect_id": null
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-2"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collection-items-screen-2-2"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-2"
+                      },
+                      "priority": {
+                        "kind": "high"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loaded",
+                "content": {
+                  "kind": "collections",
+                  "collections": [
+                    {
+                      "id": "col-1",
+                      "title": "Collection One",
+                      "subtitle": "First bundled collection",
+                      "item_count": 2
+                    },
+                    {
+                      "id": "col-2",
+                      "title": "Collection Two",
+                      "subtitle": "Second bundled collection",
+                      "item_count": 1
+                    },
+                    {
+                      "id": "col-empty",
+                      "title": "Empty Collection",
+                      "subtitle": "Bundled empty collection",
+                      "item_count": 0
+                    }
+                  ]
+                }
+              },
+              "active_effect_id": null
+            },
+            {
+              "screen_id": {
+                "value": "screen-2"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collection-items-screen-2-2"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-2"
+                },
+                "priority": {
+                  "kind": "high"
+                }
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "load_screen",
+            "effect_id": {
+              "value": "load-screen-collection-items-screen-2-2"
+            },
+            "screen_id": {
+              "value": "screen-2"
+            },
+            "route": {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            },
+            "request": {
+              "effect_id": {
+                "value": "load-screen-collection-items-screen-2-2"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/collections/col-empty",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            },
+            "schedule": {
+              "screen_id": {
+                "value": "screen-2"
+              },
+              "priority": {
+                "kind": "high"
+              }
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "load-screen-collection-items-screen-2-2"
+            },
+            "screen_id": {
+              "value": "screen-2"
+            },
+            "priority": {
+              "kind": "high"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collection_items",
+            "collection_id": "col-empty"
+          },
+          "serialized_current": {
+            "path": "/collections/col-empty",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 2,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "api response for load-screen-collection-items-screen-2-2",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "load-screen-collection-items-screen-2-2"
+        },
+        "event": {
+          "kind": "screen_empty",
+          "screen_id": {
+            "value": "screen-2"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            },
+            "serialized_current": {
+              "path": "/collections/col-empty",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collection_items",
+                    "collection_id": "col-empty"
+                  },
+                  "serialized_current": {
+                    "path": "/collections/col-empty",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loaded",
+                      "content": {
+                        "kind": "collections",
+                        "collections": [
+                          {
+                            "id": "col-1",
+                            "title": "Collection One",
+                            "subtitle": "First bundled collection",
+                            "item_count": 2
+                          },
+                          {
+                            "id": "col-2",
+                            "title": "Collection Two",
+                            "subtitle": "Second bundled collection",
+                            "item_count": 1
+                          },
+                          {
+                            "id": "col-empty",
+                            "title": "Empty Collection",
+                            "subtitle": "Bundled empty collection",
+                            "item_count": 0
+                          }
+                        ]
+                      }
+                    },
+                    "active_effect_id": null
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-2"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    "status": {
+                      "kind": "empty"
+                    },
+                    "active_effect_id": null
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loaded",
+                "content": {
+                  "kind": "collections",
+                  "collections": [
+                    {
+                      "id": "col-1",
+                      "title": "Collection One",
+                      "subtitle": "First bundled collection",
+                      "item_count": 2
+                    },
+                    {
+                      "id": "col-2",
+                      "title": "Collection Two",
+                      "subtitle": "Second bundled collection",
+                      "item_count": 1
+                    },
+                    {
+                      "id": "col-empty",
+                      "title": "Empty Collection",
+                      "subtitle": "Bundled empty collection",
+                      "item_count": 0
+                    }
+                  ]
+                }
+              },
+              "active_effect_id": null
+            },
+            {
+              "screen_id": {
+                "value": "screen-2"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              "status": {
+                "kind": "empty"
+              },
+              "active_effect_id": null
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collection_items",
+            "collection_id": "col-empty"
+          },
+          "serialized_current": {
+            "path": "/collections/col-empty",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 2,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "open collection",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_collection",
+          "collection_id": "col-1"
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-1"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collection_items",
+              "collection_id": "col-1"
+            },
+            "serialized_current": {
+              "path": "/collections/col-1",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-1"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collection_items",
+                    "collection_id": "col-1"
+                  },
+                  "serialized_current": {
+                    "path": "/collections/col-1",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 3,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "load-screen-collection-items-screen-3-3"
+                  }
+                ],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loaded",
+                      "content": {
+                        "kind": "collections",
+                        "collections": [
+                          {
+                            "id": "col-1",
+                            "title": "Collection One",
+                            "subtitle": "First bundled collection",
+                            "item_count": 2
+                          },
+                          {
+                            "id": "col-2",
+                            "title": "Collection Two",
+                            "subtitle": "Second bundled collection",
+                            "item_count": 1
+                          },
+                          {
+                            "id": "col-empty",
+                            "title": "Empty Collection",
+                            "subtitle": "Bundled empty collection",
+                            "item_count": 0
+                          }
+                        ]
+                      }
+                    },
+                    "active_effect_id": null
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-2"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    "status": {
+                      "kind": "empty"
+                    },
+                    "active_effect_id": null
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-3"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-1"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collection-items-screen-3-3"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-3"
+                      },
+                      "priority": {
+                        "kind": "high"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loaded",
+                "content": {
+                  "kind": "collections",
+                  "collections": [
+                    {
+                      "id": "col-1",
+                      "title": "Collection One",
+                      "subtitle": "First bundled collection",
+                      "item_count": 2
+                    },
+                    {
+                      "id": "col-2",
+                      "title": "Collection Two",
+                      "subtitle": "Second bundled collection",
+                      "item_count": 1
+                    },
+                    {
+                      "id": "col-empty",
+                      "title": "Empty Collection",
+                      "subtitle": "Bundled empty collection",
+                      "item_count": 0
+                    }
+                  ]
+                }
+              },
+              "active_effect_id": null
+            },
+            {
+              "screen_id": {
+                "value": "screen-2"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              "status": {
+                "kind": "empty"
+              },
+              "active_effect_id": null
+            },
+            {
+              "screen_id": {
+                "value": "screen-3"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-1"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collection-items-screen-3-3"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-3"
+                },
+                "priority": {
+                  "kind": "high"
+                }
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "load_screen",
+            "effect_id": {
+              "value": "load-screen-collection-items-screen-3-3"
+            },
+            "screen_id": {
+              "value": "screen-3"
+            },
+            "route": {
+              "kind": "collection_items",
+              "collection_id": "col-1"
+            },
+            "request": {
+              "effect_id": {
+                "value": "load-screen-collection-items-screen-3-3"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/collections/col-1",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            },
+            "schedule": {
+              "screen_id": {
+                "value": "screen-3"
+              },
+              "priority": {
+                "kind": "high"
+              }
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "load-screen-collection-items-screen-3-3"
+            },
+            "screen_id": {
+              "value": "screen-3"
+            },
+            "priority": {
+              "kind": "high"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-1"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collection_items",
+            "collection_id": "col-1"
+          },
+          "serialized_current": {
+            "path": "/collections/col-1",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 3,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "retry screen",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "retry_screen",
+          "screen_id": {
+            "value": "screen-1"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "list": {
+            "kind": "idle"
+          },
+          "detail": {
+            "kind": "idle"
+          },
+          "active_list_effect_id": null,
+          "active_detail_effect_id": null,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              },
+              {
+                "kind": "collections"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              {
+                "kind": "collection_items",
+                "collection_id": "col-1"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "collection_items",
+              "collection_id": "col-1"
+            },
+            "serialized_current": {
+              "path": "/collections/col-1",
+              "params": []
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    },
+                    {
+                      "kind": "collections"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    {
+                      "kind": "collection_items",
+                      "collection_id": "col-1"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "collection_items",
+                    "collection_id": "col-1"
+                  },
+                  "serialized_current": {
+                    "path": "/collections/col-1",
+                    "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 3,
+                    "kind": {
+                      "kind": "push"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "load-screen-collection-items-screen-3-3"
+                  },
+                  {
+                    "value": "load-screen-collections-screen-1-4"
+                  }
+                ],
+                "detail": {
+                  "kind": "idle"
+                },
+                "screen_entries": [
+                  {
+                    "screen_id": {
+                      "value": "screen-1"
+                    },
+                    "route": {
+                      "kind": "collections"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collections-screen-1-4"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-1"
+                      },
+                      "priority": {
+                        "kind": "background"
+                      }
+                    }
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-2"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-empty"
+                    },
+                    "status": {
+                      "kind": "empty"
+                    },
+                    "active_effect_id": null
+                  },
+                  {
+                    "screen_id": {
+                      "value": "screen-3"
+                    },
+                    "route": {
+                      "kind": "collection_items",
+                      "collection_id": "col-1"
+                    },
+                    "status": {
+                      "kind": "loading"
+                    },
+                    "active_effect_id": {
+                      "value": "load-screen-collection-items-screen-3-3"
+                    },
+                    "active_schedule": {
+                      "screen_id": {
+                        "value": "screen-3"
+                      },
+                      "priority": {
+                        "kind": "high"
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "push"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
+            }
+          },
+          "screen_entries": [
+            {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "route": {
+                "kind": "collections"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collections-screen-1-4"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-1"
+                },
+                "priority": {
+                  "kind": "background"
+                }
+              }
+            },
+            {
+              "screen_id": {
+                "value": "screen-2"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-empty"
+              },
+              "status": {
+                "kind": "empty"
+              },
+              "active_effect_id": null
+            },
+            {
+              "screen_id": {
+                "value": "screen-3"
+              },
+              "route": {
+                "kind": "collection_items",
+                "collection_id": "col-1"
+              },
+              "status": {
+                "kind": "loading"
+              },
+              "active_effect_id": {
+                "value": "load-screen-collection-items-screen-3-3"
+              },
+              "active_schedule": {
+                "screen_id": {
+                  "value": "screen-3"
+                },
+                "priority": {
+                  "kind": "high"
+                }
+              }
+            }
+          ]
+        },
+        "effects": [
+          {
+            "kind": "load_screen",
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-4"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "route": {
+              "kind": "collections"
+            },
+            "request": {
+              "effect_id": {
+                "value": "load-screen-collections-screen-1-4"
+              },
+              "method": {
+                "kind": "get"
+              },
+              "path": "/collections",
+              "headers": [
+                {
+                  "name": "accept",
+                  "value": "application/json"
+                }
+              ],
+              "body": null
+            },
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "background"
+              }
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "load-screen-collections-screen-1-4"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "background"
+            }
+          }
+        ],
+        "navigation": {
+          "active_tab": null,
+          "active_stack": [
+            {
+              "kind": "list"
+            },
+            {
+              "kind": "collections"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-empty"
+            },
+            {
+              "kind": "collection_items",
+              "collection_id": "col-1"
+            }
+          ],
+          "modals": [],
+          "current_route": {
+            "kind": "collection_items",
+            "collection_id": "col-1"
+          },
+          "serialized_current": {
+            "path": "/collections/col-1",
+            "params": []
+          },
+          "last_transition": {
+            "sequence_id": 3,
+            "kind": {
+              "kind": "push"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
+          }
+        },
+        "ignored": false
+      }
+    }
+  ]
+}
