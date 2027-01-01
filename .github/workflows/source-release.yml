@@ -133,14 +133,21 @@ jobs:
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/wasm-npm"
-          version="$(tar -xzOf sample-client-core-v*-wasm.tgz package/package.json | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+          version="$(tar -xzOf sample-client-core-v*-wasm.tgz package/package.json | node -e 'let data = ""; process.stdin.on("data", (chunk) => { data += chunk; }).on("end", () => { console.log(JSON.parse(data).version); });')"
           test -f "sample-client-core-v${version}-wasm.tgz"
-          tar -tzf "sample-client-core-v${version}-wasm.tgz"
+          archive_listing="$(tar -tzf "sample-client-core-v${version}-wasm.tgz")"
+          printf '%s\n' "$archive_listing"
           for expected in package/package.json package/sample_client_core.js package/sample_client_core.d.ts package/sample_client_core_bg.wasm package/sample_client_core_bg.wasm.d.ts; do
-            tar -tzf "sample-client-core-v${version}-wasm.tgz" | grep -qxF "$expected"
+            if ! grep -qxF "$expected" <<< "$archive_listing"; then
+              echo "missing required archive member: $expected" >&2
+              exit 1
+            fi
           done
-          tar -tzf "sample-client-core-v${version}-wasm.tgz" | grep -q '^package/snippets/'
-          crate_version="$(python3 -c 'import tomllib; print(tomllib.load(open("'"$GITHUB_WORKSPACE"'/samples/sample-client-core/Cargo.toml","rb"))["package"]["version"])')"
+          if ! grep -q '^package/snippets/' <<< "$archive_listing"; then
+            echo "missing package/snippets/ entries" >&2
+            exit 1
+          fi
+          crate_version="$(awk '/^\[package\]/{in_pkg=1; next} /^\[/{in_pkg=0} in_pkg && /^version[[:space:]]*=/{gsub(/"/, "", $3); print $3; exit}' "$GITHUB_WORKSPACE/samples/sample-client-core/Cargo.toml")"
           test "$version" = "$crate_version"
           cd "$GITHUB_WORKSPACE"
           WASM_NPM_TARBALL="$RUNNER_TEMP/wasm-npm/sample-client-core-v${version}-wasm.tgz" node --test samples/sample-client-core/tests/wasm-npm/install_tarball.test.cjs
@@ -181,7 +188,7 @@ jobs:
           set -euo pipefail
           cd "$DOWNLOAD_DIR"
           cp "$WASM_DIR"/*.tgz .
-          sha256sum aid-mvvm-*.tar.gz *.tgz > SHA256SUMS
+          { sha256sum aid-mvvm-*.tar.gz; sha256sum *.tgz; } > SHA256SUMS
           sha256sum -c SHA256SUMS
 
       - name: Create GitHub Release

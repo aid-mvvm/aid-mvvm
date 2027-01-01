@@ -647,9 +647,10 @@ Linux-only. Manual `workflow_dispatch` runs are dry
 runs that do not publish. Only the job that publishes
 a tagged release needs write permission.
 
-The sample's WASM tarball is built and verified by the wasm-package job in
-.github/workflows/source-release.yml on GitHub-hosted ubuntu-latest, and attached to the
-GitHub Release on version tag pushes.
+In .github/workflows/source-release.yml, the wasm-package job builds and
+checks the sample's WASM tarball using a GitHub-hosted ubuntu-latest
+runner. When a version tag is pushed, that tarball is added to the
+corresponding GitHub Release.
 
 ## Versioning and compatibility
 

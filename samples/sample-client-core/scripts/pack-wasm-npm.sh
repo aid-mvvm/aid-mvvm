@@ -135,7 +135,9 @@ cleanup() {
 }
 trap cleanup EXIT
 
-TMP_WORK="$(mktemp -d "${TMPDIR:-$HOME/.cache}/pack-wasm-npm.XXXXXX")"
+TMP_PARENT="${TMPDIR:-$HOME/.cache}"
+mkdir -p "$TMP_PARENT"
+TMP_WORK="$(mktemp -d "$TMP_PARENT/pack-wasm-npm.XXXXXX")"
 
 if [ -z "$BINDINGS_DIR" ]; then
   BINDINGS_DIR="$TMP_WORK/bindings"

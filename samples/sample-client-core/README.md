@@ -120,10 +120,11 @@ it through `scripts/verify.d/sample-client-core.sh`. To run it
 directly, set `WASM_NPM_TARBALL` to the tarball path and run
 `node --test` on that file.
 
-The Source Release workflow builds and verifies this tarball on GitHub-hosted ubuntu-latest for
-pull requests, manual runs, and tag pushes. Pull requests and manual runs are dry runs. On a
-version tag push, the workflow attaches the tarball to the GitHub Release, and SHA256SUMS lists
-every release asset.
+On GitHub-hosted ubuntu-latest runners, the Source Release workflow
+produces and validates this tarball for pull requests, manual
+dispatches, and tag pushes. Pull requests and manual dispatches run
+as dry runs only. A version tag push publishes the tarball as part of
+the GitHub Release, with SHA256SUMS covering all release assets.
 
 ## WASM binding tests
 
