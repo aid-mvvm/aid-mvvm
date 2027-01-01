@@ -9,7 +9,13 @@ before publishing to external registries.
 ## Contents
 
 Each release contains one combined archive,
-`aid-mvvm-vX.Y.Z-source.tar.gz`, and a `SHA256SUMS` file.
+`aid-mvvm-vX.Y.Z-source.tar.gz`, the sample client-core
+WASM npm tarball `sample-client-core-vX.Y.Z-wasm.tgz`, and
+a `SHA256SUMS` file. `SHA256SUMS` lists every release
+asset. The framework crates themselves ship only as
+source, and apps generate their own bindings. The
+`v0.1.0` release was published before the tarball was
+added, so it does not contain the tarball.
 
 The archive contains the workspace members under `crates/` — currently
 `aid-mvvm-core` and `aid-mvvm-router` — together with the root
@@ -67,8 +73,8 @@ bindings and binary.
 
 ## Verifying and using a download
 
-Download the archive and `SHA256SUMS` into the same directory, run
-`sha256sum -c SHA256SUMS`, and extract the archive. Apps can also pin
+Download every asset listed in `SHA256SUMS` into the same directory,
+run `sha256sum -c SHA256SUMS`, and extract the archive. Apps can also pin
 both crates to the same Git tag. Client-core repositories publish
 their own native artifacts separately; see
 [client-core release packaging](client-core.md#client-core-release-packaging).
