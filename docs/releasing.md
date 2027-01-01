@@ -69,4 +69,6 @@ bindings and binary.
 
 Download the archive and `SHA256SUMS` into the same directory, run
 `sha256sum -c SHA256SUMS`, and extract the archive. Apps can also pin
-both crates to the same Git tag.
+both crates to the same Git tag. Client-core repositories publish
+their own native artifacts separately; see
+[client-core release packaging](client-core.md#client-core-release-packaging).
