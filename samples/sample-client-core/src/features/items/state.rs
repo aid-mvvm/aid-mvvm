@@ -3,6 +3,7 @@ use aid_mvvm_router::{DeepLinkError, RouterError};
 use serde::{Deserialize, Serialize};
 
 use super::routes::ItemsNavigationState;
+use super::tabs::ItemsTabWorkspace;
 use crate::types::SampleError;
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
@@ -56,6 +57,7 @@ pub struct ItemsState {
     pub active_list_effect_id: Option<EffectId>,
     pub active_detail_effect_id: Option<EffectId>,
     pub navigation: ItemsNavigationState,
+    pub tabs: ItemsTabWorkspace,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Error))]
@@ -132,4 +134,8 @@ pub struct ItemsDispatchOutcome {
     pub ignored: bool,
     pub queued: bool,
     pub later_errors: Vec<ItemsError>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_schedules: Vec<aid_mvvm_core::EffectMetadata>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub priority_changes: Vec<aid_mvvm_core::EffectPriorityChange>,
 }

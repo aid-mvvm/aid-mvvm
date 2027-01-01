@@ -4,8 +4,10 @@ use aid_mvvm_core::testing::{
     GoldenReplayError, replay_golden_sequence, update_golden_file, verify_golden_file,
 };
 use support::{
-    SampleNavigation, SampleReducer, SampleState, build_stale_and_duplicate_effects_sequence,
+    SampleNavigation, SampleReducer, SampleState, SchedulingReducer,
+    build_effect_scheduling_sequence, build_stale_and_duplicate_effects_sequence,
     build_success_load_sequence, build_typed_failure_sequence, fixtures_dir, next_navigation,
+    next_scheduling_navigation,
 };
 
 #[test]
@@ -37,6 +39,17 @@ fn replay_stale_and_duplicate_effects_fixture_succeeds_when_checked_in()
         SampleReducer,
         fixtures_dir().join("stale_and_duplicate_effects_sequence.json"),
         next_navigation,
+    )?;
+    Ok(())
+}
+
+#[test]
+fn replay_effect_scheduling_fixture_succeeds_when_checked_in()
+-> Result<(), Box<dyn std::error::Error>> {
+    verify_golden_file(
+        SchedulingReducer,
+        fixtures_dir().join("effect_scheduling_sequence.json"),
+        next_scheduling_navigation,
     )?;
     Ok(())
 }
@@ -146,6 +159,10 @@ fn update_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
     update_golden_file(
         dir.join("stale_and_duplicate_effects_sequence.json"),
         &build_stale_and_duplicate_effects_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("effect_scheduling_sequence.json"),
+        &build_effect_scheduling_sequence(),
     )?;
     Ok(())
 }

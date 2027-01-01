@@ -17,7 +17,7 @@ if (!fs.existsSync(bindingsPath)) {
       "Build them first with samples/sample-client-core/scripts/build-wasm-bindings.sh --target nodejs.",
   );
 }
-const { SampleApp } = require(bindingsPath);
+const { SampleApp, resolveNavigationTransitionReducedMotion } = require(bindingsPath);
 
 function validConfig() {
   return { api_base_url: "https://example.test", environment: "test", max_items: 10 };
@@ -283,6 +283,95 @@ test("close cancels active effects and marks the snapshot closed", () => {
   assert.ok(Array.isArray(cancelled) && cancelled.length > 0);
   assert.deepEqual(app.activeEffectIds(), []);
   assert.equal(app.snapshot().closed, true);
+});
+
+test("navigation exposes last_transition with increasing sequence_id", () => {
+  const app = new SampleApp(validConfig());
+  loadItemsViaEffectResult(app, [catalogItem("1", "One")]);
+  const pushed = app.dispatch({ kind: "navigate", action: { kind: "push", route: { kind: "settings" } } });
+  const first = pushed.snapshot.state.navigation.last_transition;
+  assert.ok(first, "expected last_transition after push");
+  assert.equal(first.kind.kind, "push");
+  assert.equal(first.direction.kind, "forward");
+  assert.equal(app.navigationState().last_transition.sequence_id, first.sequence_id);
+  const popped = app.dispatch({ kind: "navigate", action: { kind: "pop" } });
+  assert.ok(popped.snapshot.state.navigation.last_transition.sequence_id > first.sequence_id);
+});
+
+test("present_modal records last_transition for sheet, configured_sheet, popover and alert", () => {
+  const app = new SampleApp(validConfig());
+  loadItemsViaEffectResult(app, [catalogItem("1", "One")]);
+  const presentations = [
+    { kind: "sheet" },
+    { kind: "configured_sheet", detents: [{ kind: "medium" }], interactive_dismiss: true },
+    { kind: "popover", anchor_key: "anchor-1", adaptive_fallback: { kind: "sheet" } },
+    { kind: "alert" },
+  ];
+  let previous = 0;
+  for (const presentation of presentations) {
+    const outcome = app.dispatch({
+      kind: "navigate",
+      action: { kind: "present_modal", route: { kind: "help_modal" }, presentation },
+    });
+    const last = outcome.snapshot.state.navigation.last_transition;
+    assert.equal(last.kind.kind, "present_modal");
+    assert.deepEqual(last.modal_presentation, presentation);
+    assert.ok(last.sequence_id > previous, "sequence_id should increase");
+    previous = last.sequence_id;
+    app.dispatch({ kind: "navigate", action: { kind: "dismiss_modal" } });
+  }
+});
+
+test("dismiss_modal and reset record last_transition", () => {
+  const app = new SampleApp(validConfig());
+  loadItemsViaEffectResult(app, [catalogItem("1", "One")]);
+  app.dispatch({ kind: "navigate", action: { kind: "present_modal", route: { kind: "help_modal" }, presentation: { kind: "sheet" } } });
+  const dismissed = app.dispatch({ kind: "navigate", action: { kind: "dismiss_modal" } });
+  assert.equal(dismissed.snapshot.state.navigation.last_transition.kind.kind, "dismiss_modal");
+
+  // After dismiss_modal the stack is already the single-route root [Home],
+  // so resetting to { kind: "home" } is a no-op and does not emit a new
+  // transition or advance sequence_id.
+  const noopReset = app.dispatch({ kind: "navigate", action: { kind: "reset", root: { kind: "home" } } });
+  assert.equal(noopReset.snapshot.state.navigation.last_transition.kind.kind, "dismiss_modal");
+  assert.equal(
+    noopReset.snapshot.state.navigation.last_transition.sequence_id,
+    dismissed.snapshot.state.navigation.last_transition.sequence_id,
+  );
+
+  // Push a different route first so resetting to { kind: "home" } actually
+  // changes state and emits a reset transition.
+  app.dispatch({ kind: "navigate", action: { kind: "push", route: { kind: "settings" } } });
+  const reset = app.dispatch({ kind: "navigate", action: { kind: "reset", root: { kind: "home" } } });
+  assert.equal(reset.snapshot.state.navigation.last_transition.kind.kind, "reset");
+  assert.equal(reset.snapshot.state.navigation.last_transition.transition.kind, "fade");
+  assert.ok(reset.snapshot.state.navigation.last_transition.sequence_id > dismissed.snapshot.state.navigation.last_transition.sequence_id);
+});
+
+test("open_deep_link records last_transition as deep_link with none transition", () => {
+  const app = new SampleApp(validConfig());
+  loadItemsViaEffectResult(app, [catalogItem("1", "One")]);
+  const outcome = app.dispatch({ kind: "open_deep_link", url: "https://example.com/items/detail?id=1" });
+  const last = outcome.snapshot.state.navigation.last_transition;
+  assert.equal(last.kind.kind, "deep_link");
+  assert.deepEqual(last.transition, { kind: "none" });
+  assert.equal(last.direction.kind, "neutral");
+});
+
+test("resolveNavigationTransitionReducedMotion caps non-none transitions and leaves none unchanged", () => {
+  const resolved = {
+    sequence_id: 1,
+    kind: { kind: "push" },
+    transition: { kind: "slide", direction: { kind: "leading" }, timing: { kind: "duration", duration_ms: 500, easing: { kind: "ease_in_out" } } },
+    direction: { kind: "forward" },
+    modal_presentation: null,
+  };
+  const reduced = resolveNavigationTransitionReducedMotion(resolved, true);
+  assert.equal(reduced.transition.kind, "fade");
+  assert.ok(reduced.transition.timing.duration_ms <= 150);
+  const unchanged = resolveNavigationTransitionReducedMotion({ ...resolved, transition: { kind: "none" } }, true);
+  assert.deepEqual(unchanged.transition, { kind: "none" });
+  assert.deepEqual(resolveNavigationTransitionReducedMotion(resolved, false).transition, resolved.transition);
 });
 
 test("generated type declarations declare SampleApp and the queued field", () => {

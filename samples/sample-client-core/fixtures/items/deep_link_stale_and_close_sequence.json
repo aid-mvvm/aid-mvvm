@@ -24,7 +24,44 @@
       "serialized_current": {
         "path": "/items",
         "params": []
-      }
+      },
+      "last_transition": null
+    },
+    "tabs": {
+      "tabs": [
+        {
+          "id": {
+            "value": "home"
+          },
+          "title": "Items",
+          "pinned": true,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            },
+            "last_transition": null
+          },
+          "outstanding_effects": [],
+          "detail": {
+            "kind": "idle"
+          }
+        }
+      ],
+      "active_tab": {
+        "value": "home"
+      },
+      "last_transition": null
     }
   },
   "initial_navigation": {
@@ -41,7 +78,8 @@
     "serialized_current": {
       "path": "/items",
       "params": []
-    }
+    },
+    "last_transition": null
   },
   "steps": [
     {
@@ -70,9 +108,6 @@
             "active_tab": null,
             "active_stack": [
               {
-                "kind": "list"
-              },
-              {
                 "kind": "detail",
                 "item_id": "item-2"
               }
@@ -90,6 +125,119 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              },
+              {
+                "id": {
+                  "value": "item:item-2"
+                },
+                "title": "item-2",
+                "pinned": false,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "detail",
+                      "item_id": "item-2"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "detail",
+                    "item_id": "item-2"
+                  },
+                  "serialized_current": {
+                    "path": "/items/detail",
+                    "params": [
+                      {
+                        "key": "id",
+                        "value": "item-2"
+                      }
+                    ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "fetch-item-detail-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "loading",
+                  "item_id": "item-2"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -122,9 +270,6 @@
           "active_tab": null,
           "active_stack": [
             {
-              "kind": "list"
-            },
-            {
               "kind": "detail",
               "item_id": "item-2"
             }
@@ -142,6 +287,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -181,9 +339,6 @@
             "active_tab": null,
             "active_stack": [
               {
-                "kind": "list"
-              },
-              {
                 "kind": "detail",
                 "item_id": "item-2"
               }
@@ -201,6 +356,119 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              },
+              {
+                "id": {
+                  "value": "item:item-2"
+                },
+                "title": "item-2",
+                "pinned": false,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "detail",
+                      "item_id": "item-2"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "detail",
+                    "item_id": "item-2"
+                  },
+                  "serialized_current": {
+                    "path": "/items/detail",
+                    "params": [
+                      {
+                        "key": "id",
+                        "value": "item-2"
+                      }
+                    ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "fetch-item-detail-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "loading",
+                  "item_id": "item-2"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -208,9 +476,6 @@
         "navigation": {
           "active_tab": null,
           "active_stack": [
-            {
-              "kind": "list"
-            },
             {
               "kind": "detail",
               "item_id": "item-2"
@@ -229,6 +494,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": true
@@ -256,9 +534,6 @@
             "active_tab": null,
             "active_stack": [
               {
-                "kind": "list"
-              },
-              {
                 "kind": "detail",
                 "item_id": "item-2"
               }
@@ -276,6 +551,119 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              },
+              {
+                "id": {
+                  "value": "item:item-2"
+                },
+                "title": "item-2",
+                "pinned": false,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "detail",
+                      "item_id": "item-2"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "detail",
+                    "item_id": "item-2"
+                  },
+                  "serialized_current": {
+                    "path": "/items/detail",
+                    "params": [
+                      {
+                        "key": "id",
+                        "value": "item-2"
+                      }
+                    ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "fetch-item-detail-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "loading",
+                  "item_id": "item-2"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -290,9 +678,6 @@
         "navigation": {
           "active_tab": null,
           "active_stack": [
-            {
-              "kind": "list"
-            },
             {
               "kind": "detail",
               "item_id": "item-2"
@@ -311,6 +696,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -350,9 +748,6 @@
             "active_tab": null,
             "active_stack": [
               {
-                "kind": "list"
-              },
-              {
                 "kind": "detail",
                 "item_id": "item-2"
               }
@@ -370,6 +765,119 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  },
+                  "last_transition": null
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              },
+              {
+                "id": {
+                  "value": "item:item-2"
+                },
+                "title": "item-2",
+                "pinned": false,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "detail",
+                      "item_id": "item-2"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "detail",
+                    "item_id": "item-2"
+                  },
+                  "serialized_current": {
+                    "path": "/items/detail",
+                    "params": [
+                      {
+                        "key": "id",
+                        "value": "item-2"
+                      }
+                    ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
+                  }
+                },
+                "outstanding_effects": [
+                  {
+                    "value": "fetch-item-detail-1"
+                  }
+                ],
+                "detail": {
+                  "kind": "loading",
+                  "item_id": "item-2"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -377,9 +885,6 @@
         "navigation": {
           "active_tab": null,
           "active_stack": [
-            {
-              "kind": "list"
-            },
             {
               "kind": "detail",
               "item_id": "item-2"
@@ -398,6 +903,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": true

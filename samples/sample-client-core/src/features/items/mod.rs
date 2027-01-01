@@ -5,6 +5,7 @@ pub mod event;
 pub mod reducer;
 pub mod routes;
 pub mod state;
+pub mod tabs;
 
 pub use effect::ItemsEffect;
 pub use event::ItemsEvent;
@@ -17,16 +18,80 @@ pub use state::{
     ItemDetail, ItemDetailStatus, ItemSummary, ItemsDispatchOutcome, ItemsError, ItemsListStatus,
     ItemsSnapshot, ItemsState,
 };
+pub use tabs::{
+    HOME_TAB_ID, ItemsDocumentTab, ItemsTabWorkspace, detail_map, from_router_workspace,
+    home_tab_id, initial_tab_workspace, item_tab_id, projection_from_workspace,
+    sync_active_navigation, to_router_workspace, workspace_from_projection,
+};
 
-use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Store};
+use std::sync::{Arc, Mutex};
+
+#[cfg(target_arch = "wasm32")]
+use std::rc::{Rc as SharedStore, Weak as WeakStore};
+#[cfg(not(target_arch = "wasm32"))]
+use std::sync::{Arc as SharedStore, Weak as WeakStore};
+
+use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot, Store};
 use aid_mvvm_router::NavigationState;
 
 use super::super::config::SampleConfig;
 
 pub struct ItemsClientCore {
-    store: Store<ItemsReducer>,
+    store: SharedStore<Store<ItemsReducer>>,
     parser: ItemsReducer,
     config: SampleConfig,
+}
+
+struct DispatchObserverState {
+    fired: bool,
+    result: Option<Result<bool, ItemsError>>,
+}
+
+struct DispatchObserver {
+    store: WeakStore<Store<ItemsReducer>>,
+    queued_event: ItemsEvent,
+    state: Arc<Mutex<DispatchObserverState>>,
+}
+
+impl Observer<ItemsState> for DispatchObserver {
+    fn on_snapshot(&self, _snapshot: &Snapshot<ItemsState>) {
+        let should_dispatch = match self.state.lock() {
+            Ok(mut guard) => {
+                if guard.fired {
+                    false
+                } else {
+                    guard.fired = true;
+                    true
+                }
+            }
+            Err(poisoned) => {
+                let mut guard = poisoned.into_inner();
+                if guard.fired {
+                    false
+                } else {
+                    guard.fired = true;
+                    true
+                }
+            }
+        };
+        if !should_dispatch {
+            return;
+        }
+        let Some(store) = self.store.upgrade() else {
+            return;
+        };
+        let result = match store.dispatch(self.queued_event.clone()) {
+            Ok(outcome) => Ok(outcome.queued),
+            Err(error) => Err(ItemsError::from(error)),
+        };
+        match self.state.lock() {
+            Ok(mut guard) => guard.result = Some(result),
+            Err(poisoned) => {
+                let mut guard = poisoned.into_inner();
+                guard.result = Some(result);
+            }
+        }
+    }
 }
 
 impl ItemsClientCore {
@@ -34,7 +99,7 @@ impl ItemsClientCore {
         config.validate()?;
         let reducer = ItemsReducer::new(config.clone());
         let initial = reducer.initial_state();
-        let store = Store::new(reducer.clone(), initial);
+        let store = SharedStore::new(Store::new(reducer.clone(), initial));
         Ok(Self {
             store,
             parser: reducer,
@@ -59,6 +124,14 @@ impl ItemsClientCore {
         self.snapshot().state.navigation
     }
 
+    pub fn save_tabs(&self) -> Result<String, ItemsError> {
+        let mut workspace = to_router_workspace(&self.snapshot().state.tabs)?;
+        for tab in &mut workspace.tabs {
+            tab.outstanding_effects.clear();
+        }
+        Ok(workspace.to_json()?)
+    }
+
     pub fn active_effect_ids(&self) -> Vec<EffectId> {
         self.store.active_effect_ids()
     }
@@ -81,12 +154,41 @@ impl ItemsClientCore {
                 .into_iter()
                 .map(ItemsError::from)
                 .collect(),
+            effect_schedules: outcome.effect_schedules,
+            priority_changes: outcome.priority_changes,
         }
     }
 
     pub fn dispatch(&self, event: ItemsEvent) -> Result<ItemsDispatchOutcome, ItemsError> {
         let outcome = self.store.dispatch(event)?;
         Ok(Self::convert(outcome))
+    }
+
+    pub(crate) fn dispatch_with_observer(
+        &self,
+        event: ItemsEvent,
+        queued_event: ItemsEvent,
+    ) -> (
+        Result<ItemsDispatchOutcome, ItemsError>,
+        Option<Result<bool, ItemsError>>,
+    ) {
+        let state = Arc::new(Mutex::new(DispatchObserverState {
+            fired: false,
+            result: None,
+        }));
+        let observer = DispatchObserver {
+            store: SharedStore::downgrade(&self.store),
+            queued_event,
+            state: Arc::clone(&state),
+        };
+        let observer_id = self.store.add_observer(observer);
+        let outer = self.dispatch(event);
+        self.store.remove_observer(observer_id);
+        let inner = match state.lock() {
+            Ok(guard) => guard.result.clone(),
+            Err(poisoned) => poisoned.into_inner().result.clone(),
+        };
+        (outer, inner)
     }
 
     pub fn submit_effect_result(
@@ -111,6 +213,8 @@ impl ItemsClientCore {
                 ignored: true,
                 queued: false,
                 later_errors: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
             });
         }
         let outcome = self.store.dispatch_api_response(&response, &self.parser)?;

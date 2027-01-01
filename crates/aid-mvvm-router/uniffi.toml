@@ -4,3 +4,7 @@
 "CoordinatorError.InvalidCoordinatorTree.message" = "detail"
 "DeepLinkError.Malformed.message" = "detail"
 "RouterError.RouteDeserializationFailed.message" = "detail"
+"RouterError.TabWorkspaceJson.message" = "detail"
+"RouterError.InvalidTransitionTiming.message" = "detail"
+"RouterError.InvalidSheetDetent.message" = "detail"
+"RouterError.TransitionConformanceFailed.message" = "detail"

@@ -15,6 +15,7 @@
     "current_route": {
       "kind": "home"
     },
+    "last_transition": null,
     "modals": [],
     "serialized_current": {
       "params": [],
@@ -36,6 +37,7 @@
       "current_route": {
         "kind": "home"
       },
+      "last_transition": null,
       "modals": [],
       "serialized_current": {
         "params": [],
@@ -84,6 +86,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -106,6 +109,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -137,6 +141,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -165,6 +170,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -249,6 +255,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -277,6 +284,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -311,6 +319,21 @@
           "active_tab": null,
           "current_route": {
             "kind": "help_modal"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "kind": "sheet"
+            },
+            "sequence_id": 1,
+            "transition": {
+              "kind": "platform_default"
+            }
           },
           "modals": [
             {
@@ -350,6 +373,21 @@
             "active_tab": null,
             "current_route": {
               "kind": "help_modal"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "forward"
+              },
+              "kind": {
+                "kind": "present_modal"
+              },
+              "modal_presentation": {
+                "kind": "sheet"
+              },
+              "sequence_id": 1,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [
               {
@@ -402,6 +440,21 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "dismiss_modal"
+            },
+            "modal_presentation": {
+              "kind": "sheet"
+            },
+            "sequence_id": 2,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -429,6 +482,21 @@
             "active_tab": null,
             "current_route": {
               "kind": "home"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "reverse"
+              },
+              "kind": {
+                "kind": "dismiss_modal"
+              },
+              "modal_presentation": {
+                "kind": "sheet"
+              },
+              "sequence_id": 2,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {
@@ -467,6 +535,19 @@
           "current_route": {
             "kind": "settings"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 3,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -497,6 +578,19 @@
             "active_tab": null,
             "current_route": {
               "kind": "settings"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "forward"
+              },
+              "kind": {
+                "kind": "push"
+              },
+              "modal_presentation": null,
+              "sequence_id": 3,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {
@@ -535,6 +629,19 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop"
+            },
+            "modal_presentation": null,
+            "sequence_id": 4,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -562,6 +669,19 @@
             "active_tab": null,
             "current_route": {
               "kind": "home"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "reverse"
+              },
+              "kind": {
+                "kind": "pop"
+              },
+              "modal_presentation": null,
+              "sequence_id": 4,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {

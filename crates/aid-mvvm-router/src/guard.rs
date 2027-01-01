@@ -1,9 +1,10 @@
 use serde::{Deserialize, Serialize};
 
-use crate::coordinator::CoordinatorId;
+use crate::coordinator::{CoordinatorError, CoordinatorId};
+use crate::deep_link::resolve_route_stack_with_limit;
 use crate::error::RouterError;
 use crate::route::{Route, SerializedRoute};
-use crate::state::NavigationState;
+use crate::state::{NavigationStack, NavigationState};
 
 pub const DEFAULT_MAX_GUARD_REDIRECTS: u32 = 8;
 
@@ -112,6 +113,52 @@ pub fn evaluate_guards<R: Clone + PartialEq>(
         }
         if !redirected {
             return Ok(current);
+        }
+    }
+}
+
+pub fn evaluate_stack_guards<R: Route>(
+    coordinator_id: &CoordinatorId,
+    destination: R,
+    state: &NavigationState<R>,
+    guards: &[&dyn NavigationGuard<R>],
+    max_redirects: u32,
+    max_depth: u32,
+) -> Result<NavigationStack<R>, CoordinatorError> {
+    let mut current_destination = destination.clone();
+    let mut visited_destinations: Vec<R> = vec![destination];
+    let mut redirects: u32 = 0;
+    loop {
+        let stack = resolve_route_stack_with_limit(current_destination.clone(), max_depth)?;
+        let mut redirected = false;
+        'outer: for route in &stack.routes {
+            for guard in guards {
+                match guard.evaluate(coordinator_id, route, state) {
+                    NavigationGuardDecision::Allow => continue,
+                    NavigationGuardDecision::Deny { reason } => {
+                        return Err(CoordinatorError::Guard {
+                            error: GuardError::Denied { reason },
+                        });
+                    }
+                    NavigationGuardDecision::Redirect {
+                        destination: next_dest,
+                    } => {
+                        redirects = redirects.saturating_add(1);
+                        if visited_destinations.contains(&next_dest) || redirects > max_redirects {
+                            return Err(CoordinatorError::Guard {
+                                error: GuardError::RedirectLoop { max_redirects },
+                            });
+                        }
+                        visited_destinations.push(next_dest.clone());
+                        current_destination = next_dest;
+                        redirected = true;
+                        break 'outer;
+                    }
+                }
+            }
+        }
+        if !redirected {
+            return Ok(stack);
         }
     }
 }

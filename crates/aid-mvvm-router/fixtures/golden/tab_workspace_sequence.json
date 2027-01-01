@@ -1,0 +1,1959 @@
+{
+  "schema_version": 1,
+  "name": "tab workspace sequence",
+  "initial_state": {
+    "tabs": [
+      {
+        "id": {
+          "value": "home"
+        },
+        "title": "Home",
+        "pinned": true,
+        "navigation": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "outstanding_effects": []
+      }
+    ],
+    "active_tab": {
+      "value": "home"
+    }
+  },
+  "initial_navigation": "home:/home",
+  "steps": [
+    {
+      "label": "open a document tab at the end",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "first"
+          },
+          "title": "First",
+          "root": {
+            "path": "/first",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "first"
+          }
+        },
+        "effects": [],
+        "navigation": "first:/first",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open another document tab at the end",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "second"
+          },
+          "title": "Second",
+          "root": {
+            "path": "/second",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "second"
+          }
+        },
+        "effects": [],
+        "navigation": "second:/second",
+        "ignored": false
+      }
+    },
+    {
+      "label": "select a tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "select",
+          "tab_id": {
+            "value": "first"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "first"
+          }
+        },
+        "effects": [],
+        "navigation": "first:/first",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open a document tab after the active tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "inserted"
+          },
+          "title": "Inserted",
+          "root": {
+            "path": "/inserted",
+            "params": []
+          },
+          "placement": {
+            "kind": "after_active"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "inserted"
+              },
+              "title": "Inserted",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/inserted",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "inserted"
+          }
+        },
+        "effects": [],
+        "navigation": "inserted:/inserted",
+        "ignored": false
+      }
+    },
+    {
+      "label": "reorder a tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "reorder",
+          "tab_id": {
+            "value": "second"
+          },
+          "to_index": 1
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "inserted"
+              },
+              "title": "Inserted",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/inserted",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "inserted"
+          }
+        },
+        "effects": [],
+        "navigation": "inserted:/inserted",
+        "ignored": false
+      }
+    },
+    {
+      "label": "navigate by pushing a route on the active tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "navigate",
+          "event": {
+            "kind": "push",
+            "route": {
+              "path": "/inserted/detail",
+              "params": []
+            }
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "inserted"
+              },
+              "title": "Inserted",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/inserted",
+                        "params": []
+                      },
+                      {
+                        "path": "/inserted/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "inserted"
+          }
+        },
+        "effects": [],
+        "navigation": "inserted:/inserted/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "track an outstanding effect on a document tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "track_effect",
+          "tab_id": {
+            "value": "inserted"
+          },
+          "effect_id": {
+            "value": "inserted-effect"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "first"
+              },
+              "title": "First",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/first",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "inserted"
+              },
+              "title": "Inserted",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/inserted",
+                        "params": []
+                      },
+                      {
+                        "path": "/inserted/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": [
+                {
+                  "value": "inserted-effect"
+                }
+              ]
+            }
+          ],
+          "active_tab": {
+            "value": "inserted"
+          }
+        },
+        "effects": [],
+        "navigation": "inserted:/inserted/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "close an inactive tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "close",
+          "tab_id": {
+            "value": "first"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "inserted"
+              },
+              "title": "Inserted",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/inserted",
+                        "params": []
+                      },
+                      {
+                        "path": "/inserted/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": [
+                {
+                  "value": "inserted-effect"
+                }
+              ]
+            }
+          ],
+          "active_tab": {
+            "value": "inserted"
+          }
+        },
+        "effects": [],
+        "navigation": "inserted:/inserted/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "close the active tab and cancel its outstanding effect",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "close",
+          "tab_id": {
+            "value": "inserted"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "second"
+          }
+        },
+        "effects": [
+          {
+            "kind": "cancel",
+            "effect_id": {
+              "value": "inserted-effect"
+            }
+          }
+        ],
+        "navigation": "second:/second",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open a document tab at the end again",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "last"
+          },
+          "title": "Last",
+          "root": {
+            "path": "/last",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "second"
+              },
+              "title": "Second",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/second",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "last"
+              },
+              "title": "Last",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/last",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "last"
+          }
+        },
+        "effects": [],
+        "navigation": "last:/last",
+        "ignored": false
+      }
+    },
+    {
+      "label": "close an inactive tab again",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "close",
+          "tab_id": {
+            "value": "second"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "last"
+              },
+              "title": "Last",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/last",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "last"
+          }
+        },
+        "effects": [],
+        "navigation": "last:/last",
+        "ignored": false
+      }
+    },
+    {
+      "label": "close the last document tab leaving the pinned home active",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "close",
+          "tab_id": {
+            "value": "last"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "home"
+          }
+        },
+        "effects": [],
+        "navigation": "home:/home",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open a shared document tab at the end",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "shared"
+          },
+          "title": "Shared",
+          "root": {
+            "path": "/shared",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "shared"
+          }
+        },
+        "effects": [],
+        "navigation": "shared:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "deep link with FocusExisting focuses an existing tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "tab_id": {
+            "value": "linked-focus"
+          },
+          "title": "Linked Focus",
+          "route": {
+            "path": "/shared",
+            "params": []
+          },
+          "policy": {
+            "kind": "focus_existing"
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "shared"
+          }
+        },
+        "effects": [],
+        "navigation": "shared:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "deep link with OpenNew opens a new tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link",
+          "tab_id": {
+            "value": "linked-new"
+          },
+          "title": "Linked New",
+          "route": {
+            "path": "/shared",
+            "params": []
+          },
+          "policy": {
+            "kind": "open_new"
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked-new"
+              },
+              "title": "Linked New",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "linked-new"
+          }
+        },
+        "effects": [],
+        "navigation": "linked-new:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "track an outstanding effect on the deep linked tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "track_effect",
+          "tab_id": {
+            "value": "linked-new"
+          },
+          "effect_id": {
+            "value": "linked-effect"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked-new"
+              },
+              "title": "Linked New",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": [
+                {
+                  "value": "linked-effect"
+                }
+              ]
+            }
+          ],
+          "active_tab": {
+            "value": "linked-new"
+          }
+        },
+        "effects": [],
+        "navigation": "linked-new:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open an extra document tab at the end",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "extra"
+          },
+          "title": "Extra",
+          "root": {
+            "path": "/extra",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked-new"
+              },
+              "title": "Linked New",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": [
+                {
+                  "value": "linked-effect"
+                }
+              ]
+            },
+            {
+              "id": {
+                "value": "extra"
+              },
+              "title": "Extra",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/extra",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "extra"
+          }
+        },
+        "effects": [],
+        "navigation": "extra:/extra",
+        "ignored": false
+      }
+    },
+    {
+      "label": "close others and cancel closed tab effects",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "close_others",
+          "tab_id": {
+            "value": "shared"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "shared"
+          }
+        },
+        "effects": [
+          {
+            "kind": "cancel",
+            "effect_id": {
+              "value": "linked-effect"
+            }
+          }
+        ],
+        "navigation": "shared:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "select next wraps around",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "select_next"
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "home"
+          }
+        },
+        "effects": [],
+        "navigation": "home:/home",
+        "ignored": false
+      }
+    },
+    {
+      "label": "select previous wraps around",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "select_previous"
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "shared"
+              },
+              "title": "Shared",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/shared",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "shared"
+          }
+        },
+        "effects": [],
+        "navigation": "shared:/shared",
+        "ignored": false
+      }
+    },
+    {
+      "label": "restore the workspace from a serialized workspace",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "restore",
+          "workspace": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Home",
+                "pinned": true,
+                "navigation": {
+                  "root": {
+                    "kind": "stack",
+                    "stack": {
+                      "routes": [
+                        {
+                          "path": "/home",
+                          "params": []
+                        }
+                      ]
+                    }
+                  },
+                  "modals": []
+                },
+                "outstanding_effects": []
+              },
+              {
+                "id": {
+                  "value": "restored"
+                },
+                "title": "Restored",
+                "pinned": false,
+                "navigation": {
+                  "root": {
+                    "kind": "stack",
+                    "stack": {
+                      "routes": [
+                        {
+                          "path": "/restored",
+                          "params": []
+                        }
+                      ]
+                    }
+                  },
+                  "modals": []
+                },
+                "outstanding_effects": []
+              }
+            ],
+            "active_tab": {
+              "value": "restored"
+            }
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "restored"
+              },
+              "title": "Restored",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/restored",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "restored"
+          }
+        },
+        "effects": [],
+        "navigation": "restored:/restored",
+        "ignored": false
+      }
+    }
+  ]
+}
