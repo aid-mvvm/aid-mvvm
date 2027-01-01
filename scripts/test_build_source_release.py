@@ -12,6 +12,7 @@ from pathlib import Path
 
 
 SCRIPT = Path(__file__).resolve().parent / "build-source-release.py"
+SAMPLE_CHECK_SCRIPT = Path(__file__).resolve().parent / "check-sample-release-version.py"
 
 
 def git_env(home):
@@ -110,6 +111,31 @@ aid-mvvm-core = {{ path = "../aid-mvvm-core" }}
     run_git(root, home, "add", "-A")
     run_git(root, home, "commit", "-q", "-m", "Initial commit")
     return root, home, tmp
+
+
+def make_sample_fixture(test_case, *, workspace_version="0.1.0", sample_version="0.1.0"):
+    tmp = tempfile.TemporaryDirectory()
+    test_case.addCleanup(tmp.cleanup)
+    root = Path(tmp.name) / "repo"
+    root.mkdir()
+    write(root, "Cargo.toml", f'''[workspace.package]
+version = "{workspace_version}"
+''')
+    write(root, "samples/sample-client-core/Cargo.toml", f'''[package]
+name = "sample-client-core"
+version = "{sample_version}"
+''')
+    return root, tmp
+
+
+def run_sample_check(root, *extra):
+    return subprocess.run(
+        [sys.executable, str(SAMPLE_CHECK_SCRIPT), "--root", str(root), *extra],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
 
 
 def run_script(root, tag, out_dir, *extra):
@@ -266,6 +292,41 @@ class BuildSourceReleaseTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("Dry run", result.stdout)
             self.assertTrue((out_dir / "aid-mvvm-v0.1.0-source.tar.gz").is_file())
+
+
+class CheckSampleReleaseVersionTests(unittest.TestCase):
+    def test_matching_supplied_tag_succeeds(self):
+        root, _tmp = make_sample_fixture(self)
+        result = run_sample_check(root, "--tag", "v0.1.0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0.1.0", result.stdout)
+
+    def test_mismatched_supplied_tag_fails_and_names_both_versions(self):
+        root, _tmp = make_sample_fixture(self, sample_version="0.2.0")
+        result = run_sample_check(root, "--tag", "v0.1.0")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("0.2.0", result.stderr)
+        self.assertIn("0.1.0", result.stderr)
+
+    def test_omitted_tag_matches_workspace_version(self):
+        root, _tmp = make_sample_fixture(self)
+        result = run_sample_check(root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("0.1.0", result.stdout)
+
+    def test_omitted_tag_detects_mismatch_against_workspace_version(self):
+        root, _tmp = make_sample_fixture(self, workspace_version="0.2.0")
+        result = run_sample_check(root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("0.1.0", result.stderr)
+        self.assertIn("0.2.0", result.stderr)
+
+    def test_invalid_tag_fails(self):
+        root, _tmp = make_sample_fixture(self)
+        for tag in ("1.0.0", "", "v", "V0.1.0"):
+            with self.subTest(tag=tag):
+                result = run_sample_check(root, "--tag", tag)
+                self.assertNotEqual(result.returncode, 0)
 
 
 if __name__ == "__main__":

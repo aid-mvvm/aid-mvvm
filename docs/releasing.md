@@ -37,9 +37,15 @@ The following are excluded:
 - `packages/react` and `packages/next` — TypeScript platform packages,
   not framework Rust crates.
 
-No XCFramework, Android native libraries, generated platform bindings,
-or framework WASM binary are attached; each app generates its own
-bindings and binary.
+When a release tag is pushed, the Source Release workflow attaches
+the sample client-core WASM npm tarball, Android AAR, XCFramework
+zip, and Swift package zip (which includes the generated Swift
+bindings), along with the source archive and `SHA256SUMS`. The
+framework crates themselves ship only as source; releases do not
+attach separate platform artifacts or generated bindings for the
+framework alone. Each application still generates its own bindings
+and native binary, and client-core repositories publish their own
+artifacts.
 
 ## How to cut a release
 
@@ -48,7 +54,11 @@ bindings and binary.
    example by running `cargo check --workspace`, or
    `cargo update --workspace --offline`, then committing the lockfile).
    Both framework crates currently inherit the workspace version; if
-   either has an explicit version, update it too.
+   either has an explicit version, update it too. Bump the sample
+   client-core crate version in
+   `samples/sample-client-core/Cargo.toml` to the same version as the
+   framework before tagging, and update the sample lockfile
+   `samples/sample-client-core/Cargo.lock` too.
 2. Run `scripts/verify.sh` and merge the pull request after CI passes.
 3. Check out the merged commit on `main`.
 4. Run a local dry run into an empty output directory, for example:
@@ -69,9 +79,15 @@ bindings and binary.
    Push only that tag to `origin`. Moving or deleting and reusing an
    existing release tag is not supported; cut a new version instead.
 6. The push starts `.github/workflows/source-release.yml`. It fails if
-   the tag does not match the versions. Only the publishing job for a
-   tag push has `contents: write` permission. Prerelease tags are not
-   supported.
+   the tag does not match the versions. The build job runs
+   `scripts/check-sample-release-version.py` before publishing. On a
+   tag push it compares the sample version with the tag. On pull
+   requests and manual dry runs it uses the manual tag input if
+   provided, otherwise the workspace version. A mismatch fails the
+   workflow and names both versions. This covers the WASM tarball, the
+   Android AAR, the XCFramework, and the Swift package. Only the
+   publishing job for a tag push has `contents: write` permission.
+   Prerelease tags are not supported.
 7. Confirm the GitHub Release and its assets.
 8. If a tag fails validation, fix the version through a pull request
    and use the correct tag.

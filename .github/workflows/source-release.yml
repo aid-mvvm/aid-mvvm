@@ -70,6 +70,14 @@ jobs:
             echo "out_dir=$RUNNER_TEMP/source-release"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Check sample client-core version
+        shell: bash
+        env:
+          TAG: ${{ steps.determine.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 scripts/check-sample-release-version.py --tag "$TAG"
+
       - name: Build source release
         shell: bash
         env:
@@ -278,6 +286,7 @@ jobs:
           if-no-files-found: error
 
   apple-xcframework:
+    needs: build
     runs-on: macos-26
     timeout-minutes: 45
     permissions:
