@@ -397,6 +397,12 @@ fn swift_and_kotlin_bindings_cover_app_and_framework_without_duplicates()
         "SerializedRoute",
         "RouterError",
         "DeepLinkError",
+        "EffectMetadata",
+        "EffectPriorityChange",
+        "EffectPriority",
+        "ScreenId",
+        "SerializedReconstructedStack",
+        "SerializedScreenEntry",
     ];
     assert_contains_all(&swift_files, &needles)?;
     assert_contains_all(&kotlin_files, &needles)?;

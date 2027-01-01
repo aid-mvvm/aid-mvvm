@@ -6,6 +6,8 @@ use aid_mvvm_core::testing::{
     GoldenInput, GoldenReplayError, GoldenSequence, parse_golden_sequence, record_golden_sequence,
     replay_golden_sequence, update_golden_file, verify_golden_file,
 };
+use aid_mvvm_core::{Reducer, Transition};
+use aid_mvvm_router::reducer::reduce_navigation;
 use aid_mvvm_router::{
     ModalPresentation, NavigationEvent, NavigationState, RouterEffect, RouterError, RouterReducer,
     SerializedRoute, TabId,
@@ -30,8 +32,41 @@ fn next_navigation(
     }
 }
 
+struct GuardedRouterReducer;
+
+impl Reducer for GuardedRouterReducer {
+    type State = NavigationState<SerializedRoute>;
+    type Event = NavigationEvent<SerializedRoute>;
+    type Effect = RouterEffect;
+    type Error = RouterError;
+
+    fn reduce(
+        &self,
+        state: &Self::State,
+        event: Self::Event,
+    ) -> Result<Transition<Self::State, Self::Effect>, Self::Error> {
+        let event = match event {
+            NavigationEvent::Push { route } if route.path == "/blocked" => {
+                return Err(RouterError::UnknownRoute {
+                    path: route.path.clone(),
+                });
+            }
+            NavigationEvent::Push { route } if route.path == "/redirect" => NavigationEvent::Push {
+                route: SerializedRoute::from_path("/redirect-target")?,
+            },
+            other => other,
+        };
+        let next = reduce_navigation(state, event)?;
+        Ok(Transition::new(next, Vec::new()))
+    }
+}
+
 fn fixture_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/golden/navigation_sequence.json")
+}
+
+fn deep_link_stack_fixture_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/golden/deep_link_stack_sequence.json")
 }
 
 fn input(
@@ -114,6 +149,55 @@ fn build_navigation_sequence() -> Result<NavigationGoldenSequence, Box<dyn std::
     ))
 }
 
+fn build_deep_link_stack_sequence() -> Result<NavigationGoldenSequence, Box<dyn std::error::Error>>
+{
+    let initial = NavigationState::with_root(SerializedRoute::from_path("/home")?);
+    let inputs = vec![
+        input(
+            "present modal before deep link",
+            present_modal("/modal-root", ModalPresentation::Sheet)?,
+        ),
+        input(
+            "reconstruct 4-level stack with ReplaceStack clearing modal",
+            NavigationEvent::ReplaceStack {
+                routes: vec![
+                    SerializedRoute::from_path("/home")?,
+                    SerializedRoute::from_path("/section")?,
+                    SerializedRoute::from_path("/detail")?,
+                    SerializedRoute::from_path("/destination")?,
+                ],
+            },
+        ),
+        input("guard rejection leaves state unchanged", push("/blocked")?),
+        input(
+            "guard redirect resolves to a valid route",
+            push("/redirect")?,
+        ),
+        input("back pops redirect target", NavigationEvent::Back),
+        input("back pops destination", NavigationEvent::Back),
+        input("back pops detail", NavigationEvent::Back),
+    ];
+    Ok(record_golden_sequence(
+        GuardedRouterReducer,
+        "deep link stack sequence",
+        None,
+        initial.clone(),
+        initial.active_route()?.path.clone(),
+        inputs,
+        next_navigation,
+    ))
+}
+
+#[test]
+fn replay_deep_link_stack_sequence_fixture_succeeds() -> Result<(), Box<dyn std::error::Error>> {
+    verify_golden_file(
+        GuardedRouterReducer,
+        deep_link_stack_fixture_path(),
+        next_navigation,
+    )?;
+    Ok(())
+}
+
 #[test]
 fn replay_navigation_sequence_fixture_succeeds() -> Result<(), Box<dyn std::error::Error>> {
     verify_golden_file(
@@ -160,5 +244,9 @@ fn update_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
         return Err("AID_MVVM_UPDATE_GOLDENS must be set to 1".into());
     }
     update_golden_file(fixture_path(), &build_navigation_sequence()?)?;
+    update_golden_file(
+        deep_link_stack_fixture_path(),
+        &build_deep_link_stack_sequence()?,
+    )?;
     Ok(())
 }

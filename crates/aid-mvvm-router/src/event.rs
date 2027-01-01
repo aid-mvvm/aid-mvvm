@@ -20,6 +20,8 @@ pub enum NavigationEvent<R> {
     Replace { route: R },
     /// Reset the underlying active stack to `root` and clear all modals; in tabbed navigation only the active tab is reset, leaving other tabs unchanged.
     Reset { root: R },
+    /// Atomically replace the active stack with `routes` and clear all modals.
+    ReplaceStack { routes: Vec<R> },
     /// Present a new modal whose stack is rooted at `route`.
     PresentModal {
         route: R,

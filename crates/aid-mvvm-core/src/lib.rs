@@ -11,7 +11,10 @@ pub mod store;
 pub mod testing;
 
 pub use api::{ApiMethod, ApiRequest, ApiResponse, Header, ResponseParser};
-pub use effect::{CancelEffect, EffectId, EffectTracker, HasEffectId};
+pub use effect::{
+    CancelEffect, EffectId, EffectMetadata, EffectPriority, EffectPriorityChange, EffectSchedule,
+    EffectTracker, HasEffectId, ScreenId, reconcile_screen_effects_on_back,
+};
 pub use error::{CoreError, StoreError};
 pub use reducer::{Reducer, Transition};
 pub use store::{DispatchOutcome, DispatchResult, Observer, ObserverId, Snapshot, Store};

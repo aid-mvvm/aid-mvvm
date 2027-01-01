@@ -121,6 +121,8 @@ fn execute_step(core: &SampleClientCore, input: &ConformanceInput) -> Result<Val
                 ignored: false,
                 queued: false,
                 later_errors: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
             };
             outcome_to_json(&outcome)
         }

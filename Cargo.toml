@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/aid-mvvm-core", "crates/aid-mvvm-router", "crates/aid-cli", "spikes/bindings"]
+members = ["crates/aid-mvvm-core", "crates/aid-mvvm-router", "crates/aid-mvvm-generate", "crates/aid-cli", "spikes/bindings"]
 exclude = ["samples/sample-client-core"]
 resolver = "3"
 

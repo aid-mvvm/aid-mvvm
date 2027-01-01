@@ -1,4 +1,4 @@
-use crate::effect::{CancelEffect, EffectId};
+use crate::effect::{CancelEffect, EffectId, EffectMetadata, EffectPriorityChange};
 use crate::error::{CoreError, StoreError};
 use crate::reducer::Reducer;
 use crate::store::Store;
@@ -51,6 +51,10 @@ pub struct GoldenStepOutcome<State, Effect, NavState, Error> {
     pub effects: Vec<Effect>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub cancelled_effects: Vec<CancelEffect>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub effect_schedules: Vec<EffectMetadata>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub priority_changes: Vec<EffectPriorityChange>,
     pub navigation: NavState,
     #[serde(default)]
     pub ignored: bool,
@@ -171,10 +175,22 @@ where
                 *navigation =
                     next_navigation(navigation, &outcome.snapshot.state, &outcome.effects);
             }
+            let effect_schedules = if outcome
+                .effect_schedules
+                .iter()
+                .any(|metadata| !metadata.is_default_schedule())
+            {
+                outcome.effect_schedules.clone()
+            } else {
+                Vec::new()
+            };
+            let priority_changes = outcome.priority_changes.clone();
             GoldenStepOutcome {
                 state: outcome.snapshot.state,
                 effects: outcome.effects,
                 cancelled_effects: outcome.cancelled_effects,
+                effect_schedules,
+                priority_changes,
                 navigation: navigation.clone(),
                 ignored: outcome.ignored,
                 error: None,
@@ -184,6 +200,8 @@ where
             state: store.snapshot().state,
             effects: Vec::new(),
             cancelled_effects: Vec::new(),
+            effect_schedules: Vec::new(),
+            priority_changes: Vec::new(),
             navigation: navigation.clone(),
             ignored: false,
             error: Some(GoldenErrorRecord::from(err)),
@@ -224,6 +242,12 @@ where
         }
         if actual.cancelled_effects != step.expected.cancelled_effects {
             differing_fields.push("cancelled_effects".to_string());
+        }
+        if actual.effect_schedules != step.expected.effect_schedules {
+            differing_fields.push("effect_schedules".to_string());
+        }
+        if actual.priority_changes != step.expected.priority_changes {
+            differing_fields.push("priority_changes".to_string());
         }
         if actual.navigation != step.expected.navigation {
             differing_fields.push("navigation".to_string());

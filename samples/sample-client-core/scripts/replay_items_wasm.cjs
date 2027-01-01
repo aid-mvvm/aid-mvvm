@@ -31,6 +31,32 @@ function getCancelledEffects(outcome) {
   if (outcome.cancelledEffects !== undefined) return outcome.cancelledEffects;
   return [];
 }
+function getEffectSchedules(outcome) {
+  if (outcome.effect_schedules !== undefined) return outcome.effect_schedules;
+  if (outcome.effectSchedules !== undefined) return outcome.effectSchedules;
+  return [];
+}
+function getPriorityChanges(outcome) {
+  if (outcome.priority_changes !== undefined) return outcome.priority_changes;
+  if (outcome.priorityChanges !== undefined) return outcome.priorityChanges;
+  return [];
+}
+function isNonDefaultSchedule(schedule) {
+  if (!schedule || typeof schedule !== "object") return false;
+  if (schedule.screen_id !== undefined && schedule.screen_id !== null) return true;
+  if (schedule.screenId !== undefined && schedule.screenId !== null) return true;
+  if (Array.isArray(schedule.prerequisite_effect_ids) && schedule.prerequisite_effect_ids.length > 0) return true;
+  if (Array.isArray(schedule.prerequisiteEffectIds) && schedule.prerequisiteEffectIds.length > 0) return true;
+  const priority = schedule.priority;
+  if (priority !== undefined && priority !== null) {
+    const kind = typeof priority === "string" ? priority : priority.kind;
+    if (kind !== undefined && kind !== "normal") return true;
+  }
+  return false;
+}
+function hasNonDefaultSchedule(schedules) {
+  return Array.isArray(schedules) && schedules.some(isNonDefaultSchedule);
+}
 function outcomeToJson(outcome) {
   const snapshot = outcome.snapshot;
   const cancelledEffects = getCancelledEffects(outcome);
@@ -40,6 +66,8 @@ function outcomeToJson(outcome) {
   result.ignored = outcome.ignored;
   result.queued = outcome.queued;
   result.saved_tabs = null;
+  if (outcome.effect_schedules !== undefined || outcome.effectSchedules !== undefined) result.effect_schedules = getEffectSchedules(outcome);
+  if (outcome.priority_changes !== undefined || outcome.priorityChanges !== undefined) result.priority_changes = getPriorityChanges(outcome);
   return normalize(result);
 }
 function errorToJson(app, error) {
@@ -107,6 +135,12 @@ function compareExpected(source, index, label, expected, actual) {
   if (!deepEqual(expected.error, actual.error)) fields.push("error");
   if (!deepEqual(expected.saved_tabs ?? null, actual.saved_tabs ?? null)) fields.push("saved_tabs");
   if (!deepEqual(expected.observer_queued ?? null, actual.observer_queued ?? null)) fields.push("observer_queued");
+  const expectedSchedules = expected.effect_schedules || [];
+  const actualSchedules = actual.effect_schedules || [];
+  if ((expectedSchedules.length > 0 || hasNonDefaultSchedule(actualSchedules)) && !deepEqual(expectedSchedules, actualSchedules)) fields.push("effect_schedules");
+  const expectedPriorityChanges = expected.priority_changes || [];
+  const actualPriorityChanges = actual.priority_changes || [];
+  if ((expectedPriorityChanges.length > 0 || actualPriorityChanges.length > 0) && !deepEqual(expectedPriorityChanges, actualPriorityChanges)) fields.push("priority_changes");
   if (fields.length > 0) throw new Error(`${source}: step ${index} (${JSON.stringify(label)}) differs in fields ${JSON.stringify(fields)}: expected ${JSON.stringify(expected)}, actual ${JSON.stringify(actual)}`);
 }
 function replayFixture(ItemsApp, source, sequence) {
