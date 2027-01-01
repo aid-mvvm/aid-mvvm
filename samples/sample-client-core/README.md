@@ -295,6 +295,131 @@ Consumers pinned to an older commit keep the old snapshot. When they
 update, they must read `state.tabs`, and they must not expect Back on
 a detail tab to return to the list.
 
+## Transition gallery
+
+The gallery is an opt-in developer reference for triggering and
+checking every transition type from any platform sample, without
+duplicating navigation logic in native code. It does not add
+automated capture or recording. Platform code dispatches gallery
+events and inspects the resolved transition in the snapshot.
+
+### Reaching the gallery from the items sample
+
+Dispatch `ItemsEvent::OpenTransitionGallery`. It sets
+`ItemsState.transition_gallery_requested` to `Some(true)` and
+leaves the items navigation and document tabs unchanged. The
+platform then creates a `GalleryApp`. Existing items flows are
+unchanged when the event is not dispatched.
+
+### Exported API
+
+`GalleryApp` is exported through UniFFI and WASM, alongside
+`SampleApp` and `ItemsApp`. Its methods are the constructor
+(`new(config)`), `config`, `snapshot`, `navigation_state`,
+`dispatch`, `add_observer`, `remove_observer`, and `close`.
+`GalleryRoute`, `GalleryEvent`, and `GallerySnapshot` are the
+boundary types. `GalleryEffect` has a single `Noop` variant that
+the reducer never emits.
+
+### Gallery actions
+
+Each action records its `GalleryLastAction` in the snapshot:
+
+- `OpenGallery` — sets `open` and resets to `Menu`; resolves to
+  the built-in `reset` fade.
+- `CloseGallery` — clears `open` and resets to `Menu`; resolves
+  to the built-in `reset` fade.
+- `Push { route }` — pushes `route`; resolves to the route
+  default or the built-in `push` default.
+- `Pop` — pops the active stack; resolves to the reverse of the
+  entering transition or the built-in `pop` default.
+- `Back` — goes back on the active stack; resolves as `Pop`.
+- `PopToRoot` — pops to the root; resolves to the reverse of the
+  entering transition or the built-in `pop_to_root` default.
+- `SlideLeading` — pushes `SlideDemo` with a `slide` override
+  in the `leading` direction.
+- `SlideTrailing` — pushes `SlideDemo` with a `slide` override
+  in the `trailing` direction.
+- `SlideUp` — pushes `SlideDemo` with a `slide` override in the
+  `up` direction.
+- `SlideDown` — pushes `SlideDemo` with a `slide` override in
+  the `down` direction.
+- `Fade` — pushes `FadeDemo` with a `fade` override.
+- `Scale` — pushes `ScaleDemo` with a `scale` override.
+- `Sheet` — presents `SheetDemo` as a configured sheet with
+  `medium` and `large` detents and interactive dismissal.
+- `FullScreen` — presents `FullScreenDemo` full-screen.
+- `Popover` — presents `PopoverDemo` as a popover anchored at
+  `gallery-anchor`, falling back to a sheet.
+- `Alert` — presents `AlertDemo` as an alert.
+- `DismissModal` — dismisses the top modal; resolves to the
+  reverse of the entering presentation.
+- `DismissAllModals` — dismisses all modals; resolves to the
+  reverse of the entering presentation.
+- `SwitchTab { tab_id }` — selects a tab in the gallery tab
+  workspace; resolves to `none` for a tab switch.
+- `OpenDocumentTab` — opens a new document tab rooted at
+  `DocumentTabsDemo`; resolves to `document_tab_open`.
+- `CloseDocumentTab { tab_id }` — closes a document tab;
+  resolves to `document_tab_close`.
+- `ReorderDocumentTab { tab_id, to_index }` — reorders a
+  document tab; resolves to `document_tab_reorder`.
+- `SelectDocumentTab { tab_id }` — selects a document tab;
+  resolves to `none` for `document_tab_select`.
+- `Replace { route }` — replaces the top route; resolves to
+  the built-in `replace` fade.
+- `Reset { root }` — resets the stack to `root`; resolves to
+  the built-in `reset` fade.
+- `ZoomWithSource` — pushes `ZoomDemo { with_source: true }`
+  with a `zoom` override for element key `hero`.
+- `ZoomWithoutSource` — pushes `ZoomDemo { with_source: false }`
+  with a `zoom` override for element key `missing-hero`; the
+  platform falls back rather than failing navigation.
+- `DeepLink { url }` — parses `url` and resets to that route;
+  resolves to `none` for `deep_link`.
+- `Restore { json }` — restores a serialized
+  `GalleryNavigationState` after validating it; resolves to
+  `none` for `restore`.
+- `CustomRegistered` — pushes `CustomDemo { registered: true }`
+  with a `custom` override named `hero_zoom`, falling back to
+  `fade`.
+- `CustomUnregistered` — pushes `CustomDemo { registered:
+  false }` with the same `custom` override.
+- `PerRouteOverride` — pushes `FadeDemo` with no override, so
+  the route default supplies `fade`.
+- `PerCommandOverride` — pushes `Detail` with a `fade`
+  override, which wins over the route default `slide`.
+- `ReturnToMenu` — resets to `Menu`; resolves to the built-in
+  `reset` fade.
+
+### Overrides
+
+A per-route override is a route default through
+`Route::default_transition`, for example `FadeDemo` defaults to
+`fade` on push. A per-command override is a transition supplied
+with a navigation command; it wins over the route default, as in
+`PerCommandOverride`. See `docs/transitions.md` for the full
+precedence order.
+
+### Document tabs
+
+The gallery uses the router tab workspace from the document tabs
+work, in a tab workspace separate from the items tab workspace.
+Its home tab is pinned, titled `Gallery`, and has id
+`gallery:menu`. `OpenDocumentTab` creates tabs with ids of the
+form `gallery:doc:{seq}`, titled `Gallery document`, rooted at
+`DocumentTabsDemo`. `CloseDocumentTab`, `ReorderDocumentTab`,
+and `SelectDocumentTab` act on that gallery workspace, as does
+`SwitchTab`, which selects a tab by id. Gallery navigation does
+not change the items document-tab behavior.
+
+### Tests and fixture
+
+The gallery tests live in `tests/gallery_*.rs`. The fixture
+`fixtures/gallery/gallery_actions_sequence.json` is replayed by
+`tests/gallery_fixture_replay.rs`, which fails if any gallery
+event is not exercised.
+
 ## What runs on Linux / CI
 
 Native Rust UniFFI facade tests, Swift/Kotlin UniFFI binding generation from
