@@ -2,8 +2,17 @@
 /* tslint:disable */
 /* eslint-disable */
 export const memory: WebAssembly.Memory;
+export const __wbg_galleryapp_free: (a: number, b: number) => void;
 export const __wbg_itemsapp_free: (a: number, b: number) => void;
 export const __wbg_sampleapp_free: (a: number, b: number) => void;
+export const galleryapp_addObserver: (a: number, b: any) => [number, number, number];
+export const galleryapp_close: (a: number) => [number, number, number];
+export const galleryapp_config: (a: number) => [number, number, number];
+export const galleryapp_dispatch: (a: number, b: any) => [number, number, number];
+export const galleryapp_navigationState: (a: number) => [number, number, number];
+export const galleryapp_new: (a: any) => [number, number, number];
+export const galleryapp_removeObserver: (a: number, b: any) => [number, number, number];
+export const galleryapp_snapshot: (a: number) => [number, number, number];
 export const itemsapp_activeEffectIds: (a: number) => [number, number, number];
 export const itemsapp_addObserver: (a: number, b: any) => [number, number, number];
 export const itemsapp_close: (a: number) => [number, number, number];

@@ -6,6 +6,10 @@ use wasm_bindgen::prelude::*;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
+use crate::features::gallery::{
+    GalleryClientCore, GalleryDispatchOutcome, GalleryError, GalleryEvent, GalleryNavigationState,
+    GallerySnapshot, GalleryState,
+};
 use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
@@ -59,6 +63,10 @@ fn error_to_js(error: SampleError) -> JsValue {
 }
 
 fn items_error_to_js(error: ItemsError) -> JsValue {
+    serde_wasm_bindgen::to_value(&error).unwrap_or_else(|_| JsValue::from_str(&error.to_string()))
+}
+
+fn gallery_error_to_js(error: GalleryError) -> JsValue {
     serde_wasm_bindgen::to_value(&error).unwrap_or_else(|_| JsValue::from_str(&error.to_string()))
 }
 
@@ -183,6 +191,85 @@ impl SampleApp {
         callback: Function,
     ) -> Result<tsify::Ts<ObserverId>, JsValue> {
         let observer_id = self.core.add_observer(JsObserver { callback });
+        to_ts(&observer_id)
+    }
+
+    #[wasm_bindgen(js_name = removeObserver)]
+    pub fn remove_observer(&self, observer_id: tsify::Ts<ObserverId>) -> Result<bool, JsValue> {
+        let observer_id = from_ts(observer_id)?;
+        Ok(self.core.remove_observer(observer_id))
+    }
+
+    #[wasm_bindgen(unchecked_return_type = "CancelEffect[]")]
+    pub fn close(&self) -> Result<JsValue, JsValue> {
+        serde_wasm_bindgen::to_value(&self.core.close())
+            .map_err(|err| invalid_argument(err.to_string()))
+    }
+}
+
+struct JsGalleryObserver {
+    callback: Function,
+}
+
+impl Observer<GalleryState> for JsGalleryObserver {
+    fn on_snapshot(&self, snapshot: &Snapshot<GalleryState>) {
+        let gallery_snapshot = GallerySnapshot {
+            revision: snapshot.revision,
+            state: snapshot.state.clone(),
+            closed: snapshot.closed,
+        };
+        if let Ok(ts) = tsify::Ts::from_rust(&gallery_snapshot) {
+            let js_value: JsValue = ts.into();
+            if let Err(error) = self.callback.call1(&JsValue::NULL, &js_value) {
+                rethrow_later(error);
+            }
+        }
+    }
+}
+
+#[wasm_bindgen]
+pub struct GalleryApp {
+    core: GalleryClientCore,
+}
+
+#[wasm_bindgen]
+impl GalleryApp {
+    #[wasm_bindgen(constructor)]
+    pub fn new(config: tsify::Ts<SampleConfig>) -> Result<GalleryApp, JsValue> {
+        let config = from_ts(config)?;
+        let core = GalleryClientCore::new(config).map_err(gallery_error_to_js)?;
+        Ok(Self { core })
+    }
+
+    pub fn config(&self) -> Result<tsify::Ts<SampleConfig>, JsValue> {
+        to_ts(&self.core.config())
+    }
+
+    pub fn snapshot(&self) -> Result<tsify::Ts<GallerySnapshot>, JsValue> {
+        to_ts(&self.core.snapshot())
+    }
+
+    #[wasm_bindgen(js_name = navigationState)]
+    pub fn navigation_state(&self) -> Result<tsify::Ts<GalleryNavigationState>, JsValue> {
+        to_ts(&self.core.navigation_state())
+    }
+
+    pub fn dispatch(
+        &self,
+        event: tsify::Ts<GalleryEvent>,
+    ) -> Result<tsify::Ts<GalleryDispatchOutcome>, JsValue> {
+        let event = from_ts(event)?;
+        let outcome = self.core.dispatch(event).map_err(gallery_error_to_js)?;
+        to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = addObserver)]
+    pub fn add_observer(
+        &self,
+        #[wasm_bindgen(unchecked_param_type = "(snapshot: GallerySnapshot) => void")]
+        callback: Function,
+    ) -> Result<tsify::Ts<ObserverId>, JsValue> {
+        let observer_id = self.core.add_observer(JsGalleryObserver { callback });
         to_ts(&observer_id)
     }
 

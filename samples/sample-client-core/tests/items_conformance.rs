@@ -407,6 +407,7 @@ mod uniffi_facade {
             active_detail_effect_id: None,
             navigation: app.navigation_state(),
             tabs: sample_client_core::features::items::initial_tab_workspace(),
+            transition_gallery_requested: None,
         };
         let _ = EffectId {
             value: "unused".to_owned(),

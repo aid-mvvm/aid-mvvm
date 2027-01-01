@@ -58,6 +58,8 @@ pub struct ItemsState {
     pub active_detail_effect_id: Option<EffectId>,
     pub navigation: ItemsNavigationState,
     pub tabs: ItemsTabWorkspace,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub transition_gallery_requested: Option<bool>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Error))]

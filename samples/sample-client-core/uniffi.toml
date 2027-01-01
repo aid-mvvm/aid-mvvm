@@ -3,6 +3,8 @@
 [bindings.kotlin.rename]
 "SampleApp.close" = "close_screen"
 "ItemsApp.close" = "close_screen"
+"GalleryApp.close" = "close_screen"
 "ItemsError.InvalidConfig.message" = "detail"
 "SampleError.InvalidConfig.message" = "detail"
+"GalleryError.InvalidConfig.message" = "detail"
 "SampleError.Domain.message" = "detail"

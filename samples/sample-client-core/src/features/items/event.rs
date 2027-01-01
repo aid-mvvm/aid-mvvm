@@ -26,4 +26,5 @@ pub enum ItemsEvent {
     SelectNextTab,
     SelectPreviousTab,
     RestoreTabs { json: String },
+    OpenTransitionGallery,
 }

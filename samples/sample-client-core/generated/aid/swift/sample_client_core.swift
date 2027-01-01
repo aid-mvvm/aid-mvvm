@@ -580,6 +580,201 @@ fileprivate struct FfiConverterString: FfiConverter {
 
 
 
+public protocol GalleryAppProtocol: AnyObject, Sendable {
+    
+    func addObserver(observer: GalleryStateObserver)  -> ObserverId
+    
+    func close()  -> [CancelEffect]
+    
+    func config()  -> SampleConfig
+    
+    func dispatch(event: GalleryEvent) throws  -> GalleryDispatchOutcome
+    
+    func navigationState()  -> GalleryNavigationState
+    
+    func removeObserver(observerId: ObserverId)  -> Bool
+    
+    func snapshot()  -> GallerySnapshot
+    
+}
+open class GalleryApp: GalleryAppProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_sample_client_core_fn_clone_galleryapp(self.handle, $0) }
+    }
+public convenience init(config: SampleConfig)throws  {
+    let handle =
+        try rustCallWithError(FfiConverterTypeGalleryError_lift) {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_constructor_galleryapp_new(
+        FfiConverterTypeSampleConfig_lower(config),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_sample_client_core_fn_free_galleryapp(handle, $0) }
+    }
+
+    
+
+    
+open func addObserver(observer: GalleryStateObserver) -> ObserverId  {
+    return try!  FfiConverterTypeObserverId_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_add_observer(
+            self.uniffiCloneHandle(),
+        FfiConverterCallbackInterfaceGalleryStateObserver_lower(observer),uniffiCallStatus
+    )
+})
+}
+    
+open func close() -> [CancelEffect]  {
+    return try!  FfiConverterSequenceTypeCancelEffect.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_close(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func config() -> SampleConfig  {
+    return try!  FfiConverterTypeSampleConfig_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_config(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func dispatch(event: GalleryEvent)throws  -> GalleryDispatchOutcome  {
+    return try  FfiConverterTypeGalleryDispatchOutcome_lift(try rustCallWithError(FfiConverterTypeGalleryError_lift) {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_dispatch(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeGalleryEvent_lower(event),uniffiCallStatus
+    )
+})
+}
+    
+open func navigationState() -> GalleryNavigationState  {
+    return try!  FfiConverterTypeGalleryNavigationState_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_navigation_state(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+open func removeObserver(observerId: ObserverId) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_remove_observer(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeObserverId_lower(observerId),uniffiCallStatus
+    )
+})
+}
+    
+open func snapshot() -> GallerySnapshot  {
+    return try!  FfiConverterTypeGallerySnapshot_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_method_galleryapp_snapshot(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryApp: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = GalleryApp
+
+    public static func lift(_ handle: UInt64) throws -> GalleryApp {
+        return GalleryApp(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: GalleryApp) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryApp {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: GalleryApp, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryApp_lift(_ handle: UInt64) throws -> GalleryApp {
+    return try FfiConverterTypeGalleryApp.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryApp_lower(_ value: GalleryApp) -> UInt64 {
+    return FfiConverterTypeGalleryApp.lower(value)
+}
+
+
+
+
+
+
 public protocol ItemsAppProtocol: AnyObject, Sendable {
     
     func activeEffectIds()  -> [EffectId]
@@ -1393,6 +1588,452 @@ public func FfiConverterTypeCatalogItem_lift(_ buf: RustBuffer) throws -> Catalo
 }
 
 
+public struct GalleryDispatchOutcome: Equatable, Hashable {
+    public var snapshot: GallerySnapshot
+    public var effects: [GalleryEffect]
+    public var cancelledEffects: [CancelEffect]
+    public var ignored: Bool
+    public var queued: Bool
+    public var laterErrors: [GalleryError]
+    public var effectSchedules: [EffectMetadata]
+    public var priorityChanges: [EffectPriorityChange]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(snapshot: GallerySnapshot, effects: [GalleryEffect], cancelledEffects: [CancelEffect], ignored: Bool, queued: Bool, laterErrors: [GalleryError], effectSchedules: [EffectMetadata], priorityChanges: [EffectPriorityChange]) {
+        self.snapshot = snapshot
+        self.effects = effects
+        self.cancelledEffects = cancelledEffects
+        self.ignored = ignored
+        self.queued = queued
+        self.laterErrors = laterErrors
+        self.effectSchedules = effectSchedules
+        self.priorityChanges = priorityChanges
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryDispatchOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryDispatchOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryDispatchOutcome {
+        return
+            try GalleryDispatchOutcome(
+                snapshot: FfiConverterTypeGallerySnapshot.read(from: &buf), 
+                effects: FfiConverterSequenceTypeGalleryEffect.read(from: &buf), 
+                cancelledEffects: FfiConverterSequenceTypeCancelEffect.read(from: &buf), 
+                ignored: FfiConverterBool.read(from: &buf), 
+                queued: FfiConverterBool.read(from: &buf), 
+                laterErrors: FfiConverterSequenceTypeGalleryError.read(from: &buf), 
+                effectSchedules: FfiConverterSequenceTypeEffectMetadata.read(from: &buf), 
+                priorityChanges: FfiConverterSequenceTypeEffectPriorityChange.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryDispatchOutcome, into buf: inout [UInt8]) {
+        FfiConverterTypeGallerySnapshot.write(value.snapshot, into: &buf)
+        FfiConverterSequenceTypeGalleryEffect.write(value.effects, into: &buf)
+        FfiConverterSequenceTypeCancelEffect.write(value.cancelledEffects, into: &buf)
+        FfiConverterBool.write(value.ignored, into: &buf)
+        FfiConverterBool.write(value.queued, into: &buf)
+        FfiConverterSequenceTypeGalleryError.write(value.laterErrors, into: &buf)
+        FfiConverterSequenceTypeEffectMetadata.write(value.effectSchedules, into: &buf)
+        FfiConverterSequenceTypeEffectPriorityChange.write(value.priorityChanges, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryDispatchOutcome_lift(_ buf: RustBuffer) throws -> GalleryDispatchOutcome {
+    return try FfiConverterTypeGalleryDispatchOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryDispatchOutcome_lower(_ value: GalleryDispatchOutcome) -> RustBuffer {
+    return FfiConverterTypeGalleryDispatchOutcome.lower(value)
+}
+
+
+public struct GalleryDocumentTab: Equatable, Hashable {
+    public var id: TabId
+    public var title: String
+    public var pinned: Bool
+    public var navigation: GalleryNavigationState
+    public var outstandingEffects: [EffectId]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: TabId, title: String, pinned: Bool, navigation: GalleryNavigationState, outstandingEffects: [EffectId]) {
+        self.id = id
+        self.title = title
+        self.pinned = pinned
+        self.navigation = navigation
+        self.outstandingEffects = outstandingEffects
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryDocumentTab: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryDocumentTab: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryDocumentTab {
+        return
+            try GalleryDocumentTab(
+                id: FfiConverterTypeTabId.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                pinned: FfiConverterBool.read(from: &buf), 
+                navigation: FfiConverterTypeGalleryNavigationState.read(from: &buf), 
+                outstandingEffects: FfiConverterSequenceTypeEffectId.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryDocumentTab, into buf: inout [UInt8]) {
+        FfiConverterTypeTabId.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterBool.write(value.pinned, into: &buf)
+        FfiConverterTypeGalleryNavigationState.write(value.navigation, into: &buf)
+        FfiConverterSequenceTypeEffectId.write(value.outstandingEffects, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryDocumentTab_lift(_ buf: RustBuffer) throws -> GalleryDocumentTab {
+    return try FfiConverterTypeGalleryDocumentTab.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryDocumentTab_lower(_ value: GalleryDocumentTab) -> RustBuffer {
+    return FfiConverterTypeGalleryDocumentTab.lower(value)
+}
+
+
+public struct GalleryModalEntry: Equatable, Hashable {
+    public var stack: [GalleryRoute]
+    public var presentation: ModalPresentation
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(stack: [GalleryRoute], presentation: ModalPresentation) {
+        self.stack = stack
+        self.presentation = presentation
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryModalEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryModalEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryModalEntry {
+        return
+            try GalleryModalEntry(
+                stack: FfiConverterSequenceTypeGalleryRoute.read(from: &buf), 
+                presentation: FfiConverterTypeModalPresentation.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryModalEntry, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeGalleryRoute.write(value.stack, into: &buf)
+        FfiConverterTypeModalPresentation.write(value.presentation, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryModalEntry_lift(_ buf: RustBuffer) throws -> GalleryModalEntry {
+    return try FfiConverterTypeGalleryModalEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryModalEntry_lower(_ value: GalleryModalEntry) -> RustBuffer {
+    return FfiConverterTypeGalleryModalEntry.lower(value)
+}
+
+
+public struct GalleryNavigationState: Equatable, Hashable {
+    public var activeStack: [GalleryRoute]
+    public var modals: [GalleryModalEntry]
+    public var currentRoute: GalleryRoute
+    public var serializedCurrent: SerializedRoute
+    public var lastTransition: ResolvedNavigationTransition?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(activeStack: [GalleryRoute], modals: [GalleryModalEntry], currentRoute: GalleryRoute, serializedCurrent: SerializedRoute, lastTransition: ResolvedNavigationTransition?) {
+        self.activeStack = activeStack
+        self.modals = modals
+        self.currentRoute = currentRoute
+        self.serializedCurrent = serializedCurrent
+        self.lastTransition = lastTransition
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryNavigationState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryNavigationState: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryNavigationState {
+        return
+            try GalleryNavigationState(
+                activeStack: FfiConverterSequenceTypeGalleryRoute.read(from: &buf), 
+                modals: FfiConverterSequenceTypeGalleryModalEntry.read(from: &buf), 
+                currentRoute: FfiConverterTypeGalleryRoute.read(from: &buf), 
+                serializedCurrent: FfiConverterTypeSerializedRoute.read(from: &buf), 
+                lastTransition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryNavigationState, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeGalleryRoute.write(value.activeStack, into: &buf)
+        FfiConverterSequenceTypeGalleryModalEntry.write(value.modals, into: &buf)
+        FfiConverterTypeGalleryRoute.write(value.currentRoute, into: &buf)
+        FfiConverterTypeSerializedRoute.write(value.serializedCurrent, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.lastTransition, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryNavigationState_lift(_ buf: RustBuffer) throws -> GalleryNavigationState {
+    return try FfiConverterTypeGalleryNavigationState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryNavigationState_lower(_ value: GalleryNavigationState) -> RustBuffer {
+    return FfiConverterTypeGalleryNavigationState.lower(value)
+}
+
+
+public struct GallerySnapshot: Equatable, Hashable {
+    public var revision: UInt32
+    public var state: GalleryState
+    public var closed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(revision: UInt32, state: GalleryState, closed: Bool) {
+        self.revision = revision
+        self.state = state
+        self.closed = closed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GallerySnapshot: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGallerySnapshot: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GallerySnapshot {
+        return
+            try GallerySnapshot(
+                revision: FfiConverterUInt32.read(from: &buf), 
+                state: FfiConverterTypeGalleryState.read(from: &buf), 
+                closed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GallerySnapshot, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.revision, into: &buf)
+        FfiConverterTypeGalleryState.write(value.state, into: &buf)
+        FfiConverterBool.write(value.closed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGallerySnapshot_lift(_ buf: RustBuffer) throws -> GallerySnapshot {
+    return try FfiConverterTypeGallerySnapshot.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGallerySnapshot_lower(_ value: GallerySnapshot) -> RustBuffer {
+    return FfiConverterTypeGallerySnapshot.lower(value)
+}
+
+
+public struct GalleryState: Equatable, Hashable {
+    public var navigation: GalleryNavigationState
+    public var tabs: GalleryTabWorkspace
+    public var lastAction: GalleryLastAction?
+    public var customRegistered: Bool?
+    public var `open`: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(navigation: GalleryNavigationState, tabs: GalleryTabWorkspace, lastAction: GalleryLastAction?, customRegistered: Bool?, `open`: Bool) {
+        self.navigation = navigation
+        self.tabs = tabs
+        self.lastAction = lastAction
+        self.customRegistered = customRegistered
+        self.`open` = `open`
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryState: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryState {
+        return
+            try GalleryState(
+                navigation: FfiConverterTypeGalleryNavigationState.read(from: &buf), 
+                tabs: FfiConverterTypeGalleryTabWorkspace.read(from: &buf), 
+                lastAction: FfiConverterOptionTypeGalleryLastAction.read(from: &buf), 
+                customRegistered: FfiConverterOptionBool.read(from: &buf), 
+                open: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryState, into buf: inout [UInt8]) {
+        FfiConverterTypeGalleryNavigationState.write(value.navigation, into: &buf)
+        FfiConverterTypeGalleryTabWorkspace.write(value.tabs, into: &buf)
+        FfiConverterOptionTypeGalleryLastAction.write(value.lastAction, into: &buf)
+        FfiConverterOptionBool.write(value.customRegistered, into: &buf)
+        FfiConverterBool.write(value.`open`, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryState_lift(_ buf: RustBuffer) throws -> GalleryState {
+    return try FfiConverterTypeGalleryState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryState_lower(_ value: GalleryState) -> RustBuffer {
+    return FfiConverterTypeGalleryState.lower(value)
+}
+
+
+public struct GalleryTabWorkspace: Equatable, Hashable {
+    public var tabs: [GalleryDocumentTab]
+    public var activeTab: TabId?
+    public var lastTransition: ResolvedNavigationTransition?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(tabs: [GalleryDocumentTab], activeTab: TabId?, lastTransition: ResolvedNavigationTransition?) {
+        self.tabs = tabs
+        self.activeTab = activeTab
+        self.lastTransition = lastTransition
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GalleryTabWorkspace: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryTabWorkspace: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryTabWorkspace {
+        return
+            try GalleryTabWorkspace(
+                tabs: FfiConverterSequenceTypeGalleryDocumentTab.read(from: &buf), 
+                activeTab: FfiConverterOptionTypeTabId.read(from: &buf), 
+                lastTransition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GalleryTabWorkspace, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeGalleryDocumentTab.write(value.tabs, into: &buf)
+        FfiConverterOptionTypeTabId.write(value.activeTab, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.lastTransition, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryTabWorkspace_lift(_ buf: RustBuffer) throws -> GalleryTabWorkspace {
+    return try FfiConverterTypeGalleryTabWorkspace.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryTabWorkspace_lower(_ value: GalleryTabWorkspace) -> RustBuffer {
+    return FfiConverterTypeGalleryTabWorkspace.lower(value)
+}
+
+
 public struct ItemDetail: Equatable, Hashable {
     public var id: String
     public var title: String
@@ -1850,16 +2491,18 @@ public struct ItemsState: Equatable, Hashable {
     public var activeDetailEffectId: EffectId?
     public var navigation: ItemsNavigationState
     public var tabs: ItemsTabWorkspace
+    public var transitionGalleryRequested: Bool?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(list: ItemsListStatus, detail: ItemDetailStatus, activeListEffectId: EffectId?, activeDetailEffectId: EffectId?, navigation: ItemsNavigationState, tabs: ItemsTabWorkspace) {
+    public init(list: ItemsListStatus, detail: ItemDetailStatus, activeListEffectId: EffectId?, activeDetailEffectId: EffectId?, navigation: ItemsNavigationState, tabs: ItemsTabWorkspace, transitionGalleryRequested: Bool?) {
         self.list = list
         self.detail = detail
         self.activeListEffectId = activeListEffectId
         self.activeDetailEffectId = activeDetailEffectId
         self.navigation = navigation
         self.tabs = tabs
+        self.transitionGalleryRequested = transitionGalleryRequested
     }
 
     
@@ -1883,7 +2526,8 @@ public struct FfiConverterTypeItemsState: FfiConverterRustBuffer {
                 activeListEffectId: FfiConverterOptionTypeEffectId.read(from: &buf), 
                 activeDetailEffectId: FfiConverterOptionTypeEffectId.read(from: &buf), 
                 navigation: FfiConverterTypeItemsNavigationState.read(from: &buf), 
-                tabs: FfiConverterTypeItemsTabWorkspace.read(from: &buf)
+                tabs: FfiConverterTypeItemsTabWorkspace.read(from: &buf), 
+                transitionGalleryRequested: FfiConverterOptionBool.read(from: &buf)
         )
     }
 
@@ -1894,6 +2538,7 @@ public struct FfiConverterTypeItemsState: FfiConverterRustBuffer {
         FfiConverterOptionTypeEffectId.write(value.activeDetailEffectId, into: &buf)
         FfiConverterTypeItemsNavigationState.write(value.navigation, into: &buf)
         FfiConverterTypeItemsTabWorkspace.write(value.tabs, into: &buf)
+        FfiConverterOptionBool.write(value.transitionGalleryRequested, into: &buf)
     }
 }
 
@@ -2210,6 +2855,956 @@ public func FfiConverterTypeAppNavigationAction_lift(_ buf: RustBuffer) throws -
 
 
 
+/**
+ * The gallery is navigation-only in this pass, so it emits no effects.
+ * A single `Noop` variant keeps `GalleryDispatchOutcome` shaped like
+ * the items one without crossing UniFFI with an empty enum, which
+ * generates invalid Python bindings. The reducer never emits this
+ * variant, so `GalleryDispatchOutcome.effects` stays empty in practice.
+ */
+
+public enum GalleryEffect: Equatable, Hashable {
+    
+    case noop(effectId: EffectId
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension GalleryEffect: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryEffect: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryEffect
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryEffect {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .noop(effectId: try FfiConverterTypeEffectId.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: GalleryEffect, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .noop(effectId):
+            writeInt(&buf, Int32(1))
+            FfiConverterTypeEffectId.write(effectId, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryEffect_lift(_ buf: RustBuffer) throws -> GalleryEffect {
+    return try FfiConverterTypeGalleryEffect.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryEffect_lower(_ value: GalleryEffect) -> RustBuffer {
+    return FfiConverterTypeGalleryEffect.lower(value)
+}
+
+
+
+public 
+enum GalleryError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
+
+    
+    
+    case EmptyId
+    case InvalidConfig(message: String
+    )
+    case Core(source: CoreError
+    )
+    case Router(source: RouterError
+    )
+    case DeepLink(source: DeepLinkError
+    )
+
+    
+
+    
+
+    
+    public var errorDescription: String? {
+        String(reflecting: self)
+    }
+    
+}
+
+#if compiler(>=6)
+extension GalleryError: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryError: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryError
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryError {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+
+        
+
+        
+        case 1: return .EmptyId
+        case 2: return .InvalidConfig(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 3: return .Core(
+            source: try FfiConverterTypeCoreError.read(from: &buf)
+            )
+        case 4: return .Router(
+            source: try FfiConverterTypeRouterError.read(from: &buf)
+            )
+        case 5: return .DeepLink(
+            source: try FfiConverterTypeDeepLinkError.read(from: &buf)
+            )
+
+         default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: GalleryError, into buf: inout [UInt8]) {
+        switch value {
+
+        
+
+        
+        
+        case .EmptyId:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .InvalidConfig(message):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .Core(source):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeCoreError.write(source, into: &buf)
+            
+        
+        case let .Router(source):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeRouterError.write(source, into: &buf)
+            
+        
+        case let .DeepLink(source):
+            writeInt(&buf, Int32(5))
+            FfiConverterTypeDeepLinkError.write(source, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryError_lift(_ buf: RustBuffer) throws -> GalleryError {
+    return try FfiConverterTypeGalleryError.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryError_lower(_ value: GalleryError) -> RustBuffer {
+    return FfiConverterTypeGalleryError.lower(value)
+}
+
+
+
+public enum GalleryEvent: Equatable, Hashable {
+    
+    case openGallery
+    case closeGallery
+    case push(route: GalleryRoute
+    )
+    case pop
+    case back
+    case popToRoot
+    case slideLeading
+    case slideTrailing
+    case slideUp
+    case slideDown
+    case fade
+    case scale
+    case sheet
+    case fullScreen
+    case popover
+    case alert
+    case dismissModal
+    case dismissAllModals
+    case switchTab(tabId: TabId
+    )
+    case openDocumentTab
+    case closeDocumentTab(tabId: TabId
+    )
+    case reorderDocumentTab(tabId: TabId, toIndex: UInt32
+    )
+    case selectDocumentTab(tabId: TabId
+    )
+    case replace(route: GalleryRoute
+    )
+    case reset(root: GalleryRoute
+    )
+    case zoomWithSource
+    case zoomWithoutSource
+    case deepLink(url: String
+    )
+    case restore(json: String
+    )
+    case customRegistered
+    case customUnregistered
+    case perRouteOverride
+    case perCommandOverride
+    case returnToMenu
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension GalleryEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryEvent: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryEvent
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryEvent {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .openGallery
+        
+        case 2: return .closeGallery
+        
+        case 3: return .push(route: try FfiConverterTypeGalleryRoute.read(from: &buf)
+        )
+        
+        case 4: return .pop
+        
+        case 5: return .back
+        
+        case 6: return .popToRoot
+        
+        case 7: return .slideLeading
+        
+        case 8: return .slideTrailing
+        
+        case 9: return .slideUp
+        
+        case 10: return .slideDown
+        
+        case 11: return .fade
+        
+        case 12: return .scale
+        
+        case 13: return .sheet
+        
+        case 14: return .fullScreen
+        
+        case 15: return .popover
+        
+        case 16: return .alert
+        
+        case 17: return .dismissModal
+        
+        case 18: return .dismissAllModals
+        
+        case 19: return .switchTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        )
+        
+        case 20: return .openDocumentTab
+        
+        case 21: return .closeDocumentTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        )
+        
+        case 22: return .reorderDocumentTab(tabId: try FfiConverterTypeTabId.read(from: &buf), toIndex: try FfiConverterUInt32.read(from: &buf)
+        )
+        
+        case 23: return .selectDocumentTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        )
+        
+        case 24: return .replace(route: try FfiConverterTypeGalleryRoute.read(from: &buf)
+        )
+        
+        case 25: return .reset(root: try FfiConverterTypeGalleryRoute.read(from: &buf)
+        )
+        
+        case 26: return .zoomWithSource
+        
+        case 27: return .zoomWithoutSource
+        
+        case 28: return .deepLink(url: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 29: return .restore(json: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 30: return .customRegistered
+        
+        case 31: return .customUnregistered
+        
+        case 32: return .perRouteOverride
+        
+        case 33: return .perCommandOverride
+        
+        case 34: return .returnToMenu
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: GalleryEvent, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .openGallery:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .closeGallery:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .push(route):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeGalleryRoute.write(route, into: &buf)
+            
+        
+        case .pop:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .back:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .popToRoot:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .slideLeading:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .slideTrailing:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .slideUp:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .slideDown:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .fade:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .scale:
+            writeInt(&buf, Int32(12))
+        
+        
+        case .sheet:
+            writeInt(&buf, Int32(13))
+        
+        
+        case .fullScreen:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .popover:
+            writeInt(&buf, Int32(15))
+        
+        
+        case .alert:
+            writeInt(&buf, Int32(16))
+        
+        
+        case .dismissModal:
+            writeInt(&buf, Int32(17))
+        
+        
+        case .dismissAllModals:
+            writeInt(&buf, Int32(18))
+        
+        
+        case let .switchTab(tabId):
+            writeInt(&buf, Int32(19))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            
+        
+        case .openDocumentTab:
+            writeInt(&buf, Int32(20))
+        
+        
+        case let .closeDocumentTab(tabId):
+            writeInt(&buf, Int32(21))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            
+        
+        case let .reorderDocumentTab(tabId,toIndex):
+            writeInt(&buf, Int32(22))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            FfiConverterUInt32.write(toIndex, into: &buf)
+            
+        
+        case let .selectDocumentTab(tabId):
+            writeInt(&buf, Int32(23))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            
+        
+        case let .replace(route):
+            writeInt(&buf, Int32(24))
+            FfiConverterTypeGalleryRoute.write(route, into: &buf)
+            
+        
+        case let .reset(root):
+            writeInt(&buf, Int32(25))
+            FfiConverterTypeGalleryRoute.write(root, into: &buf)
+            
+        
+        case .zoomWithSource:
+            writeInt(&buf, Int32(26))
+        
+        
+        case .zoomWithoutSource:
+            writeInt(&buf, Int32(27))
+        
+        
+        case let .deepLink(url):
+            writeInt(&buf, Int32(28))
+            FfiConverterString.write(url, into: &buf)
+            
+        
+        case let .restore(json):
+            writeInt(&buf, Int32(29))
+            FfiConverterString.write(json, into: &buf)
+            
+        
+        case .customRegistered:
+            writeInt(&buf, Int32(30))
+        
+        
+        case .customUnregistered:
+            writeInt(&buf, Int32(31))
+        
+        
+        case .perRouteOverride:
+            writeInt(&buf, Int32(32))
+        
+        
+        case .perCommandOverride:
+            writeInt(&buf, Int32(33))
+        
+        
+        case .returnToMenu:
+            writeInt(&buf, Int32(34))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryEvent_lift(_ buf: RustBuffer) throws -> GalleryEvent {
+    return try FfiConverterTypeGalleryEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryEvent_lower(_ value: GalleryEvent) -> RustBuffer {
+    return FfiConverterTypeGalleryEvent.lower(value)
+}
+
+
+
+
+public enum GalleryLastAction: Equatable, Hashable {
+    
+    case openGallery
+    case closeGallery
+    case push
+    case pop
+    case back
+    case popToRoot
+    case slideLeading
+    case slideTrailing
+    case slideUp
+    case slideDown
+    case fade
+    case scale
+    case sheet
+    case fullScreen
+    case popover
+    case alert
+    case dismissModal
+    case dismissAllModals
+    case switchTab
+    case openDocumentTab
+    case closeDocumentTab
+    case reorderDocumentTab
+    case selectDocumentTab
+    case replace
+    case reset
+    case zoomWithSource
+    case zoomWithoutSource
+    case deepLink
+    case restore
+    case customRegistered
+    case customUnregistered
+    case perRouteOverride
+    case perCommandOverride
+    case returnToMenu
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension GalleryLastAction: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryLastAction: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryLastAction
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryLastAction {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .openGallery
+        
+        case 2: return .closeGallery
+        
+        case 3: return .push
+        
+        case 4: return .pop
+        
+        case 5: return .back
+        
+        case 6: return .popToRoot
+        
+        case 7: return .slideLeading
+        
+        case 8: return .slideTrailing
+        
+        case 9: return .slideUp
+        
+        case 10: return .slideDown
+        
+        case 11: return .fade
+        
+        case 12: return .scale
+        
+        case 13: return .sheet
+        
+        case 14: return .fullScreen
+        
+        case 15: return .popover
+        
+        case 16: return .alert
+        
+        case 17: return .dismissModal
+        
+        case 18: return .dismissAllModals
+        
+        case 19: return .switchTab
+        
+        case 20: return .openDocumentTab
+        
+        case 21: return .closeDocumentTab
+        
+        case 22: return .reorderDocumentTab
+        
+        case 23: return .selectDocumentTab
+        
+        case 24: return .replace
+        
+        case 25: return .reset
+        
+        case 26: return .zoomWithSource
+        
+        case 27: return .zoomWithoutSource
+        
+        case 28: return .deepLink
+        
+        case 29: return .restore
+        
+        case 30: return .customRegistered
+        
+        case 31: return .customUnregistered
+        
+        case 32: return .perRouteOverride
+        
+        case 33: return .perCommandOverride
+        
+        case 34: return .returnToMenu
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: GalleryLastAction, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .openGallery:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .closeGallery:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .push:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .pop:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .back:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .popToRoot:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .slideLeading:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .slideTrailing:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .slideUp:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .slideDown:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .fade:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .scale:
+            writeInt(&buf, Int32(12))
+        
+        
+        case .sheet:
+            writeInt(&buf, Int32(13))
+        
+        
+        case .fullScreen:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .popover:
+            writeInt(&buf, Int32(15))
+        
+        
+        case .alert:
+            writeInt(&buf, Int32(16))
+        
+        
+        case .dismissModal:
+            writeInt(&buf, Int32(17))
+        
+        
+        case .dismissAllModals:
+            writeInt(&buf, Int32(18))
+        
+        
+        case .switchTab:
+            writeInt(&buf, Int32(19))
+        
+        
+        case .openDocumentTab:
+            writeInt(&buf, Int32(20))
+        
+        
+        case .closeDocumentTab:
+            writeInt(&buf, Int32(21))
+        
+        
+        case .reorderDocumentTab:
+            writeInt(&buf, Int32(22))
+        
+        
+        case .selectDocumentTab:
+            writeInt(&buf, Int32(23))
+        
+        
+        case .replace:
+            writeInt(&buf, Int32(24))
+        
+        
+        case .reset:
+            writeInt(&buf, Int32(25))
+        
+        
+        case .zoomWithSource:
+            writeInt(&buf, Int32(26))
+        
+        
+        case .zoomWithoutSource:
+            writeInt(&buf, Int32(27))
+        
+        
+        case .deepLink:
+            writeInt(&buf, Int32(28))
+        
+        
+        case .restore:
+            writeInt(&buf, Int32(29))
+        
+        
+        case .customRegistered:
+            writeInt(&buf, Int32(30))
+        
+        
+        case .customUnregistered:
+            writeInt(&buf, Int32(31))
+        
+        
+        case .perRouteOverride:
+            writeInt(&buf, Int32(32))
+        
+        
+        case .perCommandOverride:
+            writeInt(&buf, Int32(33))
+        
+        
+        case .returnToMenu:
+            writeInt(&buf, Int32(34))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryLastAction_lift(_ buf: RustBuffer) throws -> GalleryLastAction {
+    return try FfiConverterTypeGalleryLastAction.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryLastAction_lower(_ value: GalleryLastAction) -> RustBuffer {
+    return FfiConverterTypeGalleryLastAction.lower(value)
+}
+
+
+
+
+public enum GalleryRoute: Equatable, Hashable {
+    
+    case menu
+    case detail(id: String
+    )
+    case slideDemo(direction: SlideDirection
+    )
+    case fadeDemo
+    case scaleDemo
+    case zoomDemo(withSource: Bool
+    )
+    case sheetDemo
+    case fullScreenDemo
+    case popoverDemo
+    case alertDemo
+    case tabsDemo
+    case documentTabsDemo
+    case customDemo(registered: Bool
+    )
+    case overrideDemo
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension GalleryRoute: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGalleryRoute: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryRoute
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GalleryRoute {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .menu
+        
+        case 2: return .detail(id: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 3: return .slideDemo(direction: try FfiConverterTypeSlideDirection.read(from: &buf)
+        )
+        
+        case 4: return .fadeDemo
+        
+        case 5: return .scaleDemo
+        
+        case 6: return .zoomDemo(withSource: try FfiConverterBool.read(from: &buf)
+        )
+        
+        case 7: return .sheetDemo
+        
+        case 8: return .fullScreenDemo
+        
+        case 9: return .popoverDemo
+        
+        case 10: return .alertDemo
+        
+        case 11: return .tabsDemo
+        
+        case 12: return .documentTabsDemo
+        
+        case 13: return .customDemo(registered: try FfiConverterBool.read(from: &buf)
+        )
+        
+        case 14: return .overrideDemo
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: GalleryRoute, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .menu:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .detail(id):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(id, into: &buf)
+            
+        
+        case let .slideDemo(direction):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeSlideDirection.write(direction, into: &buf)
+            
+        
+        case .fadeDemo:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .scaleDemo:
+            writeInt(&buf, Int32(5))
+        
+        
+        case let .zoomDemo(withSource):
+            writeInt(&buf, Int32(6))
+            FfiConverterBool.write(withSource, into: &buf)
+            
+        
+        case .sheetDemo:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .fullScreenDemo:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .popoverDemo:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .alertDemo:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .tabsDemo:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .documentTabsDemo:
+            writeInt(&buf, Int32(12))
+        
+        
+        case let .customDemo(registered):
+            writeInt(&buf, Int32(13))
+            FfiConverterBool.write(registered, into: &buf)
+            
+        
+        case .overrideDemo:
+            writeInt(&buf, Int32(14))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGalleryRoute_lift(_ buf: RustBuffer) throws -> GalleryRoute {
+    return try FfiConverterTypeGalleryRoute.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeGalleryRoute_lower(_ value: GalleryRoute) -> RustBuffer {
+    return FfiConverterTypeGalleryRoute.lower(value)
+}
+
+
+
 
 public enum ItemDetailStatus: Equatable, Hashable {
     
@@ -2519,6 +4114,7 @@ public enum ItemsEvent: Equatable, Hashable {
     case selectPreviousTab
     case restoreTabs(json: String
     )
+    case openTransitionGallery
 
 
 
@@ -2586,6 +4182,8 @@ public struct FfiConverterTypeItemsEvent: FfiConverterRustBuffer {
         
         case 17: return .restoreTabs(json: try FfiConverterString.read(from: &buf)
         )
+        
+        case 18: return .openTransitionGallery
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2677,6 +4275,10 @@ public struct FfiConverterTypeItemsEvent: FfiConverterRustBuffer {
             writeInt(&buf, Int32(17))
             FfiConverterString.write(json, into: &buf)
             
+        
+        case .openTransitionGallery:
+            writeInt(&buf, Int32(18))
+        
         }
     }
 }
@@ -3507,6 +5109,143 @@ public func FfiConverterCallbackInterfaceAppStateObserver_lift(_ handle: UInt64)
 
 
 
+public protocol GalleryStateObserver: AnyObject, Sendable {
+    
+    func onSnapshot(snapshot: GallerySnapshot) 
+    
+}
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceGalleryStateObserver {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceGalleryStateObserver = UniffiVTableCallbackInterfaceGalleryStateObserver(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterCallbackInterfaceGalleryStateObserver.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface GalleryStateObserver: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterCallbackInterfaceGalleryStateObserver.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface GalleryStateObserver: handle missing in uniffiClone")
+            }
+        },
+        onSnapshot: { (
+            uniffiHandle: UInt64,
+            snapshot: RustBuffer,
+            uniffiOutReturn: UnsafeMutableRawPointer,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            nonisolated(unsafe) let snapshot = snapshot
+
+            let makeCall: @Sendable () throws -> () = {
+                () throws -> () in
+                guard let uniffiObj = try? FfiConverterCallbackInterfaceGalleryStateObserver.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onSnapshot(
+                     snapshot: try FfiConverterTypeGallerySnapshot_lift(snapshot)
+                )
+            }
+
+            
+            let writeReturn = { () }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceGalleryStateObserver> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceGalleryStateObserver>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitGalleryStateObserver() {
+    uniffi_sample_client_core_fn_init_callback_vtable_gallerystateobserver(UniffiCallbackInterfaceGalleryStateObserver.vtablePtr)
+}
+
+// FfiConverter protocol for callback interfaces
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterCallbackInterfaceGalleryStateObserver {
+    fileprivate static let handleMap = UniffiHandleMap<GalleryStateObserver>()
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+extension FfiConverterCallbackInterfaceGalleryStateObserver : FfiConverter {
+    typealias SwiftType = GalleryStateObserver
+    typealias FfiType = UInt64
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lift(_ handle: UInt64) throws -> SwiftType {
+        try handleMap.get(handle: handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func lower(_ v: SwiftType) -> UInt64 {
+        return handleMap.insert(obj: v)
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public static func write(_ v: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(v))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterCallbackInterfaceGalleryStateObserver_lift(_ handle: UInt64) throws -> GalleryStateObserver {
+    return try FfiConverterCallbackInterfaceGalleryStateObserver.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterCallbackInterfaceGalleryStateObserver_lower(_ v: GalleryStateObserver) -> UInt64 {
+    return FfiConverterCallbackInterfaceGalleryStateObserver.lower(v)
+}
+
+
+
+
 public protocol ItemsStateObserver: AnyObject, Sendable {
     
     func onSnapshot(snapshot: ItemsSnapshot) 
@@ -3644,6 +5383,30 @@ public func FfiConverterCallbackInterfaceItemsStateObserver_lift(_ handle: UInt6
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionBool: FfiConverterRustBuffer {
+    typealias SwiftType = Bool?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterBool.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterBool.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -3732,6 +5495,30 @@ fileprivate struct FfiConverterOptionTypeTabId: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeTabId.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeGalleryLastAction: FfiConverterRustBuffer {
+    typealias SwiftType = GalleryLastAction?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeGalleryLastAction.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeGalleryLastAction.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -3915,6 +5702,56 @@ fileprivate struct FfiConverterSequenceTypeCatalogItem: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeGalleryDocumentTab: FfiConverterRustBuffer {
+    typealias SwiftType = [GalleryDocumentTab]
+
+    public static func write(_ value: [GalleryDocumentTab], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGalleryDocumentTab.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GalleryDocumentTab] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GalleryDocumentTab]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGalleryDocumentTab.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeGalleryModalEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [GalleryModalEntry]
+
+    public static func write(_ value: [GalleryModalEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGalleryModalEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GalleryModalEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GalleryModalEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGalleryModalEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeItemSummary: FfiConverterRustBuffer {
     typealias SwiftType = [ItemSummary]
 
@@ -3982,6 +5819,81 @@ fileprivate struct FfiConverterSequenceTypeItemsModalEntry: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeItemsModalEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeGalleryEffect: FfiConverterRustBuffer {
+    typealias SwiftType = [GalleryEffect]
+
+    public static func write(_ value: [GalleryEffect], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGalleryEffect.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GalleryEffect] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GalleryEffect]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGalleryEffect.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeGalleryError: FfiConverterRustBuffer {
+    typealias SwiftType = [GalleryError]
+
+    public static func write(_ value: [GalleryError], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGalleryError.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GalleryError] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GalleryError]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGalleryError.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeGalleryRoute: FfiConverterRustBuffer {
+    typealias SwiftType = [GalleryRoute]
+
+    public static func write(_ value: [GalleryRoute], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGalleryRoute.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GalleryRoute] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GalleryRoute]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGalleryRoute.read(from: &buf))
         }
         return seq
     }
@@ -4175,6 +6087,27 @@ private let initializationResult: InitializationResult = {
     if (uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() != 2581) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_add_observer() != 18665) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_close() != 538) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_config() != 48192) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_dispatch() != 2742) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_navigation_state() != 22359) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_remove_observer() != 2834) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_method_galleryapp_snapshot() != 3822) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids() != 56391) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -4241,6 +6174,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_sample_client_core_checksum_method_sampleapp_submit_effect_result() != 54799) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_sample_client_core_checksum_constructor_galleryapp_new() != 53454) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_sample_client_core_checksum_constructor_itemsapp_new() != 31315) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -4250,11 +6186,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_sample_client_core_checksum_method_appstateobserver_on_snapshot() != 9068) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_sample_client_core_checksum_method_gallerystateobserver_on_snapshot() != 4138) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_sample_client_core_checksum_method_itemsstateobserver_on_snapshot() != 3829) {
         return InitializationResult.apiChecksumMismatch
     }
 
     uniffiCallbackInitAppStateObserver()
+    uniffiCallbackInitGalleryStateObserver()
     uniffiCallbackInitItemsStateObserver()
     uniffiEnsureAidMvvmCoreInitialized()
     uniffiEnsureAidMvvmRouterInitialized()
