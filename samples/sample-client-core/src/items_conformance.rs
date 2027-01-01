@@ -245,6 +245,69 @@ fn expected_from_actual(actual: ActualOutcome) -> ItemsExpectedOutcome {
     }
 }
 
+pub(crate) struct ItemsRecorder {
+    core: ItemsClientCore,
+    saved: Option<String>,
+    steps: Vec<Value>,
+    initial_state: ItemsState,
+    initial_navigation: ItemsNavigationState,
+}
+
+impl ItemsRecorder {
+    pub(crate) fn new() -> Result<Self, String> {
+        let core = ItemsClientCore::new(default_config())
+            .map_err(|e| format!("failed to construct ItemsClientCore: {e}"))?;
+        let snapshot = core.snapshot();
+        let initial_navigation = core.navigation_state();
+        Ok(Self {
+            core,
+            saved: None,
+            steps: Vec::new(),
+            initial_state: snapshot.state.clone(),
+            initial_navigation,
+        })
+    }
+
+    pub(crate) fn push(
+        &mut self,
+        label: &str,
+        input: ItemsConformanceInput,
+    ) -> Result<Value, String> {
+        let actual = execute_step(&self.core, &input, &mut self.saved)?;
+        let expected = expected_from_actual(actual);
+        let expected_json = serde_json::to_value(&expected)
+            .map_err(|e| format!("failed to serialize expected outcome: {e}"))?;
+        let step = serde_json::json!({
+            "label": label,
+            "input": input,
+            "expected": expected_json,
+        });
+        self.steps.push(step);
+        Ok(expected_json)
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.steps.len()
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn state(&self) -> crate::ItemsState {
+        self.core.snapshot().state
+    }
+
+    pub(crate) fn into_document(self) -> Result<Value, String> {
+        Ok(serde_json::json!({
+            "schema_version": 1,
+            "name": "demo_tour",
+            "description": "A shared guided tour of the items sample, covering loading, navigation, modals, deep links, errors, stale results, and desktop document tabs.",
+            "config": default_config(),
+            "initial_state": self.initial_state,
+            "initial_navigation": self.initial_navigation,
+            "steps": self.steps,
+        }))
+    }
+}
+
 pub fn record(
     config: Option<SampleConfig>,
     inputs: &[ItemsConformanceInput],
