@@ -416,6 +416,19 @@ if (Symbol.dispose) SampleApp.prototype[Symbol.dispose] = SampleApp.prototype.fr
 exports.SampleApp = SampleApp;
 
 /**
+ * @param {ApiRequest} request
+ * @returns {ApiResponse}
+ */
+function bundledHierarchyResponse(request) {
+    const ret = wasm.bundledHierarchyResponse(request);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return takeFromExternrefTable0(ret[0]);
+}
+exports.bundledHierarchyResponse = bundledHierarchyResponse;
+
+/**
  * @param {SerializedReconstructedStack} stack
  * @returns {any}
  */

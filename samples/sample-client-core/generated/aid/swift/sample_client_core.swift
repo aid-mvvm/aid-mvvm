@@ -1588,6 +1588,68 @@ public func FfiConverterTypeCatalogItem_lift(_ buf: RustBuffer) throws -> Catalo
 }
 
 
+public struct CollectionSummary: Equatable, Hashable {
+    public var id: String
+    public var title: String
+    public var subtitle: String
+    public var itemCount: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, title: String, subtitle: String, itemCount: UInt32) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.itemCount = itemCount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CollectionSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCollectionSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CollectionSummary {
+        return
+            try CollectionSummary(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                subtitle: FfiConverterString.read(from: &buf), 
+                itemCount: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CollectionSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.subtitle, into: &buf)
+        FfiConverterUInt32.write(value.itemCount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCollectionSummary_lift(_ buf: RustBuffer) throws -> CollectionSummary {
+    return try FfiConverterTypeCollectionSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeCollectionSummary_lower(_ value: CollectionSummary) -> RustBuffer {
+    return FfiConverterTypeCollectionSummary.lower(value)
+}
+
+
 public struct GalleryDispatchOutcome: Equatable, Hashable {
     public var snapshot: GallerySnapshot
     public var effects: [GalleryEffect]
@@ -2239,16 +2301,18 @@ public struct ItemsDocumentTab: Equatable, Hashable {
     public var navigation: ItemsNavigationState
     public var outstandingEffects: [EffectId]
     public var detail: ItemDetailStatus
+    public var screenEntries: [ScreenEntryState]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: TabId, title: String, pinned: Bool, navigation: ItemsNavigationState, outstandingEffects: [EffectId], detail: ItemDetailStatus) {
+    public init(id: TabId, title: String, pinned: Bool, navigation: ItemsNavigationState, outstandingEffects: [EffectId], detail: ItemDetailStatus, screenEntries: [ScreenEntryState]) {
         self.id = id
         self.title = title
         self.pinned = pinned
         self.navigation = navigation
         self.outstandingEffects = outstandingEffects
         self.detail = detail
+        self.screenEntries = screenEntries
     }
 
     
@@ -2272,7 +2336,8 @@ public struct FfiConverterTypeItemsDocumentTab: FfiConverterRustBuffer {
                 pinned: FfiConverterBool.read(from: &buf), 
                 navigation: FfiConverterTypeItemsNavigationState.read(from: &buf), 
                 outstandingEffects: FfiConverterSequenceTypeEffectId.read(from: &buf), 
-                detail: FfiConverterTypeItemDetailStatus.read(from: &buf)
+                detail: FfiConverterTypeItemDetailStatus.read(from: &buf), 
+                screenEntries: FfiConverterSequenceTypeScreenEntryState.read(from: &buf)
         )
     }
 
@@ -2283,6 +2348,7 @@ public struct FfiConverterTypeItemsDocumentTab: FfiConverterRustBuffer {
         FfiConverterTypeItemsNavigationState.write(value.navigation, into: &buf)
         FfiConverterSequenceTypeEffectId.write(value.outstandingEffects, into: &buf)
         FfiConverterTypeItemDetailStatus.write(value.detail, into: &buf)
+        FfiConverterSequenceTypeScreenEntryState.write(value.screenEntries, into: &buf)
     }
 }
 
@@ -2491,17 +2557,19 @@ public struct ItemsState: Equatable, Hashable {
     public var activeDetailEffectId: EffectId?
     public var navigation: ItemsNavigationState
     public var tabs: ItemsTabWorkspace
+    public var screenEntries: [ScreenEntryState]
     public var transitionGalleryRequested: Bool?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(list: ItemsListStatus, detail: ItemDetailStatus, activeListEffectId: EffectId?, activeDetailEffectId: EffectId?, navigation: ItemsNavigationState, tabs: ItemsTabWorkspace, transitionGalleryRequested: Bool?) {
+    public init(list: ItemsListStatus, detail: ItemDetailStatus, activeListEffectId: EffectId?, activeDetailEffectId: EffectId?, navigation: ItemsNavigationState, tabs: ItemsTabWorkspace, screenEntries: [ScreenEntryState], transitionGalleryRequested: Bool?) {
         self.list = list
         self.detail = detail
         self.activeListEffectId = activeListEffectId
         self.activeDetailEffectId = activeDetailEffectId
         self.navigation = navigation
         self.tabs = tabs
+        self.screenEntries = screenEntries
         self.transitionGalleryRequested = transitionGalleryRequested
     }
 
@@ -2527,6 +2595,7 @@ public struct FfiConverterTypeItemsState: FfiConverterRustBuffer {
                 activeDetailEffectId: FfiConverterOptionTypeEffectId.read(from: &buf), 
                 navigation: FfiConverterTypeItemsNavigationState.read(from: &buf), 
                 tabs: FfiConverterTypeItemsTabWorkspace.read(from: &buf), 
+                screenEntries: FfiConverterSequenceTypeScreenEntryState.read(from: &buf), 
                 transitionGalleryRequested: FfiConverterOptionBool.read(from: &buf)
         )
     }
@@ -2538,6 +2607,7 @@ public struct FfiConverterTypeItemsState: FfiConverterRustBuffer {
         FfiConverterOptionTypeEffectId.write(value.activeDetailEffectId, into: &buf)
         FfiConverterTypeItemsNavigationState.write(value.navigation, into: &buf)
         FfiConverterTypeItemsTabWorkspace.write(value.tabs, into: &buf)
+        FfiConverterSequenceTypeScreenEntryState.write(value.screenEntries, into: &buf)
         FfiConverterOptionBool.write(value.transitionGalleryRequested, into: &buf)
     }
 }
@@ -2741,6 +2811,188 @@ public func FfiConverterTypeSampleState_lift(_ buf: RustBuffer) throws -> Sample
 #endif
 @Sendable public func FfiConverterTypeSampleState_lower(_ value: SampleState) -> RustBuffer {
     return FfiConverterTypeSampleState.lower(value)
+}
+
+
+public struct ScreenEntryState: Equatable, Hashable {
+    public var screenId: ScreenId
+    public var route: ItemsRoute
+    public var status: ScreenLoadStatus
+    public var activeEffectId: EffectId?
+    public var activeSchedule: EffectSchedule?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(screenId: ScreenId, route: ItemsRoute, status: ScreenLoadStatus, activeEffectId: EffectId?, activeSchedule: EffectSchedule?) {
+        self.screenId = screenId
+        self.route = route
+        self.status = status
+        self.activeEffectId = activeEffectId
+        self.activeSchedule = activeSchedule
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ScreenEntryState: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeScreenEntryState: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ScreenEntryState {
+        return
+            try ScreenEntryState(
+                screenId: FfiConverterTypeScreenId.read(from: &buf), 
+                route: FfiConverterTypeItemsRoute.read(from: &buf), 
+                status: FfiConverterTypeScreenLoadStatus.read(from: &buf), 
+                activeEffectId: FfiConverterOptionTypeEffectId.read(from: &buf), 
+                activeSchedule: FfiConverterOptionTypeEffectSchedule.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ScreenEntryState, into buf: inout [UInt8]) {
+        FfiConverterTypeScreenId.write(value.screenId, into: &buf)
+        FfiConverterTypeItemsRoute.write(value.route, into: &buf)
+        FfiConverterTypeScreenLoadStatus.write(value.status, into: &buf)
+        FfiConverterOptionTypeEffectId.write(value.activeEffectId, into: &buf)
+        FfiConverterOptionTypeEffectSchedule.write(value.activeSchedule, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScreenEntryState_lift(_ buf: RustBuffer) throws -> ScreenEntryState {
+    return try FfiConverterTypeScreenEntryState.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeScreenEntryState_lower(_ value: ScreenEntryState) -> RustBuffer {
+    return FfiConverterTypeScreenEntryState.lower(value)
+}
+
+
+public struct SubDetail: Equatable, Hashable {
+    public var id: String
+    public var title: String
+    public var body: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, title: String, body: String) {
+        self.id = id
+        self.title = title
+        self.body = body
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SubDetail: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSubDetail: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SubDetail {
+        return
+            try SubDetail(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SubDetail, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSubDetail_lift(_ buf: RustBuffer) throws -> SubDetail {
+    return try FfiConverterTypeSubDetail.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSubDetail_lower(_ value: SubDetail) -> RustBuffer {
+    return FfiConverterTypeSubDetail.lower(value)
+}
+
+
+public struct SubDetailSummary: Equatable, Hashable {
+    public var id: String
+    public var title: String
+    public var summary: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, title: String, summary: String) {
+        self.id = id
+        self.title = title
+        self.summary = summary
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SubDetailSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSubDetailSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SubDetailSummary {
+        return
+            try SubDetailSummary(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SubDetailSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSubDetailSummary_lift(_ buf: RustBuffer) throws -> SubDetailSummary {
+    return try FfiConverterTypeSubDetailSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSubDetailSummary_lower(_ value: SubDetailSummary) -> RustBuffer {
+    return FfiConverterTypeSubDetailSummary.lower(value)
 }
 
 
@@ -3902,6 +4154,8 @@ public enum ItemsEffect: Equatable, Hashable {
     )
     case fetchDetail(effectId: EffectId, itemId: String, request: ApiRequest
     )
+    case loadScreen(effectId: EffectId, screenId: ScreenId, route: ItemsRoute, request: ApiRequest, schedule: EffectSchedule
+    )
 
 
 
@@ -3929,6 +4183,9 @@ public struct FfiConverterTypeItemsEffect: FfiConverterRustBuffer {
         case 2: return .fetchDetail(effectId: try FfiConverterTypeEffectId.read(from: &buf), itemId: try FfiConverterString.read(from: &buf), request: try FfiConverterTypeApiRequest.read(from: &buf)
         )
         
+        case 3: return .loadScreen(effectId: try FfiConverterTypeEffectId.read(from: &buf), screenId: try FfiConverterTypeScreenId.read(from: &buf), route: try FfiConverterTypeItemsRoute.read(from: &buf), request: try FfiConverterTypeApiRequest.read(from: &buf), schedule: try FfiConverterTypeEffectSchedule.read(from: &buf)
+        )
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -3948,6 +4205,15 @@ public struct FfiConverterTypeItemsEffect: FfiConverterRustBuffer {
             FfiConverterTypeEffectId.write(effectId, into: &buf)
             FfiConverterString.write(itemId, into: &buf)
             FfiConverterTypeApiRequest.write(request, into: &buf)
+            
+        
+        case let .loadScreen(effectId,screenId,route,request,schedule):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeEffectId.write(effectId, into: &buf)
+            FfiConverterTypeScreenId.write(screenId, into: &buf)
+            FfiConverterTypeItemsRoute.write(route, into: &buf)
+            FfiConverterTypeApiRequest.write(request, into: &buf)
+            FfiConverterTypeEffectSchedule.write(schedule, into: &buf)
             
         }
     }
@@ -4102,6 +4368,8 @@ public enum ItemsEvent: Equatable, Hashable {
     case back
     case openDeepLink(url: String
     )
+    case replaceDeepLink(url: String
+    )
     case selectTab(tabId: TabId
     )
     case closeTab(tabId: TabId
@@ -4115,6 +4383,21 @@ public enum ItemsEvent: Equatable, Hashable {
     case restoreTabs(json: String
     )
     case openTransitionGallery
+    case openCollections
+    case openCollection(collectionId: String
+    )
+    case openCollectionItem(collectionId: String, itemId: String
+    )
+    case openCollectionItemDetail(collectionId: String, itemId: String, detailId: String
+    )
+    case screenLoaded(screenId: ScreenId, content: ScreenContent
+    )
+    case screenEmpty(screenId: ScreenId
+    )
+    case screenLoadFailed(screenId: ScreenId, message: String
+    )
+    case retryScreen(screenId: ScreenId
+    )
 
 
 
@@ -4164,26 +4447,52 @@ public struct FfiConverterTypeItemsEvent: FfiConverterRustBuffer {
         case 10: return .openDeepLink(url: try FfiConverterString.read(from: &buf)
         )
         
-        case 11: return .selectTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        case 11: return .replaceDeepLink(url: try FfiConverterString.read(from: &buf)
         )
         
-        case 12: return .closeTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        case 12: return .selectTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
         )
         
-        case 13: return .closeOtherTabs(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        case 13: return .closeTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
         )
         
-        case 14: return .reorderTab(tabId: try FfiConverterTypeTabId.read(from: &buf), toIndex: try FfiConverterUInt32.read(from: &buf)
+        case 14: return .closeOtherTabs(tabId: try FfiConverterTypeTabId.read(from: &buf)
         )
         
-        case 15: return .selectNextTab
-        
-        case 16: return .selectPreviousTab
-        
-        case 17: return .restoreTabs(json: try FfiConverterString.read(from: &buf)
+        case 15: return .reorderTab(tabId: try FfiConverterTypeTabId.read(from: &buf), toIndex: try FfiConverterUInt32.read(from: &buf)
         )
         
-        case 18: return .openTransitionGallery
+        case 16: return .selectNextTab
+        
+        case 17: return .selectPreviousTab
+        
+        case 18: return .restoreTabs(json: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 19: return .openTransitionGallery
+        
+        case 20: return .openCollections
+        
+        case 21: return .openCollection(collectionId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 22: return .openCollectionItem(collectionId: try FfiConverterString.read(from: &buf), itemId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 23: return .openCollectionItemDetail(collectionId: try FfiConverterString.read(from: &buf), itemId: try FfiConverterString.read(from: &buf), detailId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 24: return .screenLoaded(screenId: try FfiConverterTypeScreenId.read(from: &buf), content: try FfiConverterTypeScreenContent.read(from: &buf)
+        )
+        
+        case 25: return .screenEmpty(screenId: try FfiConverterTypeScreenId.read(from: &buf)
+        )
+        
+        case 26: return .screenLoadFailed(screenId: try FfiConverterTypeScreenId.read(from: &buf), message: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 27: return .retryScreen(screenId: try FfiConverterTypeScreenId.read(from: &buf)
+        )
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -4242,43 +4551,92 @@ public struct FfiConverterTypeItemsEvent: FfiConverterRustBuffer {
             FfiConverterString.write(url, into: &buf)
             
         
-        case let .selectTab(tabId):
+        case let .replaceDeepLink(url):
             writeInt(&buf, Int32(11))
-            FfiConverterTypeTabId.write(tabId, into: &buf)
+            FfiConverterString.write(url, into: &buf)
             
         
-        case let .closeTab(tabId):
+        case let .selectTab(tabId):
             writeInt(&buf, Int32(12))
             FfiConverterTypeTabId.write(tabId, into: &buf)
             
         
-        case let .closeOtherTabs(tabId):
+        case let .closeTab(tabId):
             writeInt(&buf, Int32(13))
             FfiConverterTypeTabId.write(tabId, into: &buf)
             
         
-        case let .reorderTab(tabId,toIndex):
+        case let .closeOtherTabs(tabId):
             writeInt(&buf, Int32(14))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            
+        
+        case let .reorderTab(tabId,toIndex):
+            writeInt(&buf, Int32(15))
             FfiConverterTypeTabId.write(tabId, into: &buf)
             FfiConverterUInt32.write(toIndex, into: &buf)
             
         
         case .selectNextTab:
-            writeInt(&buf, Int32(15))
-        
-        
-        case .selectPreviousTab:
             writeInt(&buf, Int32(16))
         
         
-        case let .restoreTabs(json):
+        case .selectPreviousTab:
             writeInt(&buf, Int32(17))
+        
+        
+        case let .restoreTabs(json):
+            writeInt(&buf, Int32(18))
             FfiConverterString.write(json, into: &buf)
             
         
         case .openTransitionGallery:
-            writeInt(&buf, Int32(18))
+            writeInt(&buf, Int32(19))
         
+        
+        case .openCollections:
+            writeInt(&buf, Int32(20))
+        
+        
+        case let .openCollection(collectionId):
+            writeInt(&buf, Int32(21))
+            FfiConverterString.write(collectionId, into: &buf)
+            
+        
+        case let .openCollectionItem(collectionId,itemId):
+            writeInt(&buf, Int32(22))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(itemId, into: &buf)
+            
+        
+        case let .openCollectionItemDetail(collectionId,itemId,detailId):
+            writeInt(&buf, Int32(23))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(itemId, into: &buf)
+            FfiConverterString.write(detailId, into: &buf)
+            
+        
+        case let .screenLoaded(screenId,content):
+            writeInt(&buf, Int32(24))
+            FfiConverterTypeScreenId.write(screenId, into: &buf)
+            FfiConverterTypeScreenContent.write(content, into: &buf)
+            
+        
+        case let .screenEmpty(screenId):
+            writeInt(&buf, Int32(25))
+            FfiConverterTypeScreenId.write(screenId, into: &buf)
+            
+        
+        case let .screenLoadFailed(screenId,message):
+            writeInt(&buf, Int32(26))
+            FfiConverterTypeScreenId.write(screenId, into: &buf)
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case let .retryScreen(screenId):
+            writeInt(&buf, Int32(27))
+            FfiConverterTypeScreenId.write(screenId, into: &buf)
+            
         }
     }
 }
@@ -4510,6 +4868,13 @@ public enum ItemsRoute: Equatable, Hashable {
     case list
     case detail(itemId: String
     )
+    case collections
+    case collectionItems(collectionId: String
+    )
+    case collectionItemDetail(collectionId: String, itemId: String
+    )
+    case collectionItemSubDetail(collectionId: String, itemId: String, detailId: String
+    )
 
 
 
@@ -4536,6 +4901,17 @@ public struct FfiConverterTypeItemsRoute: FfiConverterRustBuffer {
         case 2: return .detail(itemId: try FfiConverterString.read(from: &buf)
         )
         
+        case 3: return .collections
+        
+        case 4: return .collectionItems(collectionId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 5: return .collectionItemDetail(collectionId: try FfiConverterString.read(from: &buf), itemId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 6: return .collectionItemSubDetail(collectionId: try FfiConverterString.read(from: &buf), itemId: try FfiConverterString.read(from: &buf), detailId: try FfiConverterString.read(from: &buf)
+        )
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -4551,6 +4927,28 @@ public struct FfiConverterTypeItemsRoute: FfiConverterRustBuffer {
         case let .detail(itemId):
             writeInt(&buf, Int32(2))
             FfiConverterString.write(itemId, into: &buf)
+            
+        
+        case .collections:
+            writeInt(&buf, Int32(3))
+        
+        
+        case let .collectionItems(collectionId):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(collectionId, into: &buf)
+            
+        
+        case let .collectionItemDetail(collectionId,itemId):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(itemId, into: &buf)
+            
+        
+        case let .collectionItemSubDetail(collectionId,itemId,detailId):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(itemId, into: &buf)
+            FfiConverterString.write(detailId, into: &buf)
             
         }
     }
@@ -4966,6 +5364,197 @@ public func FfiConverterTypeSampleRoute_lift(_ buf: RustBuffer) throws -> Sample
 #endif
 @Sendable public func FfiConverterTypeSampleRoute_lower(_ value: SampleRoute) -> RustBuffer {
     return FfiConverterTypeSampleRoute.lower(value)
+}
+
+
+
+
+public enum ScreenContent: Equatable, Hashable {
+    
+    case collections(collections: [CollectionSummary]
+    )
+    case collectionItems(collectionId: String, title: String, items: [ItemSummary]
+    )
+    case collectionItemDetail(collectionId: String, item: ItemDetail, subDetails: [SubDetailSummary]
+    )
+    case collectionItemSubDetail(collectionId: String, itemId: String, detail: SubDetail
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ScreenContent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeScreenContent: FfiConverterRustBuffer {
+    typealias SwiftType = ScreenContent
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ScreenContent {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .collections(collections: try FfiConverterSequenceTypeCollectionSummary.read(from: &buf)
+        )
+        
+        case 2: return .collectionItems(collectionId: try FfiConverterString.read(from: &buf), title: try FfiConverterString.read(from: &buf), items: try FfiConverterSequenceTypeItemSummary.read(from: &buf)
+        )
+        
+        case 3: return .collectionItemDetail(collectionId: try FfiConverterString.read(from: &buf), item: try FfiConverterTypeItemDetail.read(from: &buf), subDetails: try FfiConverterSequenceTypeSubDetailSummary.read(from: &buf)
+        )
+        
+        case 4: return .collectionItemSubDetail(collectionId: try FfiConverterString.read(from: &buf), itemId: try FfiConverterString.read(from: &buf), detail: try FfiConverterTypeSubDetail.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ScreenContent, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .collections(collections):
+            writeInt(&buf, Int32(1))
+            FfiConverterSequenceTypeCollectionSummary.write(collections, into: &buf)
+            
+        
+        case let .collectionItems(collectionId,title,items):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(title, into: &buf)
+            FfiConverterSequenceTypeItemSummary.write(items, into: &buf)
+            
+        
+        case let .collectionItemDetail(collectionId,item,subDetails):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterTypeItemDetail.write(item, into: &buf)
+            FfiConverterSequenceTypeSubDetailSummary.write(subDetails, into: &buf)
+            
+        
+        case let .collectionItemSubDetail(collectionId,itemId,detail):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(collectionId, into: &buf)
+            FfiConverterString.write(itemId, into: &buf)
+            FfiConverterTypeSubDetail.write(detail, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScreenContent_lift(_ buf: RustBuffer) throws -> ScreenContent {
+    return try FfiConverterTypeScreenContent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeScreenContent_lower(_ value: ScreenContent) -> RustBuffer {
+    return FfiConverterTypeScreenContent.lower(value)
+}
+
+
+
+
+public enum ScreenLoadStatus: Equatable, Hashable {
+    
+    case idle
+    case loading
+    case empty
+    case loaded(content: ScreenContent
+    )
+    case error(message: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ScreenLoadStatus: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeScreenLoadStatus: FfiConverterRustBuffer {
+    typealias SwiftType = ScreenLoadStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ScreenLoadStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .idle
+        
+        case 2: return .loading
+        
+        case 3: return .empty
+        
+        case 4: return .loaded(content: try FfiConverterTypeScreenContent.read(from: &buf)
+        )
+        
+        case 5: return .error(message: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ScreenLoadStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .idle:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .loading:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .empty:
+            writeInt(&buf, Int32(3))
+        
+        
+        case let .loaded(content):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeScreenContent.write(content, into: &buf)
+            
+        
+        case let .error(message):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(message, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScreenLoadStatus_lift(_ buf: RustBuffer) throws -> ScreenLoadStatus {
+    return try FfiConverterTypeScreenLoadStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeScreenLoadStatus_lower(_ value: ScreenLoadStatus) -> RustBuffer {
+    return FfiConverterTypeScreenLoadStatus.lower(value)
 }
 
 
@@ -5455,6 +6044,30 @@ fileprivate struct FfiConverterOptionTypeEffectId: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeEffectSchedule: FfiConverterRustBuffer {
+    typealias SwiftType = EffectSchedule?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeEffectSchedule.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeEffectSchedule.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeResolvedNavigationTransition: FfiConverterRustBuffer {
     typealias SwiftType = ResolvedNavigationTransition?
 
@@ -5702,6 +6315,31 @@ fileprivate struct FfiConverterSequenceTypeCatalogItem: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCollectionSummary: FfiConverterRustBuffer {
+    typealias SwiftType = [CollectionSummary]
+
+    public static func write(_ value: [CollectionSummary], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCollectionSummary.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CollectionSummary] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CollectionSummary]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCollectionSummary.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeGalleryDocumentTab: FfiConverterRustBuffer {
     typealias SwiftType = [GalleryDocumentTab]
 
@@ -5819,6 +6457,56 @@ fileprivate struct FfiConverterSequenceTypeItemsModalEntry: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeItemsModalEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeScreenEntryState: FfiConverterRustBuffer {
+    typealias SwiftType = [ScreenEntryState]
+
+    public static func write(_ value: [ScreenEntryState], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeScreenEntryState.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ScreenEntryState] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ScreenEntryState]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeScreenEntryState.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSubDetailSummary: FfiConverterRustBuffer {
+    typealias SwiftType = [SubDetailSummary]
+
+    public static func write(_ value: [SubDetailSummary], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSubDetailSummary.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SubDetailSummary] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SubDetailSummary]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSubDetailSummary.read(from: &buf))
         }
         return seq
     }
@@ -6048,11 +6736,27 @@ fileprivate struct FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer {
         return seq
     }
 }
+public func bundledHierarchyResponse(request: ApiRequest) -> ApiResponse  {
+    return try!  FfiConverterTypeApiResponse_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_func_bundled_hierarchy_response(
+        FfiConverterTypeApiRequest_lower(request),uniffiCallStatus
+    )
+})
+}
 public func reconstructedStackRoutes(stack: SerializedReconstructedStack) -> [SerializedRoute]  {
     return try!  FfiConverterSequenceTypeSerializedRoute.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_sample_client_core_fn_func_reconstructed_stack_routes(
         FfiConverterTypeSerializedReconstructedStack_lower(stack),uniffiCallStatus
+    )
+})
+}
+public func replayItemsFixtureJson(json: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeItemsError_lift) {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_func_replay_items_fixture_json(
+        FfiConverterString.lower(json),uniffiCallStatus
     )
 })
 }
@@ -6081,7 +6785,13 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_sample_client_core_checksum_func_bundled_hierarchy_response() != 4464) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_sample_client_core_checksum_func_reconstructed_stack_routes() != 15573) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_sample_client_core_checksum_func_replay_items_fixture_json() != 53361) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() != 2581) {
