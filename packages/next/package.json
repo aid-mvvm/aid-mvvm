@@ -31,7 +31,7 @@
   "devDependencies": {
     "@types/react": "19.2.0",
     "@types/react-dom": "19.2.0",
-    "happy-dom": "18.0.1",
+    "happy-dom": "21.0.4",
     "next": "16.5.3",
     "react": "19.2.0",
     "react-dom": "19.2.0",
