@@ -1,6 +1,6 @@
 use aid_mvvm_core::testing::{verify_reducer_error, verify_reducer_transition};
 use aid_mvvm_core::{ApiMethod, ApiResponse, CoreError, EffectId, ResponseParser};
-use aid_mvvm_router::ModalPresentation;
+use aid_mvvm_router::{ModalPresentation, NavigationState, RouterError};
 
 use super::super::effect::ItemsEffect;
 use super::super::event::ItemsEvent;
@@ -9,6 +9,7 @@ use super::super::routes::{ItemsNavigationAction, ItemsRoute};
 use super::super::state::{
     ItemDetail, ItemDetailStatus, ItemSummary, ItemsError, ItemsListStatus, ItemsState,
 };
+use super::super::tabs::{ItemsDocumentTab, home_tab_id, initial_tab_workspace, item_tab_id};
 use crate::config::SampleConfig;
 
 fn test_config() -> SampleConfig {
@@ -105,6 +106,55 @@ fn expected_fetch_detail(item_id: &str) -> Result<ItemsEffect, Box<dyn std::erro
         effect_id: effect_id("fetch-item-detail-1"),
         item_id: item_id.to_owned(),
         request,
+    })
+}
+
+fn detail_tab_navigation(
+    item_id: &str,
+) -> Result<super::super::routes::ItemsNavigationState, Box<dyn std::error::Error>> {
+    Ok(super::super::routes::project_navigation(
+        &NavigationState::with_root(ItemsRoute::Detail {
+            item_id: item_id.to_owned(),
+        }),
+    ))
+}
+
+fn workspace_with_detail_tab(
+    item_id: &str,
+    detail_status: ItemDetailStatus,
+    outstanding_effects: Vec<EffectId>,
+) -> Result<super::super::tabs::ItemsTabWorkspace, Box<dyn std::error::Error>> {
+    let tab_id = item_tab_id(item_id)?;
+    let mut tab = ItemsDocumentTab::new(
+        tab_id.clone(),
+        item_id.to_owned(),
+        detail_tab_navigation(item_id)?,
+    );
+    tab.detail = detail_status;
+    tab.outstanding_effects = outstanding_effects;
+    let mut workspace = initial_tab_workspace();
+    workspace.tabs.push(tab);
+    workspace.active_tab = Some(tab_id);
+    Ok(workspace)
+}
+
+fn state_with_detail_tab(
+    item_id: &str,
+    detail_status: ItemDetailStatus,
+    outstanding_effects: Vec<EffectId>,
+) -> Result<ItemsState, Box<dyn std::error::Error>> {
+    let tabs = workspace_with_detail_tab(item_id, detail_status.clone(), outstanding_effects)?;
+    let navigation = tabs
+        .active()
+        .map(|tab| tab.navigation.clone())
+        .ok_or_else(|| -> Box<dyn std::error::Error> { "expected an active detail tab".into() })?;
+    Ok(ItemsState {
+        list: ItemsListStatus::Idle,
+        detail: detail_status,
+        active_list_effect_id: None,
+        active_detail_effect_id: None,
+        navigation,
+        tabs,
     })
 }
 
@@ -206,22 +256,33 @@ fn list_load_failed_transitions_to_error_and_clears_effect()
 }
 
 #[test]
-fn open_item_pushes_detail_sets_loading_and_emits_fetch_detail()
+fn open_item_opens_detail_document_tab_and_emits_fetch_detail()
 -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = initial();
-    expected.detail = ItemDetailStatus::Loading {
-        item_id: "item-1".to_owned(),
-    };
-    expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
-    let pushed = aid_mvvm_router::reduce_navigation(
-        &super::super::routes::initial_navigation(),
-        aid_mvvm_router::NavigationEvent::Push {
-            route: ItemsRoute::Detail {
-                item_id: "item-1".to_owned(),
-            },
+    let mut expected = state_with_detail_tab(
+        "item-1",
+        ItemDetailStatus::Loading {
+            item_id: "item-1".to_owned(),
         },
+        vec![effect_id("fetch-item-detail-1")],
     )?;
-    expected.navigation = super::super::routes::project_navigation(&pushed);
+    expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
+    assert_eq!(expected.tabs.tabs.len(), 2);
+    assert!(expected.tabs.tabs[0].pinned);
+    assert_eq!(expected.tabs.tabs[0].id, home_tab_id());
+    assert_eq!(
+        expected.tabs.tabs[0].navigation.current_route,
+        ItemsRoute::List
+    );
+    assert_eq!(
+        expected.tabs.active_tab.as_ref(),
+        Some(&item_tab_id("item-1")?)
+    );
+    assert_eq!(
+        expected.navigation.current_route,
+        ItemsRoute::Detail {
+            item_id: "item-1".to_owned()
+        }
+    );
     check_transition(
         &reducer(),
         &initial(),
@@ -270,15 +331,20 @@ fn load_detail_with_blank_id_fails() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn load_detail_emits_fetch_detail() -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = initial();
-    expected.detail = ItemDetailStatus::Loading {
-        item_id: "item-9".to_owned(),
-    };
+fn load_detail_on_detail_tab_tracks_outstanding_effect_and_sets_loading()
+-> Result<(), Box<dyn std::error::Error>> {
+    let start = state_with_detail_tab("item-9", ItemDetailStatus::Idle, Vec::new())?;
+    let mut expected = state_with_detail_tab(
+        "item-9",
+        ItemDetailStatus::Loading {
+            item_id: "item-9".to_owned(),
+        },
+        vec![effect_id("fetch-item-detail-1")],
+    )?;
     expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
     check_transition(
         &reducer(),
-        &initial(),
+        &start,
         ItemsEvent::LoadDetail {
             item_id: "item-9".to_owned(),
         },
@@ -288,17 +354,23 @@ fn load_detail_emits_fetch_detail() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn detail_loaded_transitions_to_loaded_and_clears_effect() -> Result<(), Box<dyn std::error::Error>>
-{
-    let mut start = initial();
-    start.detail = ItemDetailStatus::Loading {
-        item_id: "item-1".to_owned(),
-    };
+fn detail_loaded_updates_detail_tab_and_clears_outstanding_effect()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut start = state_with_detail_tab(
+        "item-1",
+        ItemDetailStatus::Loading {
+            item_id: "item-1".to_owned(),
+        },
+        vec![effect_id("fetch-item-detail-1")],
+    )?;
     start.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
-    let mut expected = start.clone();
-    expected.detail = ItemDetailStatus::Loaded {
-        item: detail("item-1"),
-    };
+    let mut expected = state_with_detail_tab(
+        "item-1",
+        ItemDetailStatus::Loaded {
+            item: detail("item-1"),
+        },
+        Vec::new(),
+    )?;
     expected.active_detail_effect_id = None;
     check_transition(
         &reducer(),
@@ -312,18 +384,24 @@ fn detail_loaded_transitions_to_loaded_and_clears_effect() -> Result<(), Box<dyn
 }
 
 #[test]
-fn detail_load_failed_transitions_to_error_and_clears_effect()
+fn detail_load_failed_updates_detail_tab_and_clears_outstanding_effect()
 -> Result<(), Box<dyn std::error::Error>> {
-    let mut start = initial();
-    start.detail = ItemDetailStatus::Loading {
-        item_id: "item-1".to_owned(),
-    };
+    let mut start = state_with_detail_tab(
+        "item-1",
+        ItemDetailStatus::Loading {
+            item_id: "item-1".to_owned(),
+        },
+        vec![effect_id("fetch-item-detail-1")],
+    )?;
     start.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
-    let mut expected = start.clone();
-    expected.detail = ItemDetailStatus::Error {
-        item_id: "item-1".to_owned(),
-        message: "nope".to_owned(),
-    };
+    let mut expected = state_with_detail_tab(
+        "item-1",
+        ItemDetailStatus::Error {
+            item_id: "item-1".to_owned(),
+            message: "nope".to_owned(),
+        },
+        Vec::new(),
+    )?;
     expected.active_detail_effect_id = None;
     check_transition(
         &reducer(),
@@ -337,50 +415,33 @@ fn detail_load_failed_transitions_to_error_and_clears_effect()
     )
 }
 
-fn state_on_detail() -> Result<ItemsState, Box<dyn std::error::Error>> {
-    let pushed = aid_mvvm_router::reduce_navigation(
-        &super::super::routes::initial_navigation(),
-        aid_mvvm_router::NavigationEvent::Push {
-            route: ItemsRoute::Detail {
-                item_id: "item-1".to_owned(),
-            },
-        },
-    )?;
-    let mut state = initial();
-    state.navigation = super::super::routes::project_navigation(&pushed);
-    Ok(state)
-}
-
 #[test]
-fn back_event_pops_detail_to_list() -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = state_on_detail()?;
-    expected.navigation = initial().navigation.clone();
-    check_transition(
+fn back_on_detail_tab_fails_with_cannot_pop_root() -> Result<(), Box<dyn std::error::Error>> {
+    let start = state_with_detail_tab("item-1", ItemDetailStatus::Idle, Vec::new())?;
+    check_error(
         &reducer(),
-        &state_on_detail()?,
+        &start,
         ItemsEvent::Back,
-        expected,
-        Vec::new(),
+        ItemsError::from(RouterError::CannotPopRoot),
     )
 }
 
 #[test]
-fn navigate_back_action_pops_detail_to_list() -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = state_on_detail()?;
-    expected.navigation = initial().navigation.clone();
-    check_transition(
+fn navigate_back_on_detail_tab_fails_with_cannot_pop_root() -> Result<(), Box<dyn std::error::Error>>
+{
+    let start = state_with_detail_tab("item-1", ItemDetailStatus::Idle, Vec::new())?;
+    check_error(
         &reducer(),
-        &state_on_detail()?,
+        &start,
         ItemsEvent::Navigate {
             action: ItemsNavigationAction::Back,
         },
-        expected,
-        Vec::new(),
+        ItemsError::from(RouterError::CannotPopRoot),
     )
 }
 
 #[test]
-fn navigate_push_modal_and_dismiss_are_applied() -> Result<(), Box<dyn std::error::Error>> {
+fn navigate_present_modal_applies_to_active_tab() -> Result<(), Box<dyn std::error::Error>> {
     let mut expected = initial();
     let pushed = aid_mvvm_router::reduce_navigation(
         &super::super::routes::initial_navigation(),
@@ -391,7 +452,9 @@ fn navigate_push_modal_and_dismiss_are_applied() -> Result<(), Box<dyn std::erro
             presentation: ModalPresentation::Sheet,
         },
     )?;
-    expected.navigation = super::super::routes::project_navigation(&pushed);
+    let projected = super::super::routes::project_navigation(&pushed);
+    expected.navigation = projected.clone();
+    expected.tabs.tabs[0].navigation = projected;
     check_transition(
         &reducer(),
         &initial(),
@@ -409,21 +472,29 @@ fn navigate_push_modal_and_dismiss_are_applied() -> Result<(), Box<dyn std::erro
 }
 
 #[test]
-fn open_deep_link_detail_pushes_and_emits_fetch_detail() -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = initial();
-    expected.detail = ItemDetailStatus::Loading {
-        item_id: "item-2".to_owned(),
-    };
-    expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
-    let pushed = aid_mvvm_router::reduce_navigation(
-        &super::super::routes::initial_navigation(),
-        aid_mvvm_router::NavigationEvent::Push {
-            route: ItemsRoute::Detail {
-                item_id: "item-2".to_owned(),
-            },
+fn open_deep_link_detail_opens_detail_document_tab_and_emits_fetch_detail()
+-> Result<(), Box<dyn std::error::Error>> {
+    let mut expected = state_with_detail_tab(
+        "item-2",
+        ItemDetailStatus::Loading {
+            item_id: "item-2".to_owned(),
         },
+        vec![effect_id("fetch-item-detail-1")],
     )?;
-    expected.navigation = super::super::routes::project_navigation(&pushed);
+    expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
+    assert_eq!(expected.tabs.tabs.len(), 2);
+    assert!(expected.tabs.tabs[0].pinned);
+    assert_eq!(expected.tabs.tabs[0].id, home_tab_id());
+    assert_eq!(
+        expected.tabs.active_tab.as_ref(),
+        Some(&item_tab_id("item-2")?)
+    );
+    assert_eq!(
+        expected.navigation.current_route,
+        ItemsRoute::Detail {
+            item_id: "item-2".to_owned()
+        }
+    );
     check_transition(
         &reducer(),
         &initial(),
@@ -436,12 +507,15 @@ fn open_deep_link_detail_pushes_and_emits_fetch_detail() -> Result<(), Box<dyn s
 }
 
 #[test]
-fn open_deep_link_list_pops_to_root() -> Result<(), Box<dyn std::error::Error>> {
-    let mut expected = state_on_detail()?;
+fn open_deep_link_list_selects_home_tab() -> Result<(), Box<dyn std::error::Error>> {
+    let start = state_with_detail_tab("item-1", ItemDetailStatus::Idle, Vec::new())?;
+    let mut expected = start.clone();
+    expected.tabs.active_tab = Some(home_tab_id());
     expected.navigation = initial().navigation.clone();
+    expected.detail = ItemDetailStatus::Idle;
     check_transition(
         &reducer(),
-        &state_on_detail()?,
+        &start,
         ItemsEvent::OpenDeepLink {
             url: "aid://items".to_owned(),
         },

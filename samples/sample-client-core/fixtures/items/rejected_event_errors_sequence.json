@@ -25,6 +25,40 @@
         "path": "/items",
         "params": []
       }
+    },
+    "tabs": {
+      "tabs": [
+        {
+          "id": {
+            "value": "home"
+          },
+          "title": "Items",
+          "pinned": true,
+          "navigation": {
+            "active_tab": null,
+            "active_stack": [
+              {
+                "kind": "list"
+              }
+            ],
+            "modals": [],
+            "current_route": {
+              "kind": "list"
+            },
+            "serialized_current": {
+              "path": "/items",
+              "params": []
+            }
+          },
+          "outstanding_effects": [],
+          "detail": {
+            "kind": "idle"
+          }
+        }
+      ],
+      "active_tab": {
+        "value": "home"
+      }
     }
   },
   "initial_navigation": {
@@ -78,6 +112,40 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
             }
           }
         },
@@ -184,6 +252,40 @@
               "path": "/items",
               "params": []
             }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            }
           }
         },
         "effects": [],
@@ -251,6 +353,40 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
             }
           }
         },
@@ -326,6 +462,40 @@
               "path": "/items",
               "params": []
             }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
+            }
           }
         },
         "effects": [],
@@ -392,6 +562,40 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
             }
           }
         },
@@ -497,6 +701,40 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            }
+          },
+          "tabs": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Items",
+                "pinned": true,
+                "navigation": {
+                  "active_tab": null,
+                  "active_stack": [
+                    {
+                      "kind": "list"
+                    }
+                  ],
+                  "modals": [],
+                  "current_route": {
+                    "kind": "list"
+                  },
+                  "serialized_current": {
+                    "path": "/items",
+                    "params": []
+                  }
+                },
+                "outstanding_effects": [],
+                "detail": {
+                  "kind": "idle"
+                }
+              }
+            ],
+            "active_tab": {
+              "value": "home"
             }
           }
         },

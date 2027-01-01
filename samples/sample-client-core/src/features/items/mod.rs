@@ -5,6 +5,7 @@ pub mod event;
 pub mod reducer;
 pub mod routes;
 pub mod state;
+pub mod tabs;
 
 pub use effect::ItemsEffect;
 pub use event::ItemsEvent;
@@ -16,6 +17,11 @@ pub use routes::{
 pub use state::{
     ItemDetail, ItemDetailStatus, ItemSummary, ItemsDispatchOutcome, ItemsError, ItemsListStatus,
     ItemsSnapshot, ItemsState,
+};
+pub use tabs::{
+    HOME_TAB_ID, ItemsDocumentTab, ItemsTabWorkspace, detail_map, from_router_workspace,
+    home_tab_id, initial_tab_workspace, item_tab_id, projection_from_workspace,
+    sync_active_navigation, to_router_workspace, workspace_from_projection,
 };
 
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Store};

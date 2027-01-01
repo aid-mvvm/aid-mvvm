@@ -1,3 +1,4 @@
+use aid_mvvm_router::TabId;
 use serde::{Deserialize, Serialize};
 
 use super::routes::ItemsNavigationAction;
@@ -18,4 +19,10 @@ pub enum ItemsEvent {
     Navigate { action: ItemsNavigationAction },
     Back,
     OpenDeepLink { url: String },
+    SelectTab { tab_id: TabId },
+    CloseTab { tab_id: TabId },
+    CloseOtherTabs { tab_id: TabId },
+    ReorderTab { tab_id: TabId, to_index: u32 },
+    SelectNextTab,
+    SelectPreviousTab,
 }

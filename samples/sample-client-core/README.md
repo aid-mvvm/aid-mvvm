@@ -266,6 +266,35 @@ match `response.effect_id`; a mismatch returns an ignored outcome without
 calling the store. Matching responses are passed to the store, which
 ignores stale, unknown, or duplicate ids.
 
+## Document tabs
+
+The items feature uses the router `TabWorkspace` for document tabs.
+
+The initial snapshot has a pinned home tab with id `"home"` and title
+`"Items"`, showing the items list.
+
+Opening an item detail, with `OpenItem` or a deep link
+`/items/detail?id=...`, opens or focuses that item's document tab. The
+stable tab id is `item:{item_id}`. If that tab already exists, it is
+focused instead of opening a duplicate.
+
+`ItemsState.tabs` is part of the items snapshot over UniFFI and WASM.
+`ItemsState.navigation` remains the active tab's navigation projection.
+Each document tab stores its own navigation and detail status.
+
+The events `SelectTab`, `CloseTab`, `CloseOtherTabs`, `ReorderTab`,
+`SelectNextTab`, and `SelectPreviousTab` operate the workspace.
+
+Navigation and Back apply only to the active tab. Back on a detail tab
+whose stack is only the detail root fails because that root cannot be
+popped. Select the home tab to return to the list.
+
+Golden coverage includes `fixtures/items/document_tabs_sequence.json`.
+
+Consumers pinned to an older commit keep the old snapshot. When they
+update, they must read `state.tabs`, and they must not expect Back on
+a detail tab to return to the list.
+
 ## What runs on Linux / CI
 
 Native Rust UniFFI facade tests, Swift/Kotlin UniFFI binding generation from

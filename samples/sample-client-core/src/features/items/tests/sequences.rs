@@ -11,6 +11,7 @@ use super::super::event::ItemsEvent;
 use super::super::reducer::ItemsReducer;
 use super::super::routes::ItemsNavigationState;
 use super::super::state::{ItemDetail, ItemSummary, ItemsError, ItemsState};
+use super::super::tabs::{home_tab_id, item_tab_id};
 use crate::config::SampleConfig;
 
 type ItemsGoldenSequence =
@@ -132,9 +133,11 @@ pub fn build_list_detail_flow_sequence() -> ItemsGoldenSequence {
                 },
             ),
             (
-                Some("back".to_owned()),
+                Some("select home tab".to_owned()),
                 GoldenInput::Event {
-                    event: ItemsEvent::Back,
+                    event: ItemsEvent::SelectTab {
+                        tab_id: home_tab_id(),
+                    },
                 },
             ),
         ],
@@ -309,11 +312,203 @@ pub fn build_rejected_event_errors_sequence() -> ItemsGoldenSequence {
     )
 }
 
+pub fn build_document_tabs_sequence() -> Result<ItemsGoldenSequence, Box<dyn std::error::Error>> {
+    let reducer = ItemsReducer::new(test_config());
+    let initial_state = reducer.initial_state();
+    let initial_navigation = initial_state.navigation.clone();
+    Ok(record_golden_sequence(
+        reducer,
+        "document_tabs_sequence",
+        None,
+        initial_state,
+        initial_navigation,
+        vec![
+            (
+                Some("select pinned home tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::SelectTab {
+                        tab_id: home_tab_id(),
+                    },
+                },
+            ),
+            (
+                Some("load list".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::LoadList,
+                },
+            ),
+            (
+                Some("list loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-items-list-1"),
+                    event: ItemsEvent::ListLoaded {
+                        items: vec![summary("item-1"), summary("item-2"), summary("item-3")],
+                    },
+                },
+            ),
+            (
+                Some("open item detail tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenItem {
+                        item_id: "item-1".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("detail loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-item-detail-2"),
+                    event: ItemsEvent::DetailLoaded {
+                        item: detail("item-1"),
+                    },
+                },
+            ),
+            (
+                Some("open same item focuses existing tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenItem {
+                        item_id: "item-1".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("detail loaded again".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-item-detail-3"),
+                    event: ItemsEvent::DetailLoaded {
+                        item: detail("item-1"),
+                    },
+                },
+            ),
+            (
+                Some("open second item detail tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenItem {
+                        item_id: "item-2".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("second detail loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-item-detail-4"),
+                    event: ItemsEvent::DetailLoaded {
+                        item: detail("item-2"),
+                    },
+                },
+            ),
+            (
+                Some("select a tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::SelectTab {
+                        tab_id: item_tab_id("item-1")?,
+                    },
+                },
+            ),
+            (
+                Some("reorder a tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::ReorderTab {
+                        tab_id: item_tab_id("item-2")?,
+                        to_index: 1,
+                    },
+                },
+            ),
+            (
+                Some("select next tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::SelectNextTab,
+                },
+            ),
+            (
+                Some("select previous tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::SelectPreviousTab,
+                },
+            ),
+            (
+                Some("deep link focuses existing tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenDeepLink {
+                        url: "aid://items/detail?id=item-1".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("deep link detail loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-item-detail-5"),
+                    event: ItemsEvent::DetailLoaded {
+                        item: detail("item-1"),
+                    },
+                },
+            ),
+            (
+                Some("deep link opens new item tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenDeepLink {
+                        url: "aid://items/detail?id=item-3".to_owned(),
+                    },
+                },
+            ),
+            (
+                Some("new deep link detail loaded".to_owned()),
+                GoldenInput::EffectResult {
+                    effect_id: effect_id("fetch-item-detail-6"),
+                    event: ItemsEvent::DetailLoaded {
+                        item: detail("item-3"),
+                    },
+                },
+            ),
+            (
+                Some("close a tab".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::CloseTab {
+                        tab_id: item_tab_id("item-2")?,
+                    },
+                },
+            ),
+            (
+                Some("close other tabs".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::CloseOtherTabs {
+                        tab_id: item_tab_id("item-3")?,
+                    },
+                },
+            ),
+            (
+                Some("back on detail tab cannot pop root".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::Back,
+                },
+            ),
+            (
+                Some("list deep link selects home".to_owned()),
+                GoldenInput::Event {
+                    event: ItemsEvent::OpenDeepLink {
+                        url: "aid://items".to_owned(),
+                    },
+                },
+            ),
+        ],
+        navigation_projection,
+    ))
+}
+
 #[test]
 fn list_detail_flow_fixture_verifies() -> Result<(), Box<dyn std::error::Error>> {
     verify_golden_file(
         ItemsReducer::new(test_config()),
         fixtures_dir().join("list_detail_flow_sequence.json"),
+        navigation_projection,
+    )
+}
+
+#[test]
+fn document_tabs_fixture_verifies() -> Result<(), Box<dyn std::error::Error>> {
+    verify_golden_file(
+        ItemsReducer::new(test_config()),
+        fixtures_dir().join("document_tabs_sequence.json"),
         navigation_projection,
     )
 }
@@ -383,6 +578,10 @@ fn update_items_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
     update_golden_file(
         dir.join("rejected_event_errors_sequence.json"),
         &build_rejected_event_errors_sequence(),
+    )?;
+    update_golden_file(
+        dir.join("document_tabs_sequence.json"),
+        &build_document_tabs_sequence()?,
     )?;
     Ok(())
 }
