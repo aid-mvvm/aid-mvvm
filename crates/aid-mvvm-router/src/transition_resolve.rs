@@ -1,7 +1,12 @@
 use serde::{Deserialize, Serialize};
 
+use crate::coordinator::{CoordinatorError, CoordinatorId};
+use crate::deep_link::{
+    DEFAULT_MAX_DEEP_LINK_STACK_DEPTH, ReconstructedStack, assign_screen_ids, parse_deep_link,
+};
 use crate::error::RouterError;
 use crate::event::{NavigationCommand, NavigationEvent};
+use crate::guard::{DEFAULT_MAX_GUARD_REDIRECTS, NavigationGuard, evaluate_stack_guards};
 use crate::reducer::reduce_navigation;
 use crate::route::Route;
 use crate::state::{ModalPresentation, NavigationState};
@@ -220,6 +225,11 @@ fn kind_and_route<R: Clone>(
         }
         NavigationEvent::Replace { .. } => (NavigationTransitionKind::Replace, None, None),
         NavigationEvent::Reset { .. } => (NavigationTransitionKind::Reset, None, None),
+        NavigationEvent::ReplaceStack { routes } => (
+            NavigationTransitionKind::DeepLink,
+            routes.last().cloned(),
+            None,
+        ),
         NavigationEvent::PresentModal { presentation, .. } => (
             NavigationTransitionKind::PresentModal,
             None,
@@ -369,4 +379,59 @@ pub(crate) fn resolve_deep_link_no_route(
         None,
         next_sequence_id,
     )
+}
+
+pub fn reduce_navigation_deep_link_stack<R: Route>(
+    state: &NavigationState<R>,
+    link: &str,
+    coordinator_id: &CoordinatorId,
+    guards: &[&dyn NavigationGuard<R>],
+    defaults: &NavigationTransitionDefaults,
+    next_sequence_id: &mut u64,
+    next_screen_id: &mut u64,
+) -> Result<(NavigationReduction<R>, ReconstructedStack<R>), CoordinatorError> {
+    reduce_navigation_deep_link_stack_with_limits(
+        state,
+        link,
+        coordinator_id,
+        guards,
+        defaults,
+        next_sequence_id,
+        next_screen_id,
+        DEFAULT_MAX_GUARD_REDIRECTS,
+        DEFAULT_MAX_DEEP_LINK_STACK_DEPTH,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn reduce_navigation_deep_link_stack_with_limits<R: Route>(
+    state: &NavigationState<R>,
+    link: &str,
+    coordinator_id: &CoordinatorId,
+    guards: &[&dyn NavigationGuard<R>],
+    defaults: &NavigationTransitionDefaults,
+    next_sequence_id: &mut u64,
+    next_screen_id: &mut u64,
+    max_redirects: u32,
+    max_depth: u32,
+) -> Result<(NavigationReduction<R>, ReconstructedStack<R>), CoordinatorError> {
+    let destination = parse_deep_link::<R>(link)?;
+    let stack = evaluate_stack_guards(
+        coordinator_id,
+        destination,
+        state,
+        guards,
+        max_redirects,
+        max_depth,
+    )?;
+    let reduction = reduce_navigation_deep_link(
+        state,
+        NavigationEvent::ReplaceStack {
+            routes: stack.routes.clone(),
+        },
+        defaults,
+        next_sequence_id,
+    )?;
+    let reconstructed = assign_screen_ids(stack.routes, next_screen_id)?;
+    Ok((reduction, reconstructed))
 }

@@ -97,6 +97,10 @@ pub trait Route: Clone + PartialEq + Eq + Serialize + DeserializeOwned {
         None
     }
 
+    fn parent_route(&self) -> Option<Self> {
+        None
+    }
+
     fn to_serialized(&self) -> SerializedRoute;
     /// Deserialize a route from its serialized form.
     ///

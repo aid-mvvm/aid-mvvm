@@ -353,6 +353,9 @@ pub enum SerializedNavigationEvent {
     Reset {
         root: SerializedRoute,
     },
+    ReplaceStack {
+        routes: Vec<SerializedRoute>,
+    },
     PresentModal {
         route: SerializedRoute,
         #[serde(default = "default_serialized_modal_presentation")]
@@ -550,6 +553,7 @@ impl From<NavigationEvent<SerializedRoute>> for SerializedNavigationEvent {
             NavigationEvent::PopToDepth { depth } => Self::PopToDepth { depth },
             NavigationEvent::Replace { route } => Self::Replace { route },
             NavigationEvent::Reset { root } => Self::Reset { root },
+            NavigationEvent::ReplaceStack { routes } => Self::ReplaceStack { routes },
             NavigationEvent::PresentModal {
                 route,
                 presentation,
@@ -574,6 +578,7 @@ impl From<SerializedNavigationEvent> for NavigationEvent<SerializedRoute> {
             SerializedNavigationEvent::PopToDepth { depth } => Self::PopToDepth { depth },
             SerializedNavigationEvent::Replace { route } => Self::Replace { route },
             SerializedNavigationEvent::Reset { root } => Self::Reset { root },
+            SerializedNavigationEvent::ReplaceStack { routes } => Self::ReplaceStack { routes },
             SerializedNavigationEvent::PresentModal {
                 route,
                 presentation,
