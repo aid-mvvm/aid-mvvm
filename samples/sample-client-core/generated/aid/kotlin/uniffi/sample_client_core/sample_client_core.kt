@@ -1655,7 +1655,7 @@ public interface GalleryAppInterface {
     
     fun `addObserver`(`observer`: GalleryStateObserver): ObserverId
     
-    fun `close`(): List<CancelEffect>
+    fun `closeScreen`(): List<CancelEffect>
     
     fun `config`(): SampleConfig
     
@@ -1799,7 +1799,7 @@ open class GalleryApp: Disposable, AutoCloseable, GalleryAppInterface
     }
     
 
-    override fun `close`(): List<CancelEffect> {
+    override fun `closeScreen`(): List<CancelEffect> {
             return FfiConverterSequenceTypeCancelEffect.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
@@ -4195,10 +4195,10 @@ sealed class GalleryException: kotlin.Exception() {
     
     class InvalidConfig(
         
-        val `message`: kotlin.String
+        val `detail`: kotlin.String
         ) : GalleryException() {
         override val message
-            get() = "message=${ `message` }"
+            get() = "detail=${ `detail` }"
     }
     
     class Core(
@@ -4270,7 +4270,7 @@ public object FfiConverterTypeGalleryError : FfiConverterRustBuffer<GalleryExcep
             is GalleryException.InvalidConfig -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
-                + FfiConverterString.allocationSize(value.`message`)
+                + FfiConverterString.allocationSize(value.`detail`)
             )
             is GalleryException.Core -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
@@ -4298,7 +4298,7 @@ public object FfiConverterTypeGalleryError : FfiConverterRustBuffer<GalleryExcep
             }
             is GalleryException.InvalidConfig -> {
                 buf.putInt(2)
-                FfiConverterString.write(value.`message`, buf)
+                FfiConverterString.write(value.`detail`, buf)
                 Unit
             }
             is GalleryException.Core -> {
