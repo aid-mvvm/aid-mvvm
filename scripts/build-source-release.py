@@ -326,7 +326,7 @@ def main(argv=None):
             fail(f"selected file is a symlink: {rel}")
         if obj_type != "blob":
             fail(f"selected entry is not a regular file: {rel}")
-        if ".xcframework" in PurePosixPath(rel).parts:
+        if any(part.endswith(".xcframework") for part in PurePosixPath(rel).parts):
             fail(f"selected file is inside an .xcframework directory: {rel}")
         if PurePosixPath(rel).suffix.lower() in BINARY_EXTENSIONS:
             fail(f"selected file has a binary artifact extension: {rel}")
