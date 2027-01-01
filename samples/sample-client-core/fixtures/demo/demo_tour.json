@@ -81,6 +81,26 @@
       ]
     }
   },
+  "media_manifest": {
+    "manifest_version": 1,
+    "required_fields": [
+      "manifest_version",
+      "tour_version",
+      "framework_commit",
+      "capturing_repository_commit",
+      "screenshots",
+      "videos"
+    ],
+    "screenshot_extension": ".png",
+    "screenshot_filename_pattern": "{platform}-{scene_id}-{checkpoint_id}-{theme}.png",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "video_filename_pattern": "{platform}-demo-tour.mp4",
+    "video_max_duration_seconds": 40,
+    "video_min_duration_seconds": 20
+  },
   "name": "demo_tour",
   "scenes": [
     {
