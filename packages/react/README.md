@@ -153,6 +153,89 @@ time-dependent values in the initial snapshot. Pass the same initial
 snapshot object or value to the hook for the server render and the
 first client render.
 
+## Navigation transitions
+
+`NavigationTransitionBoundary` is opt-in. Existing hooks and store APIs are
+unchanged when the boundary is not used.
+
+Pass the snapshot's `last_transition` to the boundary via the `resolved`
+prop so it can plan the animation for the most recent navigation. The
+`resolved` prop receives the snapshot `last_transition` value:
+
+```tsx
+"use client";
+
+import { NavigationTransitionBoundary } from "@aid-mvvm/react";
+
+export function NavigationShell({ snapshot, children }) {
+  return (
+    <NavigationTransitionBoundary resolved={snapshot.last_transition}>
+      {children}
+    </NavigationTransitionBoundary>
+  );
+}
+```
+
+The boundary uses `planNavigationTransition` to map a resolved navigation
+transition to a `TransitionPlan`:
+
+- Push and pop use directional slides. A forward push slides in from the
+  trailing edge; a pop slides out toward the leading edge. The physical
+  slide direction follows the `rtl` setting, so leading and trailing are
+  mirrored in right-to-left layouts.
+- Explicit slide transitions preserve their declared direction: `leading`,
+  `trailing`, `up`, or `down`.
+- Fade and scale transitions animate with their declared timing.
+- `replace` and `reset` use a crossfade.
+- Fixed tab switches (`switch_tab`) do not animate.
+- Document tabs animate on open and close like push and pop, do not animate
+  on select, and crossfade on reorder.
+- Deep links and restores do not animate. Initial load and hydration also
+  do not animate.
+- Browser back reverses a slide direction, so a forward slide is played
+  in reverse.
+- Reduced motion converts moving transitions such as slide, scale, zoom,
+  and custom transitions to a fade, caps the duration at 150 ms, and
+  resets the easing when the duration is capped.
+
+Shared elements use `view-transition-name` and `document.startViewTransition`
+when available, with a Web Animations API or CSS fallback when the View
+Transitions API is unavailable.
+
+Custom transitions are registered through the `customTransitions` prop.
+When a custom transition name is registered, the boundary uses the custom
+transition. When the name is not registered, the boundary uses the
+transition's declared fallback and marks the plan as using a fallback.
+
+Modal components are provided for the modal presentations carried on the
+plan:
+
+- `TransitionSheet`
+- `TransitionFullScreenModal`
+- `TransitionPopover`
+- `TransitionAlertDialog`
+
+These components trap focus while open, close on Escape where dismissal is
+allowed, support outside dismissal where appropriate, and restore focus to
+the element that opened the modal when it closes.
+
+`attachSwipeBack` enables swipe-back gestures for client-rendered stacks.
+Screen-edge browser gestures are ignored so browser navigation is not
+interfered with.
+
+Diagnostics are disabled by default. When `diagnostics` is `true`, the
+`onDiagnostics` callback reports `frameCount`, `missedFrames`, `longTasks`,
+and budget misses for the animation.
+
+The React and Next.js adapters share the web transition planner and replay
+the same shared conformance fixture, copied to
+[packages/react/tests/fixtures/navigation_transitions.json](../react/tests/fixtures/navigation_transitions.json),
+with its source commit recorded in
+[packages/react/tests/fixtures/navigation_transitions.source.json](../react/tests/fixtures/navigation_transitions.source.json).
+
+No required runtime animation dependency is needed; the boundary uses
+platform animation APIs.
+
 ## Testing
 
 Tests generate bindings from `samples/sample-client-core` with
