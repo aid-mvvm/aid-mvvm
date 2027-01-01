@@ -166,8 +166,119 @@ jobs:
           path: ${{ runner.temp }}/wasm-npm/*.tgz
           if-no-files-found: error
 
+  android-package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: aarch64-linux-android, armv7-linux-androideabi, x86_64-linux-android
+
+      - name: Install cargo-ndk
+        shell: bash
+        run: |
+          set -euo pipefail
+          cargo install cargo-ndk --version 4.1.2 --locked
+
+      - name: Install pinned Android NDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v sdkmanager >/dev/null 2>&1; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          else
+            SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          "$SDKMANAGER" --install "ndk;29.0.14206865"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Install Kotlin compiler
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL -o "$RUNNER_TEMP/kotlin-compiler-2.1.10.zip" "https://github.com/JetBrains/kotlin/releases/download/v2.1.10/kotlin-compiler-2.1.10.zip"
+          echo "c6e9e2636889828e19c8811d5ab890862538c89dc2a3101956dfee3c2a8ba6b1  $RUNNER_TEMP/kotlin-compiler-2.1.10.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/kotlin-compiler-2.1.10.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/kotlinc/bin" >> "$GITHUB_PATH"
+
+      - name: Download JNA
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL -o "$RUNNER_TEMP/jna-5.16.0.jar" "https://repo1.maven.org/maven2/net/java/dev/jna/jna/5.16.0/jna-5.16.0.jar"
+          echo "3f5233589a799eb66dc2969afa3433fb56859d3d787c58b9bc7dd9e86f0a250c  $RUNNER_TEMP/jna-5.16.0.jar" | sha256sum -c -
+          echo "JNA_JAR=$RUNNER_TEMP/jna-5.16.0.jar" >> "$GITHUB_ENV"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android AAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/android-aar"
+          mkdir -p -- "$dest"
+          bash samples/sample-client-core/scripts/package-android-aar.sh --out-dir "$dest"
+
+      - name: Verify Android AAR and compile Gradle consumer
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/android-aar"
+          aar="$(find "$dest" -maxdepth 1 -type f -name 'sample-client-core-v*.aar' -print -quit)"
+          if [ -z "$aar" ]; then
+            echo "no sample-client-core-v*.aar found in $dest" >&2
+            exit 1
+          fi
+          crate_version="$(awk '/^\[package\]/{in_pkg=1; next} /^\[/{in_pkg=0} in_pkg && /^version[[:space:]]*=/{gsub(/"/, "", $3); print $3; exit}' "$GITHUB_WORKSPACE/samples/sample-client-core/Cargo.toml")"
+          if [ "$(basename "$aar")" != "sample-client-core-v${crate_version}.aar" ]; then
+            echo "unexpected AAR filename: $(basename "$aar") (expected sample-client-core-v${crate_version}.aar)" >&2
+            exit 1
+          fi
+          archive_listing="$(python3 -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$aar")"
+          printf '%s\n' "$archive_listing"
+          required_members=(
+            AndroidManifest.xml
+            classes.jar
+            jni/arm64-v8a/libsample_client_core.so
+            jni/armeabi-v7a/libsample_client_core.so
+            jni/x86_64/libsample_client_core.so
+          )
+          for expected in "${required_members[@]}"; do
+            if ! grep -qxF "$expected" <<< "$archive_listing"; then
+              echo "missing required archive member: $expected" >&2
+              exit 1
+            fi
+          done
+          if ! grep -q '^sources/' <<< "$archive_listing"; then
+            echo "missing sources/ entries" >&2
+            exit 1
+          fi
+          bash samples/sample-client-core/scripts/check-android-aar.sh "$aar"
+
+      - name: Upload Android AAR
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-aar
+          path: ${{ runner.temp }}/android-aar/*.aar
+          if-no-files-found: error
+
   publish:
-    needs: [build, wasm-package]
+    needs: [build, wasm-package, android-package]
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -186,17 +297,26 @@ jobs:
           name: wasm-npm-tarball
           path: ${{ runner.temp }}/wasm-npm
 
+      - name: Download Android AAR artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: android-aar
+          path: ${{ runner.temp }}/android-aar
+
       - name: Verify checksums
         shell: bash
         env:
           DOWNLOAD_DIR: ${{ runner.temp }}/source-release
           WASM_DIR: ${{ runner.temp }}/wasm-npm
+          ANDROID_DIR: ${{ runner.temp }}/android-aar
         run: |
           set -euo pipefail
           cd -- "$DOWNLOAD_DIR"
           cp -- "$WASM_DIR"/*.tgz .
+          cp -- "$ANDROID_DIR"/*.aar .
           sha256sum aid-mvvm-*.tar.gz > SHA256SUMS
           sha256sum *.tgz >> SHA256SUMS
+          sha256sum *.aar >> SHA256SUMS
           sha256sum -c SHA256SUMS
 
       - name: Create GitHub Release
@@ -213,4 +333,4 @@ jobs:
             echo "error: release $TAG already exists" >&2
             exit 1
           fi
-          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag -- ./*.tar.gz ./*.tgz ./SHA256SUMS
+          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag -- ./*.tar.gz ./*.tgz ./*.aar ./SHA256SUMS

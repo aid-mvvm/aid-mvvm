@@ -532,9 +532,10 @@ WASM tarball as the sample's packaging demonstration. App
 repositories and platform libraries consume these
 artifacts.
 
-This section defines the standard. The sample packages the
-WASM/TypeScript npm tarball with `scripts/pack-wasm-npm.sh`, while
-the sample does not package the XCFramework or the AAR yet.
+This section defines the standard. The sample packages both the
+WASM/TypeScript npm tarball with `scripts/pack-wasm-npm.sh` and the
+Android AAR with `scripts/package-android-aar.sh`, while the sample
+does not package the XCFramework yet.
 
 ### Apple artifact
 
@@ -566,6 +567,9 @@ holds one directory per supported ABI (`arm64-v8a`,
 generated Kotlin, including the framework bindings,
 and the generated Kotlin sources are in the `sources/`
 directory. The AAR includes `AndroidManifest.xml`.
+
+The sample produces `sample-client-core-vX.Y.Z.aar` with
+`scripts/package-android-aar.sh`.
 
 ### WASM/TypeScript artifact
 
@@ -650,7 +654,12 @@ a tagged release needs write permission.
 In .github/workflows/source-release.yml, the wasm-package job builds and
 checks the sample's WASM tarball using a GitHub-hosted ubuntu-latest
 runner. When a version tag is pushed, that tarball is added to the
-corresponding GitHub Release.
+corresponding GitHub Release. The android-package job, also on a
+GitHub-hosted ubuntu-latest runner, builds the sample's Android AAR
+and compiles the Gradle consumer on pull requests, manual runs, and
+tag pushes. Pull requests and manual runs are dry runs; on a version
+tag push, the publish job attaches the AAR to the GitHub Release,
+and `SHA256SUMS` lists every release asset.
 
 ## Versioning and compatibility
 
@@ -872,9 +881,10 @@ The following are follow-ups, not implemented here:
 - Shared conformance fixtures and runners for WASM, Swift, and
   Kotlin bindings.
 - Sample build scripts to demonstrate packaging of a
-  client-core XCFramework and Swift package and Android AAR.
+  client-core XCFramework and Swift package.
   The sample already demonstrates WASM/TypeScript package
-  packaging with `scripts/pack-wasm-npm.sh`. Each client-core
+  packaging with `scripts/pack-wasm-npm.sh` and Android AAR
+  packaging with `scripts/package-android-aar.sh`. Each client-core
   repository implements its own release packaging.
 - Moving the sample to the per-feature layout, distinct ID
   types, and capability reporting.

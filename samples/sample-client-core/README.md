@@ -17,6 +17,9 @@ framework crates.
 - `scripts/build-wasm-bindings.sh` — WASM/TypeScript binding build.
 - `scripts/pack-wasm-npm.sh` — package the WASM/TypeScript bindings
   as an npm tarball.
+- `scripts/package-android-aar.sh` — package the Android AAR.
+- `scripts/check-android-aar.sh` — check the AAR with a Gradle
+  Android library consumer.
 - `scripts/check-wasm-types.sh` — strict TypeScript check of the
   generated declarations.
 - `tests/wasm/` — Node.js tests for the generated WASM bindings.
@@ -125,6 +128,43 @@ produces and validates this tarball for pull requests, manual
 dispatches, and tag pushes. Pull requests and manual dispatches run
 as dry runs only. A version tag push publishes the tarball as part of
 the GitHub Release, with SHA256SUMS covering all release assets.
+
+## Package the Android AAR
+
+    samples/sample-client-core/scripts/package-android-aar.sh \
+        [--out-dir DIR]
+
+Cross-compiles the release `cdylib` for `arm64-v8a`, `armeabi-v7a`,
+and `x86_64` with cargo-ndk 4.1.2 and Android NDK 29.0.14206865,
+generates the Kotlin bindings, compiles them with `kotlinc` against
+JNA, and packages an AAR. The default output directory is
+`samples/sample-client-core/generated/aar`. The AAR is named
+`sample-client-core-vX.Y.Z.aar`, following the client-core standard
+name `<prefix>-client-core-vX.Y.Z.aar`, with the version taken from
+the sample crate version in `samples/sample-client-core/Cargo.toml`.
+
+Inside the AAR: `AndroidManifest.xml`, `classes.jar` with the compiled
+generated Kotlin including the framework bindings, `jni/<abi>/libsample_client_core.so`
+for the three ABIs, and `sources/` with the generated Kotlin sources.
+
+Requirements: cargo-ndk 4.1.2, the pinned NDK via `ANDROID_NDK_HOME` or
+an SDK containing that NDK, the Android Rust targets, `kotlinc`, a
+JDK with the `jar` tool, `JNA_JAR` pointing at a JNA jar, and
+`python3`.
+
+Check the AAR with:
+
+    samples/sample-client-core/scripts/check-android-aar.sh AAR_PATH
+
+This creates a minimal Gradle Android library project that depends on
+the AAR and compiles Kotlin that references `SampleApp`.
+
+On GitHub-hosted ubuntu-latest runners, the Source Release workflow
+has an `android-package` job that builds the AAR and compiles the
+Gradle consumer on pull requests, manual runs, and tag pushes.
+Pull requests and manual runs are dry runs. On a version tag push,
+the publish job attaches the AAR to the GitHub Release, and
+`SHA256SUMS` lists every release asset.
 
 ## WASM binding tests
 
