@@ -24,7 +24,8 @@
       "serialized_current": {
         "path": "/items",
         "params": []
-      }
+      },
+      "last_transition": null
     },
     "tabs": {
       "tabs": [
@@ -48,7 +49,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "outstanding_effects": [],
           "detail": {
@@ -58,7 +60,8 @@
       ],
       "active_tab": {
         "value": "home"
-      }
+      },
+      "last_transition": null
     }
   },
   "initial_navigation": {
@@ -75,7 +78,8 @@
     "serialized_current": {
       "path": "/items",
       "params": []
-    }
+    },
+    "last_transition": null
   },
   "steps": [
     {
@@ -113,7 +117,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -137,7 +142,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -147,7 +153,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -165,7 +172,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -204,7 +212,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -228,7 +237,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -238,7 +248,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [
@@ -279,7 +290,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -353,7 +365,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -377,7 +390,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -387,7 +401,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -405,7 +420,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -470,6 +486,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -494,7 +523,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -528,6 +558,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -543,6 +586,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -592,6 +648,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -668,6 +737,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -692,7 +774,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -726,6 +809,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -742,6 +838,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -767,6 +876,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -832,6 +954,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -856,7 +991,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -890,6 +1026,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -905,6 +1054,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -954,6 +1116,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -1030,6 +1205,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -1054,7 +1242,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -1088,6 +1277,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1104,6 +1306,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -1129,6 +1344,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -1194,6 +1422,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -1218,7 +1459,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -1252,6 +1494,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1292,6 +1547,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -1307,6 +1575,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -1356,6 +1637,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 2,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -1432,6 +1726,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -1456,7 +1763,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -1490,6 +1798,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1530,6 +1851,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1546,6 +1880,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 2,
+              "kind": {
+                "kind": "document_tab_open"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "forward"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -1571,6 +1918,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 2,
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "forward"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -1641,6 +2001,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -1665,7 +2038,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -1699,6 +2073,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 3,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1739,6 +2126,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1755,6 +2155,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 3,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -1780,6 +2193,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 3,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -1851,6 +2277,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 4,
+              "kind": {
+                "kind": "document_tab_reorder"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -1875,7 +2314,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -1909,6 +2349,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1949,6 +2402,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 4,
+                    "kind": {
+                      "kind": "document_tab_reorder"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -1965,6 +2431,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 4,
+              "kind": {
+                "kind": "document_tab_reorder"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -1990,6 +2469,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 4,
+            "kind": {
+              "kind": "document_tab_reorder"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -2044,6 +2536,19 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            },
+            "last_transition": {
+              "sequence_id": 5,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -2068,6 +2573,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2102,6 +2620,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2142,6 +2673,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 4,
+                    "kind": {
+                      "kind": "document_tab_reorder"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2158,6 +2702,19 @@
             ],
             "active_tab": {
               "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 5,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -2176,6 +2733,19 @@
           "serialized_current": {
             "path": "/items",
             "params": []
+          },
+          "last_transition": {
+            "sequence_id": 5,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -2243,6 +2813,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -2267,6 +2850,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2301,6 +2897,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2341,6 +2950,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2357,6 +2979,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -2382,6 +3017,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 6,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -2447,6 +3095,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -2471,6 +3132,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2505,6 +3179,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2545,6 +3232,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -2560,6 +3260,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -2609,6 +3322,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 6,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -2685,6 +3411,19 @@
                   "value": "item-1"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -2709,6 +3448,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2743,6 +3495,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2783,6 +3548,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2799,6 +3577,19 @@
             ],
             "active_tab": {
               "value": "item:item-1"
+            },
+            "last_transition": {
+              "sequence_id": 6,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -2824,6 +3615,19 @@
                 "value": "item-1"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 6,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -2889,6 +3693,19 @@
                   "value": "item-3"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 7,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -2913,6 +3730,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2947,6 +3777,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -2987,6 +3830,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3027,6 +3883,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 7,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -3042,6 +3911,19 @@
             ],
             "active_tab": {
               "value": "item:item-3"
+            },
+            "last_transition": {
+              "sequence_id": 7,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -3091,6 +3973,19 @@
                 "value": "item-3"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 7,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -3167,6 +4062,19 @@
                   "value": "item-3"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 7,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -3191,6 +4099,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3225,6 +4146,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 2,
+                    "kind": {
+                      "kind": "document_tab_open"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "forward"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3265,6 +4199,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3305,6 +4252,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 7,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3321,6 +4281,19 @@
             ],
             "active_tab": {
               "value": "item:item-3"
+            },
+            "last_transition": {
+              "sequence_id": 7,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -3346,6 +4319,19 @@
                 "value": "item-3"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 7,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -3416,6 +4402,19 @@
                   "value": "item-3"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 8,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -3440,6 +4439,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3474,6 +4486,19 @@
                         "value": "item-1"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 6,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3514,6 +4539,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 8,
+                    "kind": {
+                      "kind": "document_tab_close"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "reverse"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3530,6 +4568,19 @@
             ],
             "active_tab": {
               "value": "item:item-3"
+            },
+            "last_transition": {
+              "sequence_id": 8,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -3555,6 +4606,19 @@
                 "value": "item-3"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 8,
+            "kind": {
+              "kind": "document_tab_close"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "reverse"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -3625,6 +4689,19 @@
                   "value": "item-3"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 9,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -3649,6 +4726,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3683,6 +4773,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 9,
+                    "kind": {
+                      "kind": "document_tab_close"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "reverse"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3699,6 +4802,19 @@
             ],
             "active_tab": {
               "value": "item:item-3"
+            },
+            "last_transition": {
+              "sequence_id": 9,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -3724,6 +4840,19 @@
                 "value": "item-3"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 9,
+            "kind": {
+              "kind": "document_tab_close"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "reverse"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -3791,6 +4920,19 @@
                   "value": "item-3"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 9,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -3815,6 +4957,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 5,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3849,6 +5004,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 9,
+                    "kind": {
+                      "kind": "document_tab_close"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "reverse"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -3865,6 +5033,19 @@
             ],
             "active_tab": {
               "value": "item:item-3"
+            },
+            "last_transition": {
+              "sequence_id": 9,
+              "kind": {
+                "kind": "document_tab_close"
+              },
+              "transition": {
+                "kind": "platform_default"
+              },
+              "direction": {
+                "kind": "reverse"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -3890,6 +5071,19 @@
                 "value": "item-3"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 9,
+            "kind": {
+              "kind": "document_tab_close"
+            },
+            "transition": {
+              "kind": "platform_default"
+            },
+            "direction": {
+              "kind": "reverse"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false,
@@ -3954,6 +5148,19 @@
             "serialized_current": {
               "path": "/items",
               "params": []
+            },
+            "last_transition": {
+              "sequence_id": 10,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -3978,6 +5185,19 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
+                  },
+                  "last_transition": {
+                    "sequence_id": 10,
+                    "kind": {
+                      "kind": "document_tab_select"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -4012,6 +5232,19 @@
                         "value": "item-3"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 9,
+                    "kind": {
+                      "kind": "document_tab_close"
+                    },
+                    "transition": {
+                      "kind": "platform_default"
+                    },
+                    "direction": {
+                      "kind": "reverse"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [],
@@ -4028,6 +5261,19 @@
             ],
             "active_tab": {
               "value": "home"
+            },
+            "last_transition": {
+              "sequence_id": 10,
+              "kind": {
+                "kind": "document_tab_select"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -4046,6 +5292,19 @@
           "serialized_current": {
             "path": "/items",
             "params": []
+          },
+          "last_transition": {
+            "sequence_id": 10,
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false

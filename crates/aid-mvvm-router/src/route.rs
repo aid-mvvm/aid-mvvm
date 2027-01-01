@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
 use crate::error::RouterError;
+use crate::transition::{NavigationTransition, NavigationTransitionKind};
 
 #[cfg_attr(
     all(feature = "uniffi", not(target_arch = "wasm32")),
@@ -92,6 +93,10 @@ impl SerializedRoute {
 }
 
 pub trait Route: Clone + PartialEq + Eq + Serialize + DeserializeOwned {
+    fn default_transition(&self, _kind: NavigationTransitionKind) -> Option<NavigationTransition> {
+        None
+    }
+
     fn to_serialized(&self) -> SerializedRoute;
     /// Deserialize a route from its serialized form.
     ///
