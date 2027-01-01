@@ -60,4 +60,6 @@ pub enum RouterError {
     InvalidSheetDetent { message: String },
     #[error("popover anchor key must not be empty")]
     EmptyPopoverAnchorKey,
+    #[error("transition conformance failed: {message}")]
+    TransitionConformanceFailed { message: String },
 }

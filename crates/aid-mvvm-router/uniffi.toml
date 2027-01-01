@@ -7,3 +7,4 @@
 "RouterError.TabWorkspaceJson.message" = "detail"
 "RouterError.InvalidTransitionTiming.message" = "detail"
 "RouterError.InvalidSheetDetent.message" = "detail"
+"RouterError.TransitionConformanceFailed.message" = "detail"
