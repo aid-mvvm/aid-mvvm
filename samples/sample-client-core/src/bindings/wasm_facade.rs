@@ -1,5 +1,6 @@
 use aid_mvvm_core::{ApiResponse, EffectId, Observer, ObserverId, Snapshot};
 use js_sys::{Function, Object, Reflect};
+use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
 use crate::config::SampleConfig;
@@ -192,6 +193,12 @@ impl Observer<ItemsState> for JsItemsObserver {
     }
 }
 
+#[derive(Debug, Serialize, tsify::Tsify)]
+pub struct DispatchWithObserverOutcome {
+    pub outcome: ItemsDispatchOutcome,
+    pub observer_queued: bool,
+}
+
 #[wasm_bindgen]
 pub struct ItemsApp {
     core: ItemsClientCore,
@@ -246,6 +253,27 @@ impl ItemsApp {
         let event = from_ts(event)?;
         let outcome = self.core.dispatch(event).map_err(items_error_to_js)?;
         to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = dispatchWithObserver)]
+    pub fn dispatch_with_observer(
+        &self,
+        event: tsify::Ts<ItemsEvent>,
+        queued_event: tsify::Ts<ItemsEvent>,
+    ) -> Result<tsify::Ts<DispatchWithObserverOutcome>, JsValue> {
+        let event = from_ts(event)?;
+        let queued_event = from_ts(queued_event)?;
+        let (outcome, inner) = self.core.dispatch_with_observer(event, queued_event);
+        let outcome = outcome.map_err(items_error_to_js)?;
+        let observer_queued = match inner {
+            Some(Ok(queued)) => queued,
+            Some(Err(error)) => return Err(items_error_to_js(error)),
+            None => false,
+        };
+        to_ts(&DispatchWithObserverOutcome {
+            outcome,
+            observer_queued,
+        })
     }
 
     #[wasm_bindgen(js_name = submitEffectResult)]

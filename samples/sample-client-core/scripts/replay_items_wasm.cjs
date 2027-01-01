@@ -52,6 +52,12 @@ function executeStep(app, inputData, savedState) {
     throw new Error("restore_saved_tabs requires a previous save_tabs");
   }
   try {
+    if (kind === "dispatch_with_observer") {
+      const result = app.dispatchWithObserver(inputData.event, inputData.queued_event);
+      const converted = outcomeToJson(result.outcome);
+      converted.observer_queued = result.observer_queued;
+      return normalize(converted);
+    }
     if (kind === "event") return outcomeToJson(app.dispatch(inputData.event));
     if (kind === "effect_result") return outcomeToJson(app.submitEffectResult(inputData.effect_id, inputData.event));
     if (kind === "api_response") return outcomeToJson(app.submitApiResponse(inputData.effect_id, inputData.response));
@@ -100,6 +106,7 @@ function compareExpected(source, index, label, expected, actual) {
   if (expected.queued !== undefined && !deepEqual(expected.queued, actual.queued)) fields.push("queued");
   if (!deepEqual(expected.error, actual.error)) fields.push("error");
   if (!deepEqual(expected.saved_tabs ?? null, actual.saved_tabs ?? null)) fields.push("saved_tabs");
+  if (!deepEqual(expected.observer_queued ?? null, actual.observer_queued ?? null)) fields.push("observer_queued");
   if (fields.length > 0) throw new Error(`${source}: step ${index} (${JSON.stringify(label)}) differs in fields ${JSON.stringify(fields)}: expected ${JSON.stringify(expected)}, actual ${JSON.stringify(actual)}`);
 }
 function replayFixture(ItemsApp, source, sequence) {
