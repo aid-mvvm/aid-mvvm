@@ -48,6 +48,10 @@ pub enum ItemsConformanceInput {
     CloseScreen,
     SaveTabs,
     RestoreSavedTabs,
+    DispatchWithObserver {
+        event: ItemsEvent,
+        queued_event: ItemsEvent,
+    },
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -65,6 +69,8 @@ pub struct ItemsExpectedOutcome {
     pub error: Option<Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub saved_tabs: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observer_queued: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -77,6 +83,7 @@ struct ActualOutcome {
     queued: bool,
     error: Option<Value>,
     saved_tabs: Option<String>,
+    observer_queued: Option<bool>,
 }
 
 fn default_config() -> SampleConfig {
@@ -108,6 +115,7 @@ fn outcome_from_dispatch(outcome: ItemsDispatchOutcome) -> ActualOutcome {
         queued: outcome.queued,
         error: None,
         saved_tabs: None,
+        observer_queued: None,
     }
 }
 
@@ -123,6 +131,7 @@ fn error_outcome(core: &ItemsClientCore, error: &ItemsError) -> Result<ActualOut
         queued: false,
         error: Some(error_value(error)?),
         saved_tabs: None,
+        observer_queued: None,
     })
 }
 
@@ -148,6 +157,7 @@ fn close_screen_outcome(core: &ItemsClientCore) -> ActualOutcome {
         queued: false,
         error: None,
         saved_tabs: None,
+        observer_queued: None,
     }
 }
 
@@ -169,6 +179,7 @@ fn save_tabs_outcome(
                 queued: false,
                 error: None,
                 saved_tabs: Some(json),
+                observer_queued: None,
             })
         }
         Err(error) => error_outcome(core, &error),
@@ -199,7 +210,67 @@ fn execute_step(
             effect_id: target_id,
             response: payload,
         } => outcome_or_error(core, core.submit_api_response(target_id, payload.clone())),
+        Input::DispatchWithObserver {
+            event,
+            queued_event,
+        } => {
+            let (outer, inner) = core.dispatch_with_observer(event.clone(), queued_event.clone());
+            if let Some(Err(error)) = &inner {
+                return Err(format!(
+                    "dispatch_with_observer inner dispatch failed: {error}"
+                ));
+            }
+            let mut actual = outcome_or_error(core, outer)?;
+            actual.observer_queued = match inner {
+                Some(Ok(queued)) => Some(queued),
+                Some(Err(_)) => Some(false),
+                None => Some(false),
+            };
+            Ok(actual)
+        }
     }
+}
+
+fn expected_from_actual(actual: ActualOutcome) -> ItemsExpectedOutcome {
+    ItemsExpectedOutcome {
+        state: actual.state,
+        effects: actual.effects,
+        cancelled_effects: actual.cancelled_effects,
+        navigation: actual.navigation,
+        ignored: actual.ignored,
+        queued: Some(actual.queued),
+        error: actual.error,
+        saved_tabs: actual.saved_tabs,
+        observer_queued: actual.observer_queued,
+    }
+}
+
+pub fn record(
+    config: Option<SampleConfig>,
+    inputs: &[ItemsConformanceInput],
+) -> Result<Value, String> {
+    let config = config.unwrap_or_else(default_config);
+    let core = ItemsClientCore::new(config)
+        .map_err(|e| format!("failed to construct ItemsClientCore: {e}"))?;
+    let initial_state = core.snapshot().state.clone();
+    let initial_navigation = core.navigation_state();
+    let mut saved_tabs: Option<String> = None;
+    let mut steps = Vec::new();
+    for input in inputs {
+        let actual = execute_step(&core, input, &mut saved_tabs)?;
+        steps.push(serde_json::json!({
+            "label": Value::Null,
+            "input": input,
+            "expected": expected_from_actual(actual),
+        }));
+    }
+    Ok(serde_json::json!({
+        "schema_version": 1,
+        "name": "recorded",
+        "initial_state": initial_state,
+        "initial_navigation": initial_navigation,
+        "steps": steps,
+    }))
 }
 
 fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> Vec<String> {
@@ -228,6 +299,9 @@ fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> 
     }
     if actual.saved_tabs != expected.saved_tabs {
         fields.push("saved_tabs".to_string());
+    }
+    if actual.observer_queued != expected.observer_queued {
+        fields.push("observer_queued".to_string());
     }
     fields
 }
