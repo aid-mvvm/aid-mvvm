@@ -34,6 +34,7 @@ pub enum TabPlacement {
 pub enum DeepLinkTabPolicy {
     FocusExisting,
     OpenNew,
+    ReplaceActive,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -226,6 +227,13 @@ pub enum TabWorkspaceEvent<R> {
         tab_id: TabId,
         title: String,
         route: R,
+        policy: DeepLinkTabPolicy,
+        placement: TabPlacement,
+    },
+    OpenDeepLinkStack {
+        tab_id: TabId,
+        title: String,
+        routes: Vec<R>,
         policy: DeepLinkTabPolicy,
         placement: TabPlacement,
     },
@@ -430,6 +438,13 @@ pub enum SerializedTabWorkspaceEvent {
         tab_id: TabId,
         title: String,
         route: SerializedRoute,
+        policy: DeepLinkTabPolicy,
+        placement: TabPlacement,
+    },
+    OpenDeepLinkStack {
+        tab_id: TabId,
+        title: String,
+        routes: Vec<SerializedRoute>,
         policy: DeepLinkTabPolicy,
         placement: TabPlacement,
     },
@@ -671,6 +686,19 @@ impl From<TabWorkspaceEvent<SerializedRoute>> for SerializedTabWorkspaceEvent {
                 policy,
                 placement,
             },
+            TabWorkspaceEvent::OpenDeepLinkStack {
+                tab_id,
+                title,
+                routes,
+                policy,
+                placement,
+            } => Self::OpenDeepLinkStack {
+                tab_id,
+                title,
+                routes,
+                policy,
+                placement,
+            },
             TabWorkspaceEvent::TrackEffect { tab_id, effect_id } => {
                 Self::TrackEffect { tab_id, effect_id }
             }
@@ -717,6 +745,19 @@ impl From<SerializedTabWorkspaceEvent> for TabWorkspaceEvent<SerializedRoute> {
                 tab_id,
                 title,
                 route,
+                policy,
+                placement,
+            },
+            SerializedTabWorkspaceEvent::OpenDeepLinkStack {
+                tab_id,
+                title,
+                routes,
+                policy,
+                placement,
+            } => Self::OpenDeepLinkStack {
+                tab_id,
+                title,
+                routes,
                 policy,
                 placement,
             },
@@ -792,6 +833,49 @@ fn open_new_tab<R: Clone>(
         });
     }
     let tab = DocumentTab::new(tab_id.clone(), title, NavigationState::with_root(root));
+    match placement {
+        TabPlacement::End => {
+            state.tabs.push(tab);
+        }
+        TabPlacement::AfterActive => {
+            let insert_at = match &state.active_tab {
+                Some(active_id) => state
+                    .tabs
+                    .iter()
+                    .position(|tab| tab.id == *active_id)
+                    .map(|index| index + 1)
+                    .unwrap_or(state.tabs.len()),
+                None => state.tabs.len(),
+            };
+            state.tabs.insert(insert_at, tab);
+        }
+    }
+    state.active_tab = Some(tab_id);
+    Ok(())
+}
+
+fn open_new_tab_with_navigation<R: Clone>(
+    state: &mut TabWorkspace<R>,
+    tab_id: TabId,
+    title: String,
+    navigation: NavigationState<R>,
+    placement: TabPlacement,
+) -> Result<(), RouterError> {
+    if !tab_id.is_valid() {
+        return Err(RouterError::EmptyTabId);
+    }
+    if state.tabs.iter().any(|tab| tab.id == tab_id) {
+        return Err(RouterError::DuplicateTabId {
+            tab_id: tab_id.value.clone(),
+        });
+    }
+    let tab = DocumentTab {
+        id: tab_id.clone(),
+        title,
+        pinned: false,
+        navigation,
+        outstanding_effects: Vec::new(),
+    };
     match placement {
         TabPlacement::End => {
             state.tabs.push(tab);
@@ -979,6 +1063,59 @@ pub fn reduce_tab_workspace<R: Clone + PartialEq>(
             }
             if !focused {
                 open_new_tab(&mut next, tab_id, title, route, placement)?;
+            }
+        }
+        TabWorkspaceEvent::OpenDeepLinkStack {
+            tab_id,
+            title,
+            routes,
+            policy,
+            placement,
+        } => {
+            if !tab_id.is_valid() {
+                return Err(RouterError::EmptyTabId);
+            }
+            let stack = NavigationStack::from_routes(routes)?;
+            let navigation = NavigationState::with_stack(stack)?;
+            match policy {
+                DeepLinkTabPolicy::FocusExisting => {
+                    match next.tabs.iter().position(|tab| tab.id == tab_id) {
+                        Some(_) => {
+                            next.active_tab = Some(tab_id);
+                        }
+                        None => {
+                            open_new_tab_with_navigation(
+                                &mut next, tab_id, title, navigation, placement,
+                            )?;
+                        }
+                    }
+                }
+                DeepLinkTabPolicy::OpenNew => {
+                    open_new_tab_with_navigation(&mut next, tab_id, title, navigation, placement)?;
+                }
+                DeepLinkTabPolicy::ReplaceActive => match next.active_tab.clone() {
+                    Some(active_id) => match next.tabs.iter().position(|tab| tab.id == active_id) {
+                        Some(index) => {
+                            let outstanding =
+                                std::mem::take(&mut next.tabs[index].outstanding_effects);
+                            for effect_id in outstanding {
+                                effects.push(TabWorkspaceEffect::Cancel { effect_id });
+                            }
+                            next.tabs[index].navigation = navigation;
+                            next.tabs[index].title = title;
+                        }
+                        None => {
+                            open_new_tab_with_navigation(
+                                &mut next, tab_id, title, navigation, placement,
+                            )?;
+                        }
+                    },
+                    None => {
+                        open_new_tab_with_navigation(
+                            &mut next, tab_id, title, navigation, placement,
+                        )?;
+                    }
+                },
             }
         }
         TabWorkspaceEvent::TrackEffect { tab_id, effect_id } => {
