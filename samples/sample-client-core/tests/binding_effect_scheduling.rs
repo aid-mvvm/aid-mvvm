@@ -1,7 +1,7 @@
 // Effect scheduling metadata is exposed on items dispatch outcomes.
 use aid_mvvm_core::EffectPriority;
-use sample_client_core::features::items::{ItemsClientCore, ItemsEvent};
 use sample_client_core::SampleConfig;
+use sample_client_core::features::items::{ItemsClientCore, ItemsEvent};
 
 fn default_config() -> SampleConfig {
     SampleConfig {
@@ -12,7 +12,7 @@ fn default_config() -> SampleConfig {
 }
 
 #[test]
-fn load_list_outcome_effect_schedules_align_with_effects() -> Result<(), Box<dyn std::error::Error>> {
+fn load_list_schedules_match_effects() -> Result<(), Box<dyn std::error::Error>> {
     let core = ItemsClientCore::new(default_config())?;
     let outcome = core.dispatch(ItemsEvent::LoadList)?;
     assert!(!outcome.effects.is_empty());

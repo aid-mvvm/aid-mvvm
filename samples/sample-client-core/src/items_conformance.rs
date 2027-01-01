@@ -1,8 +1,7 @@
-use std::path::{Path, PathBuf};
-
 use aid_mvvm_core::{ApiResponse, EffectId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::path::{Path, PathBuf};
 
 use crate::config::SampleConfig;
 use crate::features::items::{
@@ -93,7 +92,9 @@ struct ActualOutcome {
 }
 
 fn has_non_default_schedule(schedules: &[aid_mvvm_core::EffectMetadata]) -> bool {
-    schedules.iter().any(|schedule| !schedule.is_default_schedule())
+    schedules
+        .iter()
+        .any(|schedule| !schedule.is_default_schedule())
 }
 
 fn default_config() -> SampleConfig {

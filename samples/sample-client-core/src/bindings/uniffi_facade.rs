@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_router::ResolvedNavigationTransition;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
@@ -8,8 +9,6 @@ use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
 };
-use aid_mvvm_router::ResolvedNavigationTransition;
-
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
@@ -27,7 +26,11 @@ pub fn resolve_navigation_transition_reduced_motion(
 pub fn reconstructed_stack_routes(
     stack: aid_mvvm_router::SerializedReconstructedStack,
 ) -> Vec<aid_mvvm_router::SerializedRoute> {
-    stack.entries.iter().map(|entry| entry.route.clone()).collect()
+    stack
+        .entries
+        .iter()
+        .map(|entry| entry.route.clone())
+        .collect()
 }
 
 #[uniffi::export(callback_interface)]

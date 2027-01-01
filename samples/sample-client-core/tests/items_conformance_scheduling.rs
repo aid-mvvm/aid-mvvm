@@ -1,7 +1,7 @@
 // Items conformance replay tolerates omitted effect schedules and rejects mismatched non-default schedules.
 use sample_client_core::SampleConfig;
-use sample_client_core::items_conformance::{ItemsConformanceInput, record, replay};
 use sample_client_core::features::items::ItemsEvent;
+use sample_client_core::items_conformance::{ItemsConformanceInput, record, replay};
 
 fn default_config() -> SampleConfig {
     SampleConfig {
@@ -12,8 +12,7 @@ fn default_config() -> SampleConfig {
 }
 
 #[test]
-fn replay_tolerates_omitted_and_rejects_mismatched_non_default_schedules()
--> Result<(), Box<dyn std::error::Error>> {
+fn replay_checks_effect_schedules() -> Result<(), Box<dyn std::error::Error>> {
     let inputs = [ItemsConformanceInput::Event {
         event: ItemsEvent::LoadList,
     }];
