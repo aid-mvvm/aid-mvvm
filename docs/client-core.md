@@ -530,6 +530,54 @@ and its reducer maps navigation actions directly through
 `aid_mvvm_router::parse_deep_link::<SampleRoute>` and pushes the
 resulting route.
 
+### Sample client-core implementation
+
+The sample client-core implements hierarchical deep links for the
+items feature. The four hierarchical routes, with the
+`aid-sample://` scheme, are `/collections`,
+`/collections/{id}`, `/collections/{id}/items/{item}`, and
+`/collections/{id}/items/{item}/details/{detail}`; manual downward
+navigation uses `OpenCollections`, `OpenCollection`,
+`OpenCollectionItem`, and `OpenCollectionItemDetail`. The existing
+`List` and `Detail` routes stay intact. Each screen entry carries a
+`ScreenEntryState` with a `ScreenLoadStatus` of `Idle`, `Loading`,
+`Empty`, `Loaded`, or `Error`, and `RetryScreen` reloads one entry.
+Rust builds `LoadScreen` requests and parses responses through
+`ResponseParser`.
+
+Loading order: the destination loads first at `High` priority;
+ancestors load at `Background` priority, nearest first, gated by
+`prerequisite_effect_ids` on the destination load, with no duplicate
+startup loads. `ReplaceDeepLink` replaces the stack and cancels
+stale loads; `Back` cancels the removed screen's load and emits
+`priority_changes` promoting the revealed screen to `High` with
+`clear_prerequisites: true`; `CloseTab` cancels all loads in that
+tab. Late or stale results are ignored and results land only in
+their owning screen entry. `OpenDeepLink` focuses an existing tab
+showing the destination or opens a new tab with the full
+reconstructed stack; `RestoreTabs` restores the full stack and
+reloads with the visible screen first.
+
+The sample ships a deterministic bundled dataset,
+`bundled_hierarchy_response` (`bundledHierarchyResponse` in
+bindings). Ten golden fixtures under
+`samples/sample-client-core/fixtures/items/` cover the hierarchy;
+update them with `scripts/update-goldens.sh items` and replay them
+through Rust, UniFFI Swift and Kotlin, and WASM. The
+`multi-level-deep-link` demo tour scene exercises the same flow;
+update it with `scripts/update-goldens.sh demo`.
+
+Platforms execute the scheduling metadata as follows: hold any
+effect whose `prerequisite_effect_ids` are still in flight until
+every prerequisite finishes or fails, or is cleared by a priority
+change; map `High` vs `Background` priority to platform execution
+(Swift `Task(priority: .userInitiated)` vs `.utility`/`.background`
+on iOS/macOS, Kotlin coroutine dispatchers or priority queues on
+Android, `fetch` `priority: "high"` vs `"low"` or a deferred queue
+on Web); cancel in-flight tasks or requests whose IDs appear in
+`cancelled_effects`; and promote or unblock queued effects when
+`priority_changes` arrives on `Back`.
+
 ## Binding type shapes
 
 Follow the shapes recorded by the bindings spike (link
