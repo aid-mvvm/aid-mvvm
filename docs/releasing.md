@@ -10,12 +10,13 @@ before publishing to external registries.
 
 Each release contains one combined archive,
 `aid-mvvm-vX.Y.Z-source.tar.gz`, the sample client-core
-WASM npm tarball `sample-client-core-vX.Y.Z-wasm.tgz`, and
+WASM npm tarball `sample-client-core-vX.Y.Z-wasm.tgz`, the
+sample client-core Android AAR `sample-client-core-vX.Y.Z.aar`, and
 a `SHA256SUMS` file. `SHA256SUMS` lists every release
 asset. The framework crates themselves ship only as
 source, and apps generate their own bindings. The
-`v0.1.0` release was published before the tarball was
-added, so it does not contain the tarball.
+`v0.1.0` release was published before the AAR and the WASM
+tarball were added, so it does not contain either of them.
 
 The archive contains the workspace members under `crates/` — currently
 `aid-mvvm-core` and `aid-mvvm-router` — together with the root
