@@ -39,24 +39,41 @@ function outcomeToJson(outcome) {
   result.navigation = snapshot.state.navigation;
   result.ignored = outcome.ignored;
   result.queued = outcome.queued;
+  result.saved_tabs = null;
   return normalize(result);
 }
 function errorToJson(app, error) {
   const snapshot = app.snapshot();
-  return normalize({ state: snapshot.state, effects: [], navigation: snapshot.state.navigation, ignored: false, queued: false, error: { kind: "reducer", error } });
+  return normalize({ state: snapshot.state, effects: [], navigation: snapshot.state.navigation, ignored: false, queued: false, saved_tabs: null, error: { kind: "reducer", error } });
 }
-function executeStep(app, inputData) {
+function executeStep(app, inputData, savedState) {
   const kind = inputData && typeof inputData === "object" ? inputData.kind : undefined;
+  if (kind === "restore_saved_tabs" && !savedState.saved) {
+    throw new Error("restore_saved_tabs requires a previous save_tabs");
+  }
   try {
+    if (kind === "dispatch_with_observer") {
+      const result = app.dispatchWithObserver(inputData.event, inputData.queued_event);
+      const converted = outcomeToJson(result.outcome);
+      converted.observer_queued = result.observer_queued;
+      return normalize(converted);
+    }
     if (kind === "event") return outcomeToJson(app.dispatch(inputData.event));
     if (kind === "effect_result") return outcomeToJson(app.submitEffectResult(inputData.effect_id, inputData.event));
     if (kind === "api_response") return outcomeToJson(app.submitApiResponse(inputData.effect_id, inputData.response));
+    if (kind === "save_tabs") {
+      const json = app.saveTabs();
+      savedState.saved = json;
+      const snapshot = app.snapshot();
+      return normalize({ state: snapshot.state, effects: [], navigation: snapshot.state.navigation, ignored: false, queued: false, saved_tabs: json });
+    }
+    if (kind === "restore_saved_tabs") return outcomeToJson(app.restoreTabs(savedState.saved));
     if (kind === "close_screen") {
       const cancelled = app.close();
       const snapshot = app.snapshot();
       const result = { state: snapshot.state, effects: [] };
       if (cancelled && cancelled.length > 0) result.cancelled_effects = cancelled;
-      result.navigation = snapshot.state.navigation; result.ignored = false; result.queued = false;
+      result.navigation = snapshot.state.navigation; result.ignored = false; result.queued = false; result.saved_tabs = null;
       return normalize(result);
     }
     throw new Error(`unknown conformance input kind: ${JSON.stringify(kind)}`);
@@ -88,6 +105,8 @@ function compareExpected(source, index, label, expected, actual) {
   if (!deepEqual(expected.ignored, actual.ignored)) fields.push("ignored");
   if (expected.queued !== undefined && !deepEqual(expected.queued, actual.queued)) fields.push("queued");
   if (!deepEqual(expected.error, actual.error)) fields.push("error");
+  if (!deepEqual(expected.saved_tabs ?? null, actual.saved_tabs ?? null)) fields.push("saved_tabs");
+  if (!deepEqual(expected.observer_queued ?? null, actual.observer_queued ?? null)) fields.push("observer_queued");
   if (fields.length > 0) throw new Error(`${source}: step ${index} (${JSON.stringify(label)}) differs in fields ${JSON.stringify(fields)}: expected ${JSON.stringify(expected)}, actual ${JSON.stringify(actual)}`);
 }
 function replayFixture(ItemsApp, source, sequence) {
@@ -96,9 +115,10 @@ function replayFixture(ItemsApp, source, sequence) {
   const snapshot = app.snapshot();
   if (!deepEqual(snapshot.state, sequence.initial_state)) throw new Error(`${source}: initial state mismatch in sequence '${sequence.name}'`);
   if (!deepEqual(app.navigationState(), sequence.initial_navigation)) throw new Error(`${source}: initial navigation mismatch in sequence '${sequence.name}'`);
+  const savedState = { saved: null };
   for (let index = 0; index < sequence.steps.length; index += 1) {
     const step = sequence.steps[index];
-    compareExpected(source, index, step.label, step.expected, executeStep(app, step.input));
+    compareExpected(source, index, step.label, step.expected, executeStep(app, step.input, savedState));
   }
 }
 function main() {

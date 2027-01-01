@@ -38,3 +38,4 @@ if [ -z "$WASM_NPM_TARBALL" ]; then
 fi
 WASM_NPM_TARBALL="$WASM_NPM_TARBALL" node --test "$CRATE/tests/wasm-npm/install_tarball.test.cjs"
 bash "$CRATE/scripts/check-wasm-types.sh" "$TMP_OUT/wasm"
+PYTHONDONTWRITEBYTECODE=1 python3 "$CRATE/tests/demo_media_manifest_test.py"
