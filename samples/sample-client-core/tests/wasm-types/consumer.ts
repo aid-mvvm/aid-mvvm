@@ -8,6 +8,10 @@ import {
   type AppSnapshot,
   type ObserverId,
   type AppDispatchOutcome,
+  type EffectMetadata,
+  type EffectPriorityChange,
+  type ScreenId,
+  type SerializedReconstructedStack,
   ItemsApp,
   type ItemsSnapshot,
   type ItemsDispatchOutcome,
@@ -38,6 +42,32 @@ export type ItemsAddObserverParameterIsSnapshotCallback = Expect<
   Equal<Parameters<ItemsApp["addObserver"]>[0], (snapshot: ItemsSnapshot) => void>
 >;
 export type ItemsQueuedIsBoolean = Expect<Equal<ItemsDispatchOutcome["queued"], boolean>>;
+
+export type AppDispatchOutcomeHasEffectSchedules = Expect<
+  AppDispatchOutcome extends { effect_schedules: readonly EffectMetadata[] | undefined }
+    ? true
+    : false
+>;
+export type AppDispatchOutcomeHasPriorityChanges = Expect<
+  AppDispatchOutcome extends { priority_changes: readonly EffectPriorityChange[] | undefined }
+    ? true
+    : false
+>;
+export type ItemsDispatchOutcomeHasEffectSchedules = Expect<
+  ItemsDispatchOutcome extends { effect_schedules: readonly EffectMetadata[] | undefined }
+    ? true
+    : false
+>;
+export type ItemsDispatchOutcomeHasPriorityChanges = Expect<
+  ItemsDispatchOutcome extends { priority_changes: readonly EffectPriorityChange[] | undefined }
+    ? true
+    : false
+>;
+export type SerializedReconstructedStackHasScreenIds = Expect<
+  SerializedReconstructedStack extends { entries: readonly { screen_id: ScreenId }[] }
+    ? true
+    : false
+>;
 
 export function exerciseSampleApp(): void {
   const config: SampleConfig = {

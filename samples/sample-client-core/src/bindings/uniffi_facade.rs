@@ -23,6 +23,13 @@ pub fn resolve_navigation_transition_reduced_motion(
         .map_err(SampleError::from)
 }
 
+#[uniffi::export]
+pub fn reconstructed_stack_routes(
+    stack: aid_mvvm_router::SerializedReconstructedStack,
+) -> Vec<aid_mvvm_router::SerializedRoute> {
+    stack.entries.iter().map(|entry| entry.route.clone()).collect()
+}
+
 #[uniffi::export(callback_interface)]
 pub trait AppStateObserver: Send + Sync {
     fn on_snapshot(&self, snapshot: AppSnapshot);
