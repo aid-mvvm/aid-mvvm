@@ -26,6 +26,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "aid-cli"
+version = "0.1.1"
+
+[[package]]
 name = "aid-mvvm-bindings-spike"
 version = "0.1.1"
 dependencies = [
