@@ -63,6 +63,33 @@ dependency is the local package.
 
 Peer dependencies are React 19 and Next.js 16.
 
+## Navigation transitions
+
+`AppRouterTransitionBoundary` is opt-in with `transitions={true}`. Without
+it, `AppRouterNavigationBoundary` behavior is unchanged.
+
+```tsx
+"use client";
+
+import { AppRouterTransitionBoundary } from "@aid-mvvm/next";
+
+export function NavigationShell({ children }) {
+  return (
+    <AppRouterTransitionBoundary transitions={true}>
+      {children}
+    </AppRouterTransitionBoundary>
+  );
+}
+```
+
+The transition boundary preserves URL synchronization: navigation state
+continues to be rendered from the client-core store, and URL changes are
+fed back into the Rust router as events without loops.
+
+Initial load, hydration, deep links, and restores do not animate. Browser
+back animates as a reverse transition, reversing the slide direction of the
+corresponding forward transition.
+
 ## Testing
 
 Tests generate bindings from `samples/sample-client-core` with

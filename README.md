@@ -22,6 +22,11 @@ TypeScript package wrapping app-generated WASM bindings. See
 `packages/next` (`@aid-mvvm/next`), the Next.js App Router adapter built
 on `@aid-mvvm/react`. See `packages/next/README.md`.
 
+Navigation transitions for React and Next.js are documented in the platform
+package READMEs: see [`packages/react/README.md`](packages/react/README.md)
+for `NavigationTransitionBoundary` and [`packages/next/README.md`](packages/next/README.md)
+for `AppRouterTransitionBoundary`.
+
 Both `aid-mvvm-core` and `aid-mvvm-router` have optional Cargo features,
 both off by default: `uniffi` for native bindings, and `wasm` for `tsify`
 and `wasm-bindgen` bindings on `wasm32`.
