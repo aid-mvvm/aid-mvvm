@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "aid-mvvm-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -16,7 +16,7 @@ dependencies = [
 
 [[package]]
 name = "aid-mvvm-router"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aid-mvvm-core",
  "serde",
@@ -419,7 +419,7 @@ checksum = "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f"
 
 [[package]]
 name = "sample-client-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "aid-mvvm-core",
  "aid-mvvm-router",
