@@ -2894,6 +2894,8 @@ enum RouterError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidSheetDetent(message: String
     )
     case EmptyPopoverAnchorKey
+    case TransitionConformanceFailed(message: String
+    )
 
     
 
@@ -2973,6 +2975,9 @@ public struct FfiConverterTypeRouterError: FfiConverterRustBuffer {
             message: try FfiConverterString.read(from: &buf)
             )
         case 26: return .EmptyPopoverAnchorKey
+        case 27: return .TransitionConformanceFailed(
+            message: try FfiConverterString.read(from: &buf)
+            )
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -3101,6 +3106,11 @@ public struct FfiConverterTypeRouterError: FfiConverterRustBuffer {
         case .EmptyPopoverAnchorKey:
             writeInt(&buf, Int32(26))
         
+        
+        case let .TransitionConformanceFailed(message):
+            writeInt(&buf, Int32(27))
+            FfiConverterString.write(message, into: &buf)
+            
         }
     }
 }
@@ -4464,6 +4474,14 @@ public func resolveTransitionForReducedMotion(resolved: ResolvedNavigationTransi
     )
 })
 }
+public func replayTransitionConformanceJson(fixtureJson: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeRouterError_lift) {
+        uniffiCallStatus in
+    uniffi_aid_mvvm_router_fn_func_replay_transition_conformance_json(
+        FfiConverterString.lower(fixtureJson),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -4487,6 +4505,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion() != 49275) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_aid_mvvm_router_checksum_func_replay_transition_conformance_json() != 53833) {
         return InitializationResult.apiChecksumMismatch
     }
 
