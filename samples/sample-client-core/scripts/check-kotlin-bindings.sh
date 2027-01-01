@@ -133,9 +133,9 @@ for candidate in "$(dirname "$KOTLINC_BIN")/../lib/kotlin-stdlib.jar" "$(dirname
   fi
 done
 if [ -n "$KOTLIN_STDLIB" ] && command -v java >/dev/null 2>&1; then
-  java -Djava.library.path="$LIB_DIR" -cp "$OUT_DIR/transition-classes:$JNA_JAR:$KOTLIN_STDLIB" Replay_transition_kotlinKt "$TRANSITION_FIXTURE"
+  LD_LIBRARY_PATH="${LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" java -Djava.library.path="$LIB_DIR" -Djna.library.path="$LIB_DIR" -cp "$OUT_DIR/transition-classes:$JNA_JAR:$KOTLIN_STDLIB" Replay_transition_kotlinKt "$TRANSITION_FIXTURE"
 elif command -v kotlin >/dev/null 2>&1; then
-  JNA_LIBRARY_PATH="$LIB_DIR" kotlin -cp "$OUT_DIR/transition-classes:$JNA_JAR" Replay_transition_kotlinKt "$TRANSITION_FIXTURE"
+  LD_LIBRARY_PATH="${LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" kotlin -J-Djna.library.path="$LIB_DIR" -cp "$OUT_DIR/transition-classes:$JNA_JAR" Replay_transition_kotlinKt "$TRANSITION_FIXTURE"
 else
   echo "error: neither kotlin-stdlib.jar nor a kotlin launcher was found to run the Kotlin transition replay" >&2
   exit 1
