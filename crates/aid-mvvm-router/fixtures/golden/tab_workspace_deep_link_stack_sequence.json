@@ -1,0 +1,578 @@
+{
+  "schema_version": 1,
+  "name": "tab workspace deep link stack sequence",
+  "initial_state": {
+    "tabs": [
+      {
+        "id": {
+          "value": "home"
+        },
+        "title": "Home",
+        "pinned": true,
+        "navigation": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "outstanding_effects": []
+      }
+    ],
+    "active_tab": {
+      "value": "home"
+    }
+  },
+  "initial_navigation": "home:/home",
+  "steps": [
+    {
+      "label": "open a new document tab with a full deep link stack",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link_stack",
+          "tab_id": {
+            "value": "linked"
+          },
+          "title": "Linked",
+          "routes": [
+            {
+              "path": "/home",
+              "params": []
+            },
+            {
+              "path": "/section",
+              "params": []
+            },
+            {
+              "path": "/detail",
+              "params": []
+            },
+            {
+              "path": "/destination",
+              "params": []
+            }
+          ],
+          "policy": {
+            "kind": "open_new"
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked"
+              },
+              "title": "Linked",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      },
+                      {
+                        "path": "/section",
+                        "params": []
+                      },
+                      {
+                        "path": "/detail",
+                        "params": []
+                      },
+                      {
+                        "path": "/destination",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "linked"
+          }
+        },
+        "effects": [],
+        "navigation": "linked:/destination",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back inside the deep link stack tab",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "navigate",
+          "event": {
+            "kind": "back"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked"
+              },
+              "title": "Linked",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      },
+                      {
+                        "path": "/section",
+                        "params": []
+                      },
+                      {
+                        "path": "/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "linked"
+          }
+        },
+        "effects": [],
+        "navigation": "linked:/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "open another document tab at the end",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open",
+          "tab_id": {
+            "value": "extra"
+          },
+          "title": "Extra",
+          "root": {
+            "path": "/extra",
+            "params": []
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked"
+              },
+              "title": "Linked",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      },
+                      {
+                        "path": "/section",
+                        "params": []
+                      },
+                      {
+                        "path": "/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "extra"
+              },
+              "title": "Extra",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/extra",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "extra"
+          }
+        },
+        "effects": [],
+        "navigation": "extra:/extra",
+        "ignored": false
+      }
+    },
+    {
+      "label": "focus existing deep link stack tab preserving its stack",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "open_deep_link_stack",
+          "tab_id": {
+            "value": "linked"
+          },
+          "title": "Linked",
+          "routes": [
+            {
+              "path": "/ignored",
+              "params": []
+            },
+            {
+              "path": "/ignored/detail",
+              "params": []
+            }
+          ],
+          "policy": {
+            "kind": "focus_existing"
+          },
+          "placement": {
+            "kind": "end"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked"
+              },
+              "title": "Linked",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      },
+                      {
+                        "path": "/section",
+                        "params": []
+                      },
+                      {
+                        "path": "/detail",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "extra"
+              },
+              "title": "Extra",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/extra",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "linked"
+          }
+        },
+        "effects": [],
+        "navigation": "linked:/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "restore the workspace preserving the deep link stack",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "restore",
+          "workspace": {
+            "tabs": [
+              {
+                "id": {
+                  "value": "home"
+                },
+                "title": "Home",
+                "pinned": true,
+                "navigation": {
+                  "root": {
+                    "kind": "stack",
+                    "stack": {
+                      "routes": [
+                        {
+                          "path": "/home",
+                          "params": []
+                        }
+                      ]
+                    }
+                  },
+                  "modals": []
+                },
+                "outstanding_effects": []
+              },
+              {
+                "id": {
+                  "value": "linked"
+                },
+                "title": "Linked",
+                "pinned": false,
+                "navigation": {
+                  "root": {
+                    "kind": "stack",
+                    "stack": {
+                      "routes": [
+                        {
+                          "path": "/home",
+                          "params": []
+                        },
+                        {
+                          "path": "/section",
+                          "params": []
+                        },
+                        {
+                          "path": "/detail",
+                          "params": []
+                        },
+                        {
+                          "path": "/destination",
+                          "params": []
+                        }
+                      ]
+                    }
+                  },
+                  "modals": []
+                },
+                "outstanding_effects": []
+              }
+            ],
+            "active_tab": {
+              "value": "linked"
+            }
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "tabs": [
+            {
+              "id": {
+                "value": "home"
+              },
+              "title": "Home",
+              "pinned": true,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            },
+            {
+              "id": {
+                "value": "linked"
+              },
+              "title": "Linked",
+              "pinned": false,
+              "navigation": {
+                "root": {
+                  "kind": "stack",
+                  "stack": {
+                    "routes": [
+                      {
+                        "path": "/home",
+                        "params": []
+                      },
+                      {
+                        "path": "/section",
+                        "params": []
+                      },
+                      {
+                        "path": "/detail",
+                        "params": []
+                      },
+                      {
+                        "path": "/destination",
+                        "params": []
+                      }
+                    ]
+                  }
+                },
+                "modals": []
+              },
+              "outstanding_effects": []
+            }
+          ],
+          "active_tab": {
+            "value": "linked"
+          }
+        },
+        "effects": [],
+        "navigation": "linked:/destination",
+        "ignored": false
+      }
+    }
+  ]
+}

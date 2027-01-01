@@ -2,7 +2,7 @@
 
 [package]
 name = "sample-client-core"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 license = "MIT"
 
@@ -14,6 +14,10 @@ path = "src/lib.rs"
 name = "generate-bindings"
 path = "src/bin/generate_bindings.rs"
 required-features = ["bindgen-cli"]
+
+[[bin]]
+name = "replay_items_fixtures"
+path = "src/bin/replay_items_fixtures.rs"
 
 [features]
 default = []

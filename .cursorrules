@@ -10,7 +10,8 @@ workspace:
   crates:
     - crates/aid-mvvm-core
     - crates/aid-mvvm-router
-  description: Rust virtual workspace with two library crates, aid-mvvm-core and aid-mvvm-router.
+  description: Repository containing the two generic library crates aid-mvvm-core and aid-mvvm-router, the standalone reference client-core in samples/sample-client-core, and the React and Next.js packages under packages/.
+  agent_guidance: Read AGENTS.md before making changes; it maps the repository and describes architecture, adding a feature, verification, and the contribution workflow.
 
 # Formatting Rules
 formatting:

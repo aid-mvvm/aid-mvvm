@@ -1,0 +1,335 @@
+{
+  "schema_version": 1,
+  "name": "deep link stack sequence",
+  "initial_state": {
+    "root": {
+      "kind": "stack",
+      "stack": {
+        "routes": [
+          {
+            "path": "/home",
+            "params": []
+          }
+        ]
+      }
+    },
+    "modals": []
+  },
+  "initial_navigation": "/home",
+  "steps": [
+    {
+      "label": "present modal before deep link",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "present_modal",
+          "route": {
+            "path": "/modal-root",
+            "params": []
+          },
+          "presentation": {
+            "kind": "sheet"
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": [
+            {
+              "stack": {
+                "routes": [
+                  {
+                    "path": "/modal-root",
+                    "params": []
+                  }
+                ]
+              },
+              "presentation": {
+                "kind": "sheet"
+              }
+            }
+          ]
+        },
+        "effects": [],
+        "navigation": "/modal-root",
+        "ignored": false
+      }
+    },
+    {
+      "label": "reconstruct 4-level stack with ReplaceStack clearing modal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "replace_stack",
+          "routes": [
+            {
+              "path": "/home",
+              "params": []
+            },
+            {
+              "path": "/section",
+              "params": []
+            },
+            {
+              "path": "/detail",
+              "params": []
+            },
+            {
+              "path": "/destination",
+              "params": []
+            }
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                },
+                {
+                  "path": "/detail",
+                  "params": []
+                },
+                {
+                  "path": "/destination",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/destination",
+        "ignored": false
+      }
+    },
+    {
+      "label": "guard rejection leaves state unchanged",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/blocked",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                },
+                {
+                  "path": "/detail",
+                  "params": []
+                },
+                {
+                  "path": "/destination",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/destination",
+        "ignored": false,
+        "error": {
+          "kind": "reducer",
+          "error": {
+            "kind": "unknown_route",
+            "path": "/blocked"
+          }
+        }
+      }
+    },
+    {
+      "label": "guard redirect resolves to a valid route",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "push",
+          "route": {
+            "path": "/redirect",
+            "params": []
+          }
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                },
+                {
+                  "path": "/detail",
+                  "params": []
+                },
+                {
+                  "path": "/destination",
+                  "params": []
+                },
+                {
+                  "path": "/redirect-target",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/redirect-target",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back pops redirect target",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "back"
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                },
+                {
+                  "path": "/detail",
+                  "params": []
+                },
+                {
+                  "path": "/destination",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/destination",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back pops destination",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "back"
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                },
+                {
+                  "path": "/detail",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/detail",
+        "ignored": false
+      }
+    },
+    {
+      "label": "back pops detail",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "back"
+        }
+      },
+      "expected": {
+        "state": {
+          "root": {
+            "kind": "stack",
+            "stack": {
+              "routes": [
+                {
+                  "path": "/home",
+                  "params": []
+                },
+                {
+                  "path": "/section",
+                  "params": []
+                }
+              ]
+            }
+          },
+          "modals": []
+        },
+        "effects": [],
+        "navigation": "/section",
+        "ignored": false
+      }
+    }
+  ]
+}

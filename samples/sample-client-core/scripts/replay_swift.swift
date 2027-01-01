@@ -66,12 +66,52 @@ func buildRoute(_ data: [String: Any]) throws -> SampleRoute {
     }
 }
 
+func buildSheetDetent(_ data: [String: Any]) throws -> SheetDetent {
+    switch try jsonString(data["kind"]) {
+    case "medium":
+        return .medium
+    case "large":
+        return .large
+    case "fraction":
+        return .fraction(basisPoints: UInt16(truncatingIfNeeded: try jsonNumber(data["basis_points"]).intValue))
+    case "fixed_height":
+        return .fixedHeight(points: UInt32(truncatingIfNeeded: try jsonNumber(data["points"]).intValue))
+    case let kind:
+        throw fail("unknown sheet detent kind: \(kind)")
+    }
+}
+
+func buildPopoverFallback(_ data: [String: Any]) throws -> PopoverFallback {
+    switch try jsonString(data["kind"]) {
+    case "sheet":
+        return .sheet
+    case "full_screen":
+        return .fullScreen
+    case "alert":
+        return .alert
+    case let kind:
+        throw fail("unknown popover fallback kind: \(kind)")
+    }
+}
+
 func buildPresentation(_ data: [String: Any]) throws -> ModalPresentation {
     switch try jsonString(data["kind"]) {
     case "sheet":
         return .sheet
     case "full_screen":
         return .fullScreen
+    case "configured_sheet":
+        return .configuredSheet(
+            detents: try jsonArray(data["detents"]).map { try buildSheetDetent(jsonDict($0)) },
+            interactiveDismiss: try jsonBool(data["interactive_dismiss"])
+        )
+    case "popover":
+        return .popover(
+            anchorKey: try jsonString(data["anchor_key"]),
+            adaptiveFallback: try buildPopoverFallback(jsonDict(data["adaptive_fallback"]))
+        )
+    case "alert":
+        return .alert
     case let kind:
         throw fail("unknown modal presentation kind: \(kind)")
     }
@@ -161,13 +201,146 @@ func convertRoute(_ route: SampleRoute) -> Any {
     }
 }
 
+func convertSheetDetent(_ detent: SheetDetent) -> Any {
+    switch detent {
+    case .medium:
+        return ["kind": "medium"]
+    case .large:
+        return ["kind": "large"]
+    case .fraction(let basisPoints):
+        return ["kind": "fraction", "basis_points": basisPoints]
+    case .fixedHeight(let points):
+        return ["kind": "fixed_height", "points": points]
+    }
+}
+
+func convertPopoverFallback(_ fallback: PopoverFallback) -> Any {
+    switch fallback {
+    case .sheet:
+        return ["kind": "sheet"]
+    case .fullScreen:
+        return ["kind": "full_screen"]
+    case .alert:
+        return ["kind": "alert"]
+    }
+}
+
 func convertPresentation(_ presentation: ModalPresentation) -> Any {
     switch presentation {
     case .sheet:
         return ["kind": "sheet"]
     case .fullScreen:
         return ["kind": "full_screen"]
+    case .configuredSheet(let detents, let interactiveDismiss):
+        return [
+            "kind": "configured_sheet",
+            "detents": detents.map(convertSheetDetent),
+            "interactive_dismiss": interactiveDismiss,
+        ]
+    case .popover(let anchorKey, let adaptiveFallback):
+        return [
+            "kind": "popover",
+            "anchor_key": anchorKey,
+            "adaptive_fallback": convertPopoverFallback(adaptiveFallback),
+        ]
+    case .alert:
+        return ["kind": "alert"]
     }
+}
+
+func convertEasing(_ easing: TransitionEasing) -> Any {
+    switch easing {
+    case .linear: return ["kind": "linear"]
+    case .easeIn: return ["kind": "ease_in"]
+    case .easeOut: return ["kind": "ease_out"]
+    case .easeInOut: return ["kind": "ease_in_out"]
+    }
+}
+
+func convertTiming(_ timing: TransitionTiming) -> Any {
+    switch timing {
+    case .platformDefault:
+        return ["kind": "platform_default"]
+    case .duration(let durationMs, let easing):
+        return ["kind": "duration", "duration_ms": durationMs, "easing": convertEasing(easing)]
+    case .spring(let responseMs, let dampingRatioBps):
+        return ["kind": "spring", "response_ms": responseMs, "damping_ratio_bps": dampingRatioBps]
+    }
+}
+
+func convertSlideDirection(_ direction: SlideDirection) -> Any {
+    switch direction {
+    case .leading: return ["kind": "leading"]
+    case .trailing: return ["kind": "trailing"]
+    case .up: return ["kind": "up"]
+    case .down: return ["kind": "down"]
+    }
+}
+
+func convertBuiltInTransition(_ transition: BuiltInTransition) -> Any {
+    switch transition {
+    case .platformDefault: return ["kind": "platform_default"]
+    case .none: return ["kind": "none"]
+    case .slide(let direction): return ["kind": "slide", "direction": convertSlideDirection(direction)]
+    case .fade: return ["kind": "fade"]
+    case .scale: return ["kind": "scale"]
+    case .zoom(let elementKey): return ["kind": "zoom", "element_key": elementKey]
+    }
+}
+
+func convertNavigationTransition(_ transition: NavigationTransition) -> Any {
+    switch transition {
+    case .platformDefault: return ["kind": "platform_default"]
+    case .none: return ["kind": "none"]
+    case .slide(let direction, let timing):
+        return ["kind": "slide", "direction": convertSlideDirection(direction), "timing": convertTiming(timing)]
+    case .fade(let timing): return ["kind": "fade", "timing": convertTiming(timing)]
+    case .scale(let timing): return ["kind": "scale", "timing": convertTiming(timing)]
+    case .zoom(let elementKey, let timing):
+        return ["kind": "zoom", "element_key": elementKey, "timing": convertTiming(timing)]
+    case .custom(let name, let fallback, let timing):
+        return ["kind": "custom", "name": name, "fallback": convertBuiltInTransition(fallback), "timing": convertTiming(timing)]
+    }
+}
+
+func convertTransitionKind(_ kind: NavigationTransitionKind) -> Any {
+    switch kind {
+    case .push: return ["kind": "push"]
+    case .pop: return ["kind": "pop"]
+    case .popToRoot: return ["kind": "pop_to_root"]
+    case .popToDepth: return ["kind": "pop_to_depth"]
+    case .replace: return ["kind": "replace"]
+    case .reset: return ["kind": "reset"]
+    case .presentModal: return ["kind": "present_modal"]
+    case .dismissModal: return ["kind": "dismiss_modal"]
+    case .dismissAllModals: return ["kind": "dismiss_all_modals"]
+    case .switchTab: return ["kind": "switch_tab"]
+    case .documentTabOpen: return ["kind": "document_tab_open"]
+    case .documentTabClose: return ["kind": "document_tab_close"]
+    case .documentTabReorder: return ["kind": "document_tab_reorder"]
+    case .documentTabSelect: return ["kind": "document_tab_select"]
+    case .deepLink: return ["kind": "deep_link"]
+    case .restore: return ["kind": "restore"]
+    }
+}
+
+func convertTransitionDirection(_ direction: TransitionDirection) -> Any {
+    switch direction {
+    case .forward: return ["kind": "forward"]
+    case .reverse: return ["kind": "reverse"]
+    case .neutral: return ["kind": "neutral"]
+    }
+}
+
+func convertTransition(_ transition: ResolvedNavigationTransition?) -> Any {
+    guard let transition else { return NSNull() }
+    return [
+        "sequence_id": transition.sequenceId,
+        "kind": convertTransitionKind(transition.kind),
+        "transition": convertNavigationTransition(transition.transition),
+        "direction": convertTransitionDirection(transition.direction),
+        "modal_presentation": transition.modalPresentation.map(convertPresentation) as Any? ?? NSNull(),
+    ]
 }
 
 func convertNavigation(_ navigation: AppNavigationState) -> Any {
@@ -185,6 +358,7 @@ func convertNavigation(_ navigation: AppNavigationState) -> Any {
         ]
     }
     result["current_route"] = convertRoute(navigation.currentRoute)
+    result["last_transition"] = convertTransition(navigation.lastTransition)
     result["serialized_current"] = [
         "path": navigation.serializedCurrent.path,
         "params": navigation.serializedCurrent.params.map { param -> [String: Any] in

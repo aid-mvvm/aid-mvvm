@@ -1,12 +1,24 @@
 use serde::{Deserialize, Serialize};
 
-use crate::deep_link::{DeepLinkError, parse_deep_link};
+use crate::deep_link::{
+    DEFAULT_MAX_DEEP_LINK_STACK_DEPTH, DeepLinkError, ReconstructedStack, assign_screen_ids,
+    parse_deep_link,
+};
 use crate::error::RouterError;
-use crate::event::NavigationEvent;
-use crate::guard::{DEFAULT_MAX_GUARD_REDIRECTS, GuardError, NavigationGuard, evaluate_guards};
-use crate::reducer::reduce_navigation;
+use crate::event::{NavigationCommand, NavigationEvent};
+use crate::guard::{
+    DEFAULT_MAX_GUARD_REDIRECTS, GuardError, NavigationGuard, evaluate_guards,
+    evaluate_stack_guards,
+};
 use crate::route::Route;
 use crate::state::NavigationState;
+use crate::transition::{
+    NavigationTransition, NavigationTransitionDefaults, ResolvedNavigationTransition,
+};
+use crate::transition_resolve::{
+    reduce_navigation_command, reduce_navigation_event_without_route_defaults,
+    resolve_deep_link_no_route,
+};
 
 #[cfg_attr(
     all(feature = "uniffi", not(target_arch = "wasm32")),
@@ -173,6 +185,14 @@ pub struct CoordinatorTree<R> {
     navigation: NavigationState<R>,
     root_id: CoordinatorId,
     nodes: Vec<CoordinatorInfo>,
+    #[serde(skip)]
+    transition_defaults: NavigationTransitionDefaults,
+    #[serde(skip)]
+    next_transition_sequence_id: u64,
+    #[serde(skip)]
+    next_screen_id: u64,
+    #[serde(skip)]
+    last_transition: Option<ResolvedNavigationTransition>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -190,6 +210,10 @@ impl<R> TryFrom<CoordinatorTreeRepr<R>> for CoordinatorTree<R> {
             navigation: repr.navigation,
             root_id: repr.root_id,
             nodes: repr.nodes,
+            transition_defaults: NavigationTransitionDefaults::default(),
+            next_transition_sequence_id: 1,
+            next_screen_id: 1,
+            last_transition: None,
         };
         tree.validate()?;
         Ok(tree)
@@ -208,6 +232,10 @@ impl<R> CoordinatorTree<R> {
                 id: root_id,
                 parent_id: None,
             }],
+            transition_defaults: NavigationTransitionDefaults::default(),
+            next_transition_sequence_id: 1,
+            next_screen_id: 1,
+            last_transition: None,
         };
         tree.validate()?;
         Ok(tree)
@@ -300,6 +328,23 @@ impl<R> CoordinatorTree<R> {
         &self.root_id
     }
 
+    pub fn last_transition(&self) -> Option<&ResolvedNavigationTransition> {
+        self.last_transition.as_ref()
+    }
+
+    pub fn transition_defaults(&self) -> &NavigationTransitionDefaults {
+        &self.transition_defaults
+    }
+
+    pub fn set_transition_defaults(
+        &mut self,
+        defaults: NavigationTransitionDefaults,
+    ) -> Result<(), CoordinatorError> {
+        defaults.validate()?;
+        self.transition_defaults = defaults;
+        Ok(())
+    }
+
     pub fn navigation(&self) -> &NavigationState<R> {
         &self.navigation
     }
@@ -347,15 +392,40 @@ impl<R> CoordinatorTree<R> {
     }
 }
 
-impl<R: Clone> CoordinatorTree<R> {
-    fn apply_events(
+impl<R: Clone + PartialEq> CoordinatorTree<R> {
+    fn apply_events_tracked(
         candidate: &mut NavigationState<R>,
         events: Vec<NavigationEvent<R>>,
+        defaults: &NavigationTransitionDefaults,
+        next_sequence_id: &mut u64,
+        last_transition: &mut Option<ResolvedNavigationTransition>,
     ) -> Result<(), CoordinatorError> {
         for event in events {
-            *candidate = reduce_navigation(candidate, event)?;
+            let reduction = reduce_navigation_event_without_route_defaults(
+                candidate,
+                event,
+                defaults,
+                next_sequence_id,
+            )?;
+            if let Some(resolved) = reduction.transition {
+                *last_transition = Some(resolved);
+            }
+            *candidate = reduction.state;
         }
         Ok(())
+    }
+
+    fn commit_tracked(
+        &mut self,
+        candidate: NavigationState<R>,
+        next_sequence_id: u64,
+        last_transition: Option<ResolvedNavigationTransition>,
+    ) {
+        self.navigation = candidate;
+        self.next_transition_sequence_id = next_sequence_id;
+        if last_transition.is_some() {
+            self.last_transition = last_transition;
+        }
     }
 
     /// Applies a navigation event directly to the navigation state.
@@ -368,8 +438,16 @@ impl<R: Clone> CoordinatorTree<R> {
         &mut self,
         event: NavigationEvent<R>,
     ) -> Result<&NavigationState<R>, CoordinatorError> {
-        let next = reduce_navigation(&self.navigation, event)?;
-        self.navigation = next;
+        let reduction = reduce_navigation_event_without_route_defaults(
+            &self.navigation,
+            event,
+            &self.transition_defaults,
+            &mut self.next_transition_sequence_id,
+        )?;
+        if let Some(resolved) = reduction.transition {
+            self.last_transition = Some(resolved);
+        }
+        self.navigation = reduction.state;
         Ok(&self.navigation)
     }
 
@@ -379,6 +457,16 @@ impl<R: Clone> CoordinatorTree<R> {
         child_id: CoordinatorId,
         initial_events: Vec<NavigationEvent<R>>,
         handler: &mut impl CoordinatorHandler<R>,
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.start_child_dyn(parent_id, child_id, initial_events, handler)
+    }
+
+    fn start_child_dyn(
+        &mut self,
+        parent_id: &CoordinatorId,
+        child_id: CoordinatorId,
+        initial_events: Vec<NavigationEvent<R>>,
+        handler: &mut dyn CoordinatorHandler<R>,
     ) -> Result<CoordinatorOutcome, CoordinatorError> {
         self.ensure_exists(parent_id)?;
         if !child_id.is_valid() {
@@ -390,14 +478,28 @@ impl<R: Clone> CoordinatorTree<R> {
             });
         }
         let mut candidate = self.navigation.clone();
-        Self::apply_events(&mut candidate, initial_events)?;
+        let mut next_sequence_id = self.next_transition_sequence_id;
+        let mut last_transition = None;
+        Self::apply_events_tracked(
+            &mut candidate,
+            initial_events,
+            &self.transition_defaults,
+            &mut next_sequence_id,
+            &mut last_transition,
+        )?;
         let follow_up = handler.on_child_started(parent_id, &child_id, &candidate)?;
-        Self::apply_events(&mut candidate, follow_up)?;
+        Self::apply_events_tracked(
+            &mut candidate,
+            follow_up,
+            &self.transition_defaults,
+            &mut next_sequence_id,
+            &mut last_transition,
+        )?;
         self.nodes.push(CoordinatorInfo {
             id: child_id.clone(),
             parent_id: Some(parent_id.clone()),
         });
-        self.navigation = candidate;
+        self.commit_tracked(candidate, next_sequence_id, last_transition);
         Ok(CoordinatorOutcome::Started {
             coordinator_id: child_id,
             parent_id: Some(parent_id.clone()),
@@ -410,6 +512,16 @@ impl<R: Clone> CoordinatorTree<R> {
         reason: CoordinatorFinishReason,
         cleanup_events: Vec<NavigationEvent<R>>,
         handler: &mut impl CoordinatorHandler<R>,
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.finish_dyn(coordinator_id, reason, cleanup_events, handler)
+    }
+
+    fn finish_dyn(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        reason: CoordinatorFinishReason,
+        cleanup_events: Vec<NavigationEvent<R>>,
+        handler: &mut dyn CoordinatorHandler<R>,
     ) -> Result<CoordinatorOutcome, CoordinatorError> {
         if reason == CoordinatorFinishReason::ParentFinished {
             return Err(CoordinatorError::ReservedFinishReason);
@@ -424,7 +536,15 @@ impl<R: Clone> CoordinatorTree<R> {
         self.collect_descendants(coordinator_id, &mut finished_children);
         let parent_id = self.parent_of(coordinator_id).cloned();
         let mut candidate = self.navigation.clone();
-        Self::apply_events(&mut candidate, cleanup_events)?;
+        let mut next_sequence_id = self.next_transition_sequence_id;
+        let mut last_transition = None;
+        Self::apply_events_tracked(
+            &mut candidate,
+            cleanup_events,
+            &self.transition_defaults,
+            &mut next_sequence_id,
+            &mut last_transition,
+        )?;
         for descendant_id in &finished_children {
             let descendant_parent_id = match self.parent_of(descendant_id).cloned() {
                 Some(parent_id) => parent_id,
@@ -443,14 +563,26 @@ impl<R: Clone> CoordinatorTree<R> {
                 &CoordinatorFinishReason::ParentFinished,
                 &candidate,
             )?;
-            Self::apply_events(&mut candidate, follow_up)?;
+            Self::apply_events_tracked(
+                &mut candidate,
+                follow_up,
+                &self.transition_defaults,
+                &mut next_sequence_id,
+                &mut last_transition,
+            )?;
         }
         if let Some(parent_id) = parent_id {
             let follow_up =
                 handler.on_child_finished(&parent_id, coordinator_id, &reason, &candidate)?;
-            Self::apply_events(&mut candidate, follow_up)?;
+            Self::apply_events_tracked(
+                &mut candidate,
+                follow_up,
+                &self.transition_defaults,
+                &mut next_sequence_id,
+                &mut last_transition,
+            )?;
         }
-        self.navigation = candidate;
+        self.commit_tracked(candidate, next_sequence_id, last_transition);
         self.nodes
             .retain(|node| node.id != *coordinator_id && !finished_children.contains(&node.id));
         Ok(CoordinatorOutcome::Finished {
@@ -478,8 +610,16 @@ impl<R: Clone> CoordinatorTree<R> {
                         Vec::new()
                     };
                     let mut candidate = self.navigation.clone();
-                    Self::apply_events(&mut candidate, events)?;
-                    self.navigation = candidate;
+                    let mut next_sequence_id = self.next_transition_sequence_id;
+                    let mut last_transition = None;
+                    Self::apply_events_tracked(
+                        &mut candidate,
+                        events,
+                        &self.transition_defaults,
+                        &mut next_sequence_id,
+                        &mut last_transition,
+                    )?;
+                    self.commit_tracked(candidate, next_sequence_id, last_transition);
                     let forwarded_from = if current_id == *coordinator_id {
                         None
                     } else {
@@ -505,6 +645,113 @@ impl<R: Clone> CoordinatorTree<R> {
                 }
                 CoordinatorAction::Finish { reason, events } => {
                     return self.finish(&current_id, reason, events, handler);
+                }
+            }
+        }
+    }
+}
+
+impl<R: Route> CoordinatorTree<R> {
+    pub fn apply_command(
+        &mut self,
+        command: NavigationCommand<R>,
+    ) -> Result<Option<ResolvedNavigationTransition>, CoordinatorError> {
+        let reduction = reduce_navigation_command(
+            &self.navigation,
+            command,
+            &self.transition_defaults,
+            &mut self.next_transition_sequence_id,
+        )?;
+        let resolved = reduction.transition;
+        if let Some(resolved_ref) = &resolved {
+            self.last_transition = Some(resolved_ref.clone());
+        }
+        self.navigation = reduction.state;
+        Ok(resolved)
+    }
+
+    fn apply_routed_events(
+        &mut self,
+        current_id: &CoordinatorId,
+        target_id: &CoordinatorId,
+        events: Vec<NavigationEvent<R>>,
+        transition: Option<NavigationTransition>,
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        let mut candidate = self.navigation.clone();
+        let mut next_sequence_id = self.next_transition_sequence_id;
+        let mut last_transition = None;
+        let len = events.len();
+        for (index, event) in events.into_iter().enumerate() {
+            let override_transition = if index + 1 == len {
+                transition.as_ref()
+            } else {
+                None
+            };
+            let command = match override_transition {
+                Some(t) => NavigationCommand::with_transition(event, t.clone()),
+                None => NavigationCommand::new(event),
+            };
+            let reduction = reduce_navigation_command(
+                &candidate,
+                command,
+                &self.transition_defaults,
+                &mut next_sequence_id,
+            )?;
+            if let Some(resolved) = reduction.transition {
+                last_transition = Some(resolved);
+            }
+            candidate = reduction.state;
+        }
+        self.commit_tracked(candidate, next_sequence_id, last_transition);
+        let forwarded_from = if current_id == target_id {
+            None
+        } else {
+            Some(target_id.clone())
+        };
+        Ok(CoordinatorOutcome::Handled {
+            handled_by: current_id.clone(),
+            forwarded_from,
+        })
+    }
+
+    pub fn route_with_transition(
+        &mut self,
+        target_id: &CoordinatorId,
+        route: R,
+        handler: &mut dyn CoordinatorHandler<R>,
+        transition: Option<NavigationTransition>,
+    ) -> Result<CoordinatorOutcome, CoordinatorError> {
+        self.ensure_exists(target_id)?;
+        let mut current_id = target_id.clone();
+        loop {
+            let action = handler.handle_route(&current_id, &route, &self.navigation)?;
+            match action {
+                CoordinatorAction::Navigate(events) => {
+                    return self.apply_routed_events(&current_id, target_id, events, transition);
+                }
+                CoordinatorAction::NoOp => {
+                    return self.apply_routed_events(
+                        &current_id,
+                        target_id,
+                        Vec::new(),
+                        transition,
+                    );
+                }
+                CoordinatorAction::ForwardToParent => match self.parent_of(&current_id).cloned() {
+                    Some(parent_id) => {
+                        current_id = parent_id;
+                    }
+                    None => {
+                        return Err(CoordinatorError::UnhandledRoute {
+                            coordinator_id: target_id.value.clone(),
+                        });
+                    }
+                },
+                CoordinatorAction::StartChild { child_id, events } => {
+                    return self.start_child_dyn(&current_id, child_id, events, handler);
+                }
+                CoordinatorAction::Finish { reason, events } => {
+                    return self.finish_dyn(&current_id, reason, events, handler);
                 }
             }
         }
@@ -558,6 +805,87 @@ impl<R: Route> CoordinatorTree<R> {
     ) -> Result<CoordinatorOutcome, CoordinatorError> {
         self.ensure_exists(coordinator_id)?;
         let route = parse_deep_link::<R>(link)?;
-        self.route_guarded(coordinator_id, route, handler, guards)
+        let before = self.navigation.clone();
+        let before_sequence_id = self.next_transition_sequence_id;
+        let before_last = self.last_transition.clone();
+        let outcome = self.route_guarded(coordinator_id, route, handler, guards)?;
+        if self.navigation != before {
+            let mut next_sequence_id = before_sequence_id;
+            let resolved =
+                resolve_deep_link_no_route(&self.transition_defaults, &mut next_sequence_id)?;
+            self.next_transition_sequence_id = next_sequence_id;
+            self.last_transition = Some(resolved);
+        } else {
+            self.next_transition_sequence_id = before_sequence_id;
+            self.last_transition = before_last;
+        }
+        Ok(outcome)
+    }
+}
+
+impl<R: Route> CoordinatorTree<R> {
+    pub fn route_deep_link_stack(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        link: &str,
+        guards: &[&dyn NavigationGuard<R>],
+    ) -> Result<(CoordinatorOutcome, ReconstructedStack<R>), CoordinatorError> {
+        self.route_deep_link_stack_with_limits(
+            coordinator_id,
+            link,
+            guards,
+            DEFAULT_MAX_GUARD_REDIRECTS,
+            DEFAULT_MAX_DEEP_LINK_STACK_DEPTH,
+        )
+    }
+
+    pub fn route_deep_link_stack_with_limits(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        link: &str,
+        guards: &[&dyn NavigationGuard<R>],
+        max_redirects: u32,
+        max_depth: u32,
+    ) -> Result<(CoordinatorOutcome, ReconstructedStack<R>), CoordinatorError> {
+        self.ensure_exists(coordinator_id)?;
+        let route = parse_deep_link::<R>(link)?;
+        let stack = evaluate_stack_guards(
+            coordinator_id,
+            route,
+            &self.navigation,
+            guards,
+            max_redirects,
+            max_depth,
+        )?;
+        let before = self.navigation.clone();
+        let before_sequence_id = self.next_transition_sequence_id;
+        let before_last = self.last_transition.clone();
+        let reduction = reduce_navigation_event_without_route_defaults(
+            &self.navigation,
+            NavigationEvent::ReplaceStack {
+                routes: stack.routes.clone(),
+            },
+            &self.transition_defaults,
+            &mut self.next_transition_sequence_id,
+        )?;
+        self.navigation = reduction.state;
+        if self.navigation != before {
+            let mut next_sequence_id = before_sequence_id;
+            let resolved =
+                resolve_deep_link_no_route(&self.transition_defaults, &mut next_sequence_id)?;
+            self.next_transition_sequence_id = next_sequence_id;
+            self.last_transition = Some(resolved);
+        } else {
+            self.next_transition_sequence_id = before_sequence_id;
+            self.last_transition = before_last;
+        }
+        let reconstructed = assign_screen_ids(stack.routes, &mut self.next_screen_id)?;
+        Ok((
+            CoordinatorOutcome::Handled {
+                handled_by: coordinator_id.clone(),
+                forwarded_from: None,
+            },
+            reconstructed,
+        ))
     }
 }

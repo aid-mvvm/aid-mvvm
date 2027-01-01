@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_router::ResolvedNavigationTransition;
 
 use crate::config::SampleConfig;
 use crate::engine::SampleClientCore;
@@ -11,6 +12,26 @@ use crate::features::items::{
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
+
+#[uniffi::export]
+pub fn resolve_navigation_transition_reduced_motion(
+    resolved: ResolvedNavigationTransition,
+    reduced_motion: bool,
+) -> Result<ResolvedNavigationTransition, SampleError> {
+    aid_mvvm_router::resolve_transition_for_reduced_motion(resolved, reduced_motion)
+        .map_err(SampleError::from)
+}
+
+#[uniffi::export]
+pub fn reconstructed_stack_routes(
+    stack: aid_mvvm_router::SerializedReconstructedStack,
+) -> Vec<aid_mvvm_router::SerializedRoute> {
+    stack
+        .entries
+        .iter()
+        .map(|entry| entry.route.clone())
+        .collect()
+}
 
 #[uniffi::export(callback_interface)]
 pub trait AppStateObserver: Send + Sync {
@@ -137,6 +158,14 @@ impl ItemsApp {
 
     pub fn navigation_state(&self) -> ItemsNavigationState {
         self.core.navigation_state()
+    }
+
+    pub fn save_tabs(&self) -> Result<String, ItemsError> {
+        self.core.save_tabs()
+    }
+
+    pub fn restore_tabs(&self, json: String) -> Result<ItemsDispatchOutcome, ItemsError> {
+        self.core.dispatch(ItemsEvent::RestoreTabs { json })
     }
 
     pub fn active_effect_ids(&self) -> Vec<EffectId> {

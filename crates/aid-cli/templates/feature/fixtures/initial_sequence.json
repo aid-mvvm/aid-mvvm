@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "__FEATURE___initial_sequence",
+  "initial_state": {
+    "items": [],
+    "loading": false,
+    "active_effect_id": null,
+    "closed": false
+  },
+  "steps": [
+    {
+      "label": "load",
+      "input": { "kind": "load" },
+      "expected": { "loading": true, "effects": 1 }
+    },
+    {
+      "label": "close",
+      "input": { "kind": "close" },
+      "expected": { "closed": true, "cancelled_effects": 1 }
+    }
+  ]
+}

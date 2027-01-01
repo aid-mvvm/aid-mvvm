@@ -65,6 +65,8 @@ impl SampleClientCore {
                 .into_iter()
                 .map(SampleError::from)
                 .collect(),
+            effect_schedules: outcome.effect_schedules,
+            priority_changes: outcome.priority_changes,
         }
     }
 
@@ -95,6 +97,8 @@ impl SampleClientCore {
                 ignored: true,
                 queued: false,
                 later_errors: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
             });
         }
         let outcome = self.store.dispatch_api_response(&response, &self.parser)?;

@@ -1,5 +1,7 @@
 use aid_mvvm_core::{ApiResponse, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_router::ResolvedNavigationTransition;
 use js_sys::{Function, Object, Reflect};
+use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
 use crate::config::SampleConfig;
@@ -11,6 +13,31 @@ use crate::features::items::{
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
+
+#[wasm_bindgen(js_name = resolveNavigationTransitionReducedMotion)]
+pub fn resolve_navigation_transition_reduced_motion(
+    resolved: tsify::Ts<ResolvedNavigationTransition>,
+    reduced_motion: bool,
+) -> Result<tsify::Ts<ResolvedNavigationTransition>, JsValue> {
+    let resolved = from_ts(resolved)?;
+    let resolved = aid_mvvm_router::resolve_transition_for_reduced_motion(resolved, reduced_motion)
+        .map_err(SampleError::from)
+        .map_err(error_to_js)?;
+    to_ts(&resolved)
+}
+
+#[wasm_bindgen(js_name = reconstructedStackRoutes)]
+pub fn reconstructed_stack_routes(
+    stack: tsify::Ts<aid_mvvm_router::SerializedReconstructedStack>,
+) -> Result<JsValue, JsValue> {
+    let stack = from_ts(stack)?;
+    let routes: Vec<aid_mvvm_router::SerializedRoute> = stack
+        .entries
+        .iter()
+        .map(|entry| entry.route.clone())
+        .collect();
+    serde_wasm_bindgen::to_value(&routes).map_err(|err| invalid_argument(err.to_string()))
+}
 
 fn invalid_argument(message: String) -> JsValue {
     let object = Object::new();
@@ -192,6 +219,12 @@ impl Observer<ItemsState> for JsItemsObserver {
     }
 }
 
+#[derive(Debug, Serialize, tsify::Tsify)]
+pub struct DispatchWithObserverOutcome {
+    pub outcome: ItemsDispatchOutcome,
+    pub observer_queued: bool,
+}
+
 #[wasm_bindgen]
 pub struct ItemsApp {
     core: ItemsClientCore,
@@ -219,6 +252,20 @@ impl ItemsApp {
         to_ts(&self.core.navigation_state())
     }
 
+    #[wasm_bindgen(js_name = saveTabs)]
+    pub fn save_tabs(&self) -> Result<String, JsValue> {
+        self.core.save_tabs().map_err(items_error_to_js)
+    }
+
+    #[wasm_bindgen(js_name = restoreTabs)]
+    pub fn restore_tabs(&self, json: String) -> Result<tsify::Ts<ItemsDispatchOutcome>, JsValue> {
+        let outcome = self
+            .core
+            .dispatch(ItemsEvent::RestoreTabs { json })
+            .map_err(items_error_to_js)?;
+        to_ts(&outcome)
+    }
+
     #[wasm_bindgen(js_name = activeEffectIds, unchecked_return_type = "EffectId[]")]
     pub fn active_effect_ids(&self) -> Result<JsValue, JsValue> {
         serde_wasm_bindgen::to_value(&self.core.active_effect_ids())
@@ -232,6 +279,27 @@ impl ItemsApp {
         let event = from_ts(event)?;
         let outcome = self.core.dispatch(event).map_err(items_error_to_js)?;
         to_ts(&outcome)
+    }
+
+    #[wasm_bindgen(js_name = dispatchWithObserver)]
+    pub fn dispatch_with_observer(
+        &self,
+        event: tsify::Ts<ItemsEvent>,
+        queued_event: tsify::Ts<ItemsEvent>,
+    ) -> Result<tsify::Ts<DispatchWithObserverOutcome>, JsValue> {
+        let event = from_ts(event)?;
+        let queued_event = from_ts(queued_event)?;
+        let (outcome, inner) = self.core.dispatch_with_observer(event, queued_event);
+        let outcome = outcome.map_err(items_error_to_js)?;
+        let observer_queued = match inner {
+            Some(Ok(queued)) => queued,
+            Some(Err(error)) => return Err(items_error_to_js(error)),
+            None => false,
+        };
+        to_ts(&DispatchWithObserverOutcome {
+            outcome,
+            observer_queued,
+        })
     }
 
     #[wasm_bindgen(js_name = submitEffectResult)]
