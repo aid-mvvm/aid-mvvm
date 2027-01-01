@@ -48,4 +48,16 @@ pub enum RouterError {
     CannotReorderPinnedTab,
     #[error("invalid tab workspace json: {message}")]
     TabWorkspaceJson { message: String },
+    #[error("transition element key must not be empty")]
+    EmptyTransitionElementKey,
+    #[error("custom transition name must not be empty")]
+    EmptyCustomTransitionName,
+    #[error("invalid transition timing: {message}")]
+    InvalidTransitionTiming { message: String },
+    #[error("sheet modal must specify at least one detent")]
+    EmptySheetDetents,
+    #[error("invalid sheet detent: {message}")]
+    InvalidSheetDetent { message: String },
+    #[error("popover anchor key must not be empty")]
+    EmptyPopoverAnchorKey,
 }

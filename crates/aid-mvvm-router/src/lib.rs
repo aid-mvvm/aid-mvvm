@@ -11,7 +11,10 @@ pub mod guard;
 pub mod reducer;
 pub mod route;
 pub mod state;
+pub mod tab_transitions;
 pub mod tabs;
+pub mod transition;
+pub mod transition_resolve;
 
 pub use coordinator::{
     CoordinatorAction, CoordinatorError, CoordinatorFinishReason, CoordinatorHandler,
@@ -19,7 +22,7 @@ pub use coordinator::{
 };
 pub use deep_link::{DeepLinkError, parse_deep_link, parse_deep_link_to_serialized};
 pub use error::RouterError;
-pub use event::NavigationEvent;
+pub use event::{NavigationCommand, NavigationEvent};
 pub use guard::{
     DEFAULT_MAX_GUARD_REDIRECTS, GuardDecision, GuardError, NavigationGuard,
     NavigationGuardDecision, evaluate_guards,
@@ -27,8 +30,14 @@ pub use guard::{
 pub use reducer::{RouterEffect, RouterReducer, reduce_navigation};
 pub use route::{Route, RouteParam, SerializedRoute};
 pub use state::{
-    ModalEntry, ModalPresentation, NavigationRoot, NavigationStack, NavigationState, TabId,
-    TabStack,
+    ModalEntry, ModalPresentation, NavigationRoot, NavigationStack, NavigationState,
+    PopoverFallback, SheetDetent, TabId, TabStack,
+};
+pub use tab_transitions::{
+    SerializedNavigationCommand, SerializedNavigationCommandOutcome, SerializedTabWorkspaceCommand,
+    SerializedTabWorkspaceCommandOutcome, TabWorkspaceCommand, TabWorkspaceReduction,
+    reduce_serialized_navigation_command, reduce_serialized_tab_workspace_command,
+    reduce_tab_workspace_command,
 };
 pub use tabs::{
     DeepLinkTabPolicy, DocumentTab, SerializedDocumentTab, SerializedModalEntry,
@@ -37,4 +46,15 @@ pub use tabs::{
     SerializedTabWorkspaceEvent, SerializedTabWorkspaceTransition, TabPlacement, TabWorkspace,
     TabWorkspaceEffect, TabWorkspaceEvent, TabWorkspaceReducer, reduce_serialized_tab_workspace,
     reduce_tab_workspace,
+};
+pub use transition::{
+    BuiltInTransition, MAX_SHEET_DETENT_FRACTION_BPS, MAX_SPRING_DAMPING_RATIO_BPS,
+    MAX_TRANSITION_DURATION_MS, NavigationTransition, NavigationTransitionDefaults,
+    NavigationTransitionKind, REDUCED_MOTION_MAX_DURATION_MS, ResolvedNavigationTransition,
+    SlideDirection, TransitionDirection, TransitionEasing, TransitionTiming,
+    resolve_reduced_motion, resolve_transition_for_reduced_motion,
+};
+pub use transition_resolve::{
+    NavigationReduction, built_in_default_transition, reduce_navigation_command,
+    reduce_navigation_deep_link, resolve_navigation_transition,
 };

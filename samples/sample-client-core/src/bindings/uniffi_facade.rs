@@ -8,9 +8,20 @@ use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
 };
+use aid_mvvm_router::ResolvedNavigationTransition;
+
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
+
+#[uniffi::export]
+pub fn resolve_navigation_transition_reduced_motion(
+    resolved: ResolvedNavigationTransition,
+    reduced_motion: bool,
+) -> Result<ResolvedNavigationTransition, SampleError> {
+    aid_mvvm_router::resolve_transition_for_reduced_motion(resolved, reduced_motion)
+        .map_err(SampleError::from)
+}
 
 #[uniffi::export(callback_interface)]
 pub trait AppStateObserver: Send + Sync {

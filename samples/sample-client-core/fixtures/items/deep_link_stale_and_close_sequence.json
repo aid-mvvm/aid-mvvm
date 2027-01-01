@@ -24,7 +24,8 @@
       "serialized_current": {
         "path": "/items",
         "params": []
-      }
+      },
+      "last_transition": null
     },
     "tabs": {
       "tabs": [
@@ -48,7 +49,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "outstanding_effects": [],
           "detail": {
@@ -58,7 +60,8 @@
       ],
       "active_tab": {
         "value": "home"
-      }
+      },
+      "last_transition": null
     }
   },
   "initial_navigation": {
@@ -75,7 +78,8 @@
     "serialized_current": {
       "path": "/items",
       "params": []
-    }
+    },
+    "last_transition": null
   },
   "steps": [
     {
@@ -121,6 +125,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -145,7 +162,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -179,6 +197,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -194,6 +225,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -243,6 +287,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -299,6 +356,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -323,7 +393,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -357,6 +428,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -372,6 +456,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -397,6 +494,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": true
@@ -441,6 +551,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -465,7 +588,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -499,6 +623,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -514,6 +651,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -546,6 +696,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": false
@@ -602,6 +765,19 @@
                   "value": "item-2"
                 }
               ]
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           },
           "tabs": {
@@ -626,7 +802,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -660,6 +837,19 @@
                         "value": "item-2"
                       }
                     ]
+                  },
+                  "last_transition": {
+                    "sequence_id": 1,
+                    "kind": {
+                      "kind": "deep_link"
+                    },
+                    "transition": {
+                      "kind": "none"
+                    },
+                    "direction": {
+                      "kind": "neutral"
+                    },
+                    "modal_presentation": null
                   }
                 },
                 "outstanding_effects": [
@@ -675,6 +865,19 @@
             ],
             "active_tab": {
               "value": "item:item-2"
+            },
+            "last_transition": {
+              "sequence_id": 1,
+              "kind": {
+                "kind": "deep_link"
+              },
+              "transition": {
+                "kind": "none"
+              },
+              "direction": {
+                "kind": "neutral"
+              },
+              "modal_presentation": null
             }
           }
         },
@@ -700,6 +903,19 @@
                 "value": "item-2"
               }
             ]
+          },
+          "last_transition": {
+            "sequence_id": 1,
+            "kind": {
+              "kind": "deep_link"
+            },
+            "transition": {
+              "kind": "none"
+            },
+            "direction": {
+              "kind": "neutral"
+            },
+            "modal_presentation": null
           }
         },
         "ignored": true

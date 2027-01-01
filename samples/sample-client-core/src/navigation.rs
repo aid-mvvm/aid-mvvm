@@ -1,6 +1,6 @@
 use aid_mvvm_router::{
-    ModalEntry, NavigationEvent, NavigationStack, NavigationState, Route, RouterError,
-    SerializedRoute,
+    ModalEntry, NavigationEvent, NavigationStack, NavigationState, ResolvedNavigationTransition,
+    Route, RouterError, SerializedRoute,
 };
 
 use crate::types::{
@@ -83,6 +83,13 @@ pub fn initial_navigation() -> NavigationState<SampleRoute> {
 }
 
 pub fn project_navigation(state: &NavigationState<SampleRoute>) -> AppNavigationState {
+    project_navigation_with_transition(state, None)
+}
+
+pub fn project_navigation_with_transition(
+    state: &NavigationState<SampleRoute>,
+    last_transition: Option<ResolvedNavigationTransition>,
+) -> AppNavigationState {
     let active_stack = state
         .active_stack()
         .map(|stack| stack.routes.clone())
@@ -96,11 +103,12 @@ pub fn project_navigation(state: &NavigationState<SampleRoute>) -> AppNavigation
             .iter()
             .map(|modal| AppModalEntry {
                 stack: modal.stack.routes.clone(),
-                presentation: modal.presentation,
+                presentation: modal.presentation.clone(),
             })
             .collect(),
         serialized_current: current_route.to_serialized(),
         current_route,
+        last_transition,
     }
 }
 
@@ -113,7 +121,7 @@ pub fn navigation_from_projection(
     for modal in &projection.modals {
         modals.push(ModalEntry {
             stack: NavigationStack::from_routes(modal.stack.clone())?,
-            presentation: modal.presentation,
+            presentation: modal.presentation.clone(),
         });
     }
     state.modals = modals;

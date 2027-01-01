@@ -15,6 +15,7 @@
     "current_route": {
       "kind": "home"
     },
+    "last_transition": null,
     "modals": [],
     "serialized_current": {
       "params": [],
@@ -36,6 +37,7 @@
       "current_route": {
         "kind": "home"
       },
+      "last_transition": null,
       "modals": [],
       "serialized_current": {
         "params": [],
@@ -84,6 +86,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -106,6 +109,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -137,6 +141,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -165,6 +170,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -214,6 +220,7 @@
           "current_route": {
             "kind": "home"
           },
+          "last_transition": null,
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -242,6 +249,7 @@
             "current_route": {
               "kind": "home"
             },
+            "last_transition": null,
             "modals": [],
             "serialized_current": {
               "params": [],
@@ -277,6 +285,19 @@
           "current_route": {
             "kind": "settings"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 1,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -307,6 +328,19 @@
             "active_tab": null,
             "current_route": {
               "kind": "settings"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "forward"
+              },
+              "kind": {
+                "kind": "push"
+              },
+              "modal_presentation": null,
+              "sequence_id": 1,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {
@@ -354,6 +388,19 @@
           "current_route": {
             "kind": "settings"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 1,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -384,6 +431,19 @@
             "active_tab": null,
             "current_route": {
               "kind": "settings"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "forward"
+              },
+              "kind": {
+                "kind": "push"
+              },
+              "modal_presentation": null,
+              "sequence_id": 1,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {
@@ -427,6 +487,19 @@
           "current_route": {
             "kind": "settings"
           },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 1,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
           "modals": [],
           "serialized_current": {
             "params": [],
@@ -457,6 +530,19 @@
             "active_tab": null,
             "current_route": {
               "kind": "settings"
+            },
+            "last_transition": {
+              "direction": {
+                "kind": "forward"
+              },
+              "kind": {
+                "kind": "push"
+              },
+              "modal_presentation": null,
+              "sequence_id": 1,
+              "transition": {
+                "kind": "platform_default"
+              }
             },
             "modals": [],
             "serialized_current": {

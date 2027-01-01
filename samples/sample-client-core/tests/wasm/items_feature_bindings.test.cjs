@@ -258,6 +258,29 @@ test("ignores stale effect results and close cancels active effects", () => {
   assert.equal(afterClose.snapshot.closed, true);
 });
 
+test("exposes last_transition on navigation and tabs and load_list does not advance it", () => {
+  const app = new ItemsApp(validConfig());
+  const before = app.snapshot();
+  const loading = app.dispatch({ kind: "load_list" });
+  assert.deepEqual(
+    loading.snapshot.state.navigation.last_transition,
+    before.state.navigation.last_transition,
+  );
+  assert.deepEqual(
+    loading.snapshot.state.tabs.last_transition,
+    before.state.tabs.last_transition,
+  );
+  const opening = app.dispatch({ kind: "open_item", item_id: "item-1" });
+  const navigationLast = opening.snapshot.state.navigation.last_transition;
+  assert.ok(navigationLast, "expected last_transition after open_item");
+  assert.equal(navigationLast.kind.kind, "document_tab_open");
+  assert.equal(opening.snapshot.state.tabs.last_transition.sequence_id, navigationLast.sequence_id);
+  const deepLink = app.dispatch({ kind: "open_deep_link", url: "https://example.com/items/detail?id=item-2" });
+  assert.equal(deepLink.snapshot.state.navigation.last_transition.kind.kind, "deep_link");
+  assert.deepEqual(deepLink.snapshot.state.navigation.last_transition.transition, { kind: "none" });
+  assert.ok(deepLink.snapshot.state.navigation.last_transition.sequence_id > navigationLast.sequence_id);
+});
+
 test("observer receives snapshots and stops after removal", () => {
   const app = new ItemsApp(validConfig());
   const snapshots = [];
