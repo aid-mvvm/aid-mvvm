@@ -12,6 +12,9 @@ CRATE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 cargo run --manifest-path "$CRATE_DIR/Cargo.toml" --bin replay_items_fixtures --locked -- "$CRATE_DIR/fixtures/items"
 # WASM runner against the same fixtures.
 node "$SCRIPT_DIR/replay_items_wasm.cjs" --bindings-dir "$WASM_DIR" "$CRATE_DIR/fixtures/items"
+# Demo tour fixture with both runners.
+cargo run --manifest-path "$CRATE_DIR/Cargo.toml" --bin replay_items_fixtures --locked -- "$CRATE_DIR/fixtures/demo"
+node "$SCRIPT_DIR/replay_items_wasm.cjs" --bindings-dir "$WASM_DIR" "$CRATE_DIR/fixtures/demo"
 
 # Prove both runners compare recorded errors: remove the expected error
 # from the first rejected step of a temporary copy only, and require both

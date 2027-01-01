@@ -4,10 +4,12 @@ use std::sync::{
 };
 
 use aid_mvvm_core::{
-    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, Reducer, ResponseParser, Transition,
+    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, HasEffectId, Reducer, ResponseParser,
+    Transition,
 };
 use aid_mvvm_router::{
-    DeepLinkTabPolicy, NavigationEvent, RouterError, TabPlacement, TabWorkspaceEvent,
+    DeepLinkTabPolicy, NavigationEvent, RouterError, TabId, TabPlacement, TabWorkspace,
+    TabWorkspaceEvent,
 };
 
 use super::effect::ItemsEffect;
@@ -148,6 +150,14 @@ impl ItemsReducer {
         }
     }
 
+    fn clear_detail_effect_if_cancelled(&self, next: &mut ItemsState, cancelled: &[EffectId]) {
+        if let Some(active_id) = &next.active_detail_effect_id
+            && cancelled.contains(active_id)
+        {
+            next.active_detail_effect_id = None;
+        }
+    }
+
     fn title_for_item(&self, state: &ItemsState, item_id: &str) -> String {
         if let ItemsListStatus::Loaded { items } = &state.list
             && let Some(item) = items.iter().find(|item| item.id == item_id)
@@ -156,6 +166,60 @@ impl ItemsReducer {
         }
         item_id.to_owned()
     }
+
+    fn restore_workspace(
+        &self,
+        mut next: ItemsState,
+        json: &str,
+    ) -> Result<Transition<ItemsState, ItemsEffect>, ItemsError> {
+        let mut workspace: TabWorkspace<ItemsRoute> = TabWorkspace::from_json(json)?;
+        let first_is_home = workspace
+            .tabs
+            .first()
+            .is_some_and(|tab| tab.pinned && tab.id.value == super::tabs::HOME_TAB_ID);
+        if !first_is_home {
+            return Err(ItemsError::Router {
+                source: RouterError::NoActiveTab,
+            });
+        }
+        // Persisted JSON must not carry transient animation/effect state.
+        // Clearing outstanding_effects here keeps the restore free of
+        // transient state; the router's Restore handling via
+        // apply_workspace_event_with_transition resolves this as
+        // NavigationTransitionKind::Restore with NavigationTransition::None.
+        for tab in &mut workspace.tabs {
+            tab.outstanding_effects.clear();
+        }
+        next.tabs = apply_workspace_event_with_transition(
+            &next.tabs,
+            TabWorkspaceEvent::Restore { workspace },
+        )?;
+        sync_active_tab(&mut next);
+        next.active_detail_effect_id = None;
+        let mut effects: Vec<ItemsEffect> = Vec::new();
+        let mut current = next;
+        for tab in current.tabs.tabs.clone() {
+            let detail_item_id = match &tab.navigation.current_route {
+                ItemsRoute::Detail { item_id } => Some(item_id.clone()),
+                _ => tab
+                    .navigation
+                    .active_stack
+                    .first()
+                    .and_then(|route| match route {
+                        ItemsRoute::Detail { item_id } => Some(item_id.clone()),
+                        _ => None,
+                    }),
+            };
+            if let Some(item_id) = detail_item_id
+                && !matches!(tab.detail, ItemDetailStatus::Loaded { .. })
+            {
+                let transition = self.fetch_detail(current, &item_id)?;
+                effects.extend(transition.effects);
+                current = transition.state;
+            }
+        }
+        Ok(Transition::new(current, effects))
+    }
 }
 
 impl Reducer for ItemsReducer {
@@ -163,6 +227,81 @@ impl Reducer for ItemsReducer {
     type Event = ItemsEvent;
     type Effect = ItemsEffect;
     type Error = ItemsError;
+
+    fn reduce_with_cancellations(
+        &self,
+        state: &Self::State,
+        event: Self::Event,
+    ) -> Result<(Transition<Self::State, Self::Effect>, Vec<EffectId>), Self::Error> {
+        let mut candidates: Vec<EffectId> = Vec::new();
+        let push_unique = |candidates: &mut Vec<EffectId>, effect_id: &EffectId| {
+            if !candidates.contains(effect_id) {
+                candidates.push(effect_id.clone());
+            }
+        };
+        match &event {
+            ItemsEvent::CloseTab { tab_id } => {
+                if let Some(tab) = state.tabs.tab(tab_id) {
+                    for effect_id in &tab.outstanding_effects {
+                        push_unique(&mut candidates, effect_id);
+                    }
+                }
+            }
+            ItemsEvent::CloseOtherTabs { tab_id } => {
+                for tab in &state.tabs.tabs {
+                    if &tab.id != tab_id && !tab.pinned {
+                        for effect_id in &tab.outstanding_effects {
+                            push_unique(&mut candidates, effect_id);
+                        }
+                    }
+                }
+            }
+            ItemsEvent::RestoreTabs { .. } => {
+                for tab in &state.tabs.tabs {
+                    for effect_id in &tab.outstanding_effects {
+                        push_unique(&mut candidates, effect_id);
+                    }
+                }
+                if let Some(active_id) = &state.active_detail_effect_id {
+                    push_unique(&mut candidates, active_id);
+                }
+            }
+            _ => {}
+        }
+        let is_close = matches!(
+            event,
+            ItemsEvent::CloseTab { .. } | ItemsEvent::CloseOtherTabs { .. }
+        );
+        let transition = self.reduce(state, event)?;
+        let mut cancellations = candidates;
+        if is_close {
+            let removed_ids: Vec<TabId> = state
+                .tabs
+                .tabs
+                .iter()
+                .filter(|tab| transition.state.tabs.tab(&tab.id).is_none())
+                .map(|tab| tab.id.clone())
+                .collect();
+            let mut removed_effects: Vec<EffectId> = Vec::new();
+            for tab in &state.tabs.tabs {
+                if removed_ids.contains(&tab.id) {
+                    for effect_id in &tab.outstanding_effects {
+                        if !removed_effects.contains(effect_id) {
+                            removed_effects.push(effect_id.clone());
+                        }
+                    }
+                }
+            }
+            cancellations.retain(|effect_id| removed_effects.contains(effect_id));
+        }
+        let emitted: Vec<EffectId> = transition
+            .effects
+            .iter()
+            .map(|effect| effect.effect_id().clone())
+            .collect();
+        cancellations.retain(|effect_id| !emitted.contains(effect_id));
+        Ok((transition, cancellations))
+    }
 
     fn reduce(
         &self,
@@ -319,21 +458,39 @@ impl Reducer for ItemsReducer {
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::CloseTab { tab_id } => {
+                let cancelled: Vec<EffectId> = next
+                    .tabs
+                    .tab(&tab_id)
+                    .map(|tab| tab.outstanding_effects.clone())
+                    .unwrap_or_default();
                 next.tabs = apply_workspace_event_with_transition(
                     &next.tabs,
                     TabWorkspaceEvent::Close { tab_id },
                 )?;
+                self.clear_detail_effect_if_cancelled(&mut next, &cancelled);
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::CloseOtherTabs { tab_id } => {
+                let mut cancelled: Vec<EffectId> = Vec::new();
+                for tab in &next.tabs.tabs {
+                    if tab.id != tab_id && !tab.pinned {
+                        for effect_id in &tab.outstanding_effects {
+                            if !cancelled.contains(effect_id) {
+                                cancelled.push(effect_id.clone());
+                            }
+                        }
+                    }
+                }
                 next.tabs = apply_workspace_event_with_transition(
                     &next.tabs,
                     TabWorkspaceEvent::CloseOthers { tab_id },
                 )?;
+                self.clear_detail_effect_if_cancelled(&mut next, &cancelled);
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
+            ItemsEvent::RestoreTabs { json } => self.restore_workspace(next, &json),
             ItemsEvent::ReorderTab { tab_id, to_index } => {
                 next.tabs = apply_workspace_event_with_transition(
                     &next.tabs,

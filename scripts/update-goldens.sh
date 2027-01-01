@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 if [[ $# -gt 1 ]]; then
-    echo "Usage: $0 [core|router|items]" >&2
+    echo "Usage: $0 [core|router|items|demo]" >&2
     exit 2
 fi
 
@@ -20,11 +20,16 @@ update_items() {
     AID_MVVM_UPDATE_GOLDENS=1 cargo test --manifest-path samples/sample-client-core/Cargo.toml --locked --lib -- --ignored update_items_golden_fixtures --nocapture
 }
 
+update_demo() {
+    AID_MVVM_UPDATE_GOLDENS=1 cargo test --manifest-path samples/sample-client-core/Cargo.toml --locked --test demo_tour_replay -- --ignored --exact update_demo_golden_fixtures --nocapture
+}
+
 case "${1:-}" in
     "")
         update_core
         update_router
         update_items
+        update_demo
         ;;
     core)
         update_core
@@ -35,8 +40,11 @@ case "${1:-}" in
     items)
         update_items
         ;;
+    demo)
+        update_demo
+        ;;
     *)
-        echo "Usage: $0 [core|router|items]" >&2
+        echo "Usage: $0 [core|router|items|demo]" >&2
         exit 2
         ;;
 esac

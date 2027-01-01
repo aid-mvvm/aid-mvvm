@@ -19,6 +19,9 @@ impl<State, Effect> Transition<State, Effect> {
     }
 }
 
+pub type ReduceWithCancellationsResult<State, Effect, Error> =
+    Result<(Transition<State, Effect>, Vec<crate::effect::EffectId>), Error>;
+
 pub trait Reducer {
     type State: Clone + PartialEq;
     type Event;
@@ -30,4 +33,12 @@ pub trait Reducer {
         state: &Self::State,
         event: Self::Event,
     ) -> Result<Transition<Self::State, Self::Effect>, Self::Error>;
+
+    fn reduce_with_cancellations(
+        &self,
+        state: &Self::State,
+        event: Self::Event,
+    ) -> ReduceWithCancellationsResult<Self::State, Self::Effect, Self::Error> {
+        Ok((self.reduce(state, event)?, Vec::new()))
+    }
 }

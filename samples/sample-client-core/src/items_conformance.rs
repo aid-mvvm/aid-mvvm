@@ -23,7 +23,7 @@ pub struct ItemsConformanceSequence {
     pub steps: Vec<ItemsConformanceStep>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ItemsConformanceStep {
     #[serde(default)]
     pub label: Option<String>,
@@ -46,9 +46,15 @@ pub enum ItemsConformanceInput {
         response: ApiResponse,
     },
     CloseScreen,
+    SaveTabs,
+    RestoreSavedTabs,
+    DispatchWithObserver {
+        event: ItemsEvent,
+        queued_event: ItemsEvent,
+    },
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct ItemsExpectedOutcome {
     pub state: ItemsState,
     pub effects: Vec<ItemsEffect>,
@@ -61,6 +67,10 @@ pub struct ItemsExpectedOutcome {
     pub queued: Option<bool>,
     #[serde(default)]
     pub error: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub saved_tabs: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub observer_queued: Option<bool>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -72,6 +82,8 @@ struct ActualOutcome {
     ignored: bool,
     queued: bool,
     error: Option<Value>,
+    saved_tabs: Option<String>,
+    observer_queued: Option<bool>,
 }
 
 fn default_config() -> SampleConfig {
@@ -102,6 +114,8 @@ fn outcome_from_dispatch(outcome: ItemsDispatchOutcome) -> ActualOutcome {
         ignored: outcome.ignored,
         queued: outcome.queued,
         error: None,
+        saved_tabs: None,
+        observer_queued: None,
     }
 }
 
@@ -116,6 +130,8 @@ fn error_outcome(core: &ItemsClientCore, error: &ItemsError) -> Result<ActualOut
         ignored: false,
         queued: false,
         error: Some(error_value(error)?),
+        saved_tabs: None,
+        observer_queued: None,
     })
 }
 
@@ -140,17 +156,52 @@ fn close_screen_outcome(core: &ItemsClientCore) -> ActualOutcome {
         ignored: false,
         queued: false,
         error: None,
+        saved_tabs: None,
+        observer_queued: None,
+    }
+}
+
+fn save_tabs_outcome(
+    core: &ItemsClientCore,
+    saved: &mut Option<String>,
+) -> Result<ActualOutcome, String> {
+    match core.save_tabs() {
+        Ok(json) => {
+            let snapshot = core.snapshot();
+            let navigation = snapshot.state.navigation.clone();
+            *saved = Some(json.clone());
+            Ok(ActualOutcome {
+                state: snapshot.state,
+                effects: Vec::new(),
+                cancelled_effects: Vec::new(),
+                navigation,
+                ignored: false,
+                queued: false,
+                error: None,
+                saved_tabs: Some(json),
+                observer_queued: None,
+            })
+        }
+        Err(error) => error_outcome(core, &error),
     }
 }
 
 fn execute_step(
     core: &ItemsClientCore,
     input: &ItemsConformanceInput,
+    saved: &mut Option<String>,
 ) -> Result<ActualOutcome, String> {
     use ItemsConformanceInput as Input;
 
     match input {
         Input::CloseScreen => Ok(close_screen_outcome(core)),
+        Input::SaveTabs => save_tabs_outcome(core, saved),
+        Input::RestoreSavedTabs => {
+            let Some(json) = saved.clone() else {
+                return Err("restore_saved_tabs requires a previous save_tabs".to_string());
+            };
+            outcome_or_error(core, core.dispatch(ItemsEvent::RestoreTabs { json }))
+        }
         Input::Event { event } => outcome_or_error(core, core.dispatch(event.clone())),
         Input::EffectResult { effect_id, event } => {
             outcome_or_error(core, core.submit_effect_result(effect_id, event.clone()))
@@ -159,7 +210,130 @@ fn execute_step(
             effect_id: target_id,
             response: payload,
         } => outcome_or_error(core, core.submit_api_response(target_id, payload.clone())),
+        Input::DispatchWithObserver {
+            event,
+            queued_event,
+        } => {
+            let (outer, inner) = core.dispatch_with_observer(event.clone(), queued_event.clone());
+            if let Some(Err(error)) = &inner {
+                return Err(format!(
+                    "dispatch_with_observer inner dispatch failed: {error}"
+                ));
+            }
+            let mut actual = outcome_or_error(core, outer)?;
+            actual.observer_queued = match inner {
+                Some(Ok(queued)) => Some(queued),
+                Some(Err(_)) => Some(false),
+                None => Some(false),
+            };
+            Ok(actual)
+        }
     }
+}
+
+fn expected_from_actual(actual: ActualOutcome) -> ItemsExpectedOutcome {
+    ItemsExpectedOutcome {
+        state: actual.state,
+        effects: actual.effects,
+        cancelled_effects: actual.cancelled_effects,
+        navigation: actual.navigation,
+        ignored: actual.ignored,
+        queued: Some(actual.queued),
+        error: actual.error,
+        saved_tabs: actual.saved_tabs,
+        observer_queued: actual.observer_queued,
+    }
+}
+
+pub(crate) struct ItemsRecorder {
+    core: ItemsClientCore,
+    saved: Option<String>,
+    steps: Vec<Value>,
+    initial_state: ItemsState,
+    initial_navigation: ItemsNavigationState,
+}
+
+impl ItemsRecorder {
+    pub(crate) fn new() -> Result<Self, String> {
+        let core = ItemsClientCore::new(default_config())
+            .map_err(|e| format!("failed to construct ItemsClientCore: {e}"))?;
+        let snapshot = core.snapshot();
+        let initial_navigation = core.navigation_state();
+        Ok(Self {
+            core,
+            saved: None,
+            steps: Vec::new(),
+            initial_state: snapshot.state.clone(),
+            initial_navigation,
+        })
+    }
+
+    pub(crate) fn push(
+        &mut self,
+        label: &str,
+        input: ItemsConformanceInput,
+    ) -> Result<Value, String> {
+        let actual = execute_step(&self.core, &input, &mut self.saved)?;
+        let expected = expected_from_actual(actual);
+        let expected_json = serde_json::to_value(&expected)
+            .map_err(|e| format!("failed to serialize expected outcome: {e}"))?;
+        let step = serde_json::json!({
+            "label": label,
+            "input": input,
+            "expected": expected_json,
+        });
+        self.steps.push(step);
+        Ok(expected_json)
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.steps.len()
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn state(&self) -> crate::ItemsState {
+        self.core.snapshot().state
+    }
+
+    pub(crate) fn into_document(self) -> Result<Value, String> {
+        Ok(serde_json::json!({
+            "schema_version": 1,
+            "name": "demo_tour",
+            "description": "A shared guided tour of the items sample, covering loading, navigation, modals, deep links, errors, stale results, and desktop document tabs.",
+            "config": default_config(),
+            "initial_state": self.initial_state,
+            "initial_navigation": self.initial_navigation,
+            "steps": self.steps,
+        }))
+    }
+}
+
+pub fn record(
+    config: Option<SampleConfig>,
+    inputs: &[ItemsConformanceInput],
+) -> Result<Value, String> {
+    let config = config.unwrap_or_else(default_config);
+    let core = ItemsClientCore::new(config)
+        .map_err(|e| format!("failed to construct ItemsClientCore: {e}"))?;
+    let initial_state = core.snapshot().state.clone();
+    let initial_navigation = core.navigation_state();
+    let mut saved_tabs: Option<String> = None;
+    let mut steps = Vec::new();
+    for input in inputs {
+        let actual = execute_step(&core, input, &mut saved_tabs)?;
+        steps.push(serde_json::json!({
+            "label": Value::Null,
+            "input": input,
+            "expected": expected_from_actual(actual),
+        }));
+    }
+    Ok(serde_json::json!({
+        "schema_version": 1,
+        "name": "recorded",
+        "initial_state": initial_state,
+        "initial_navigation": initial_navigation,
+        "steps": steps,
+    }))
 }
 
 fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> Vec<String> {
@@ -185,6 +359,12 @@ fn differing_fields(actual: &ActualOutcome, expected: &ItemsExpectedOutcome) -> 
     }
     if actual.error != expected.error {
         fields.push("error".to_string());
+    }
+    if actual.saved_tabs != expected.saved_tabs {
+        fields.push("saved_tabs".to_string());
+    }
+    if actual.observer_queued != expected.observer_queued {
+        fields.push("observer_queued".to_string());
     }
     fields
 }
@@ -216,8 +396,9 @@ pub fn replay(sequence_json: &str, source: &str) -> Result<(), String> {
             sequence.name
         ));
     }
+    let mut saved_tabs: Option<String> = None;
     for (index, step) in sequence.steps.iter().enumerate() {
-        let actual = execute_step(&core, &step.input)?;
+        let actual = execute_step(&core, &step.input, &mut saved_tabs)?;
         let fields = differing_fields(&actual, &step.expected);
         if !fields.is_empty() {
             return Err(format!(

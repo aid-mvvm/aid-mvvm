@@ -423,8 +423,11 @@ impl<R: Reducer> Store<R> {
             inner.pending_results.remove(id);
             return ProcessStep::SkippedStale;
         }
-        let transition = match inner.reducer.reduce(&inner.snapshot.state, queued.event) {
-            Ok(transition) => transition,
+        let (transition, cancelled_ids) = match inner
+            .reducer
+            .reduce_with_cancellations(&inner.snapshot.state, queued.event)
+        {
+            Ok(result) => result,
             Err(err) => {
                 if let Some(id) = &result_effect_id {
                     inner.pending_results.remove(id);
@@ -449,6 +452,11 @@ impl<R: Reducer> Store<R> {
         if let Some(result_id) = &result_effect_id {
             inner.pending_results.remove(result_id);
             inner.tracker.complete(result_id);
+        }
+        for effect_id in cancelled_ids {
+            if inner.tracker.complete(&effect_id) {
+                inner.dispatch_cancelled.push(CancelEffect { effect_id });
+            }
         }
         inner.snapshot.state = transition.state;
         inner.snapshot.revision = inner.snapshot.revision.saturating_add(1);
