@@ -24,6 +24,7 @@ Related documents:
 - [conformance fixtures](conformance-fixtures.md)
 - [bindings spike report](bindings-spike-report.md)
 - [bindings decision report](bindings-decision-report.md)
+- [releasing](releasing.md)
 - [README](../README.md)
 
 Conventions used in this document: MUST/SHOULD language is not used;
@@ -464,21 +465,32 @@ Follow the shapes recorded by the bindings spike (link
   cargo metadata; run a standard generator from the client-core
   crate directory. The sample generator explicitly supplies these
   crate roots and works from any directory.
-- Apple XCFramework: the app builds its own `cdylib`/`staticlib`
-  for the Apple targets (iOS device arm64, iOS simulator
-  arm64 and x86_64, and macOS arm64 and x86_64), combines them
-  into one XCFramework, and packages it with the generated
-  Swift sources and FFI headers. The Swift platform library
-  wraps this app XCFramework. The sample does not build an
-  XCFramework yet, and the framework has no XCFramework build
-  script yet.
-- Android libraries: the app cross-compiles its own library for
-  each Android ABI (arm64-v8a, armeabi-v7a, x86_64) and
-  packages the `.so` files with the generated Kotlin sources in
-  the Android library (AAR) that the Kotlin platform library
-  wraps. The sample does not build Android libraries yet, and
-  the framework has no Android build script yet.
-- WASM/TypeScript package:
+- Apple XCFramework: the `<prefix>-client-core` repository
+  builds its own `cdylib`/`staticlib` for the Apple targets
+  (iOS device arm64, iOS simulator arm64 and x86_64, and
+  macOS arm64 and x86_64), combines them into one
+  XCFramework, and packages it with the generated Swift
+  sources and FFI headers. The Swift platform library wraps
+  this XCFramework. The `<prefix>-client-core` repository
+  publishes the XCFramework and Swift package artifacts for
+  each tagged release; see
+  [Client-core release packaging](#client-core-release-packaging).
+  The sample does not build an XCFramework yet, and the
+  framework has no XCFramework build script yet.
+- Android libraries: the `<prefix>-client-core` repository
+  cross-compiles its own library for each Android ABI
+  (arm64-v8a, armeabi-v7a, x86_64) and packages the `.so`
+  files with the generated Kotlin sources in the Android
+  library (AAR) that the Kotlin platform library wraps.
+  The `<prefix>-client-core` repository publishes the AAR
+  for each tagged release; see
+  [Client-core release packaging](#client-core-release-packaging).
+  The sample does not build Android libraries yet, and the
+  framework has no Android build script yet.
+- WASM/TypeScript package: the `<prefix>-client-core`
+  repository builds and publishes this package for each
+  tagged release; see
+  [Client-core release packaging](#client-core-release-packaging).
   ```sh
   samples/sample-client-core/scripts/build-wasm-bindings.sh \
     [--out-dir DIR] [--target nodejs|bundler|web]
@@ -506,16 +518,138 @@ For Next.js, see `packages/next` and its
 [README](../packages/next/README.md), which provides the Next.js
 App Router adapter built on `@aid-mvvm/react`.
 
+## Client-core release packaging
+
+Each `<prefix>-client-core` repository builds and
+publishes its own native artifacts for every tagged
+release, as a GitHub Release in that same repository.
+The client-core links the framework crates and produces
+the app's single Rust library and its bindings. The
+framework itself still publishes only source releases;
+see [releasing](releasing.md) for that process. App
+repositories and platform libraries consume these
+artifacts.
+
+This section defines the standard. The sample does not
+package release artifacts yet.
+
+### Apple artifact
+
+`<prefix>-client-core-vX.Y.Z.xcframework.zip` is the
+XCFramework artifact name. The prefix and version are
+replaced for each release. It
+contains one XCFramework with slices for iOS devices,
+iOS simulators, and macOS, plus the FFI headers.
+
+Also publish a Swift package archive named similarly
+with the suffix `-swift.zip`, for example
+`<prefix>-client-core-vX.Y.Z-swift.zip`. That archive
+contains `Package.swift` and all generated Swift
+sources, including the generated framework bindings.
+`Package.swift` declares a remote binary target pointing
+to the XCFramework zip of the same release, with the
+checksum computed by SwiftPM, and a library target that
+compiles all generated Swift sources and depends on
+that binary target.
+
+### Android artifact
+
+`<prefix>-client-core-vX.Y.Z.aar` is the Android
+artifact name. The prefix and version are replaced
+for each release. Inside, `jni/`
+holds one directory per supported ABI (`arm64-v8a`,
+`armeabi-v7a`, `x86_64`), each with the client-core
+`.so` library. `classes.jar` holds the compiled
+generated Kotlin, including the framework bindings,
+and the generated Kotlin sources are in the `sources/`
+directory. The AAR includes `AndroidManifest.xml`.
+
+### WASM/TypeScript artifact
+
+`<prefix>-client-core-vX.Y.Z-wasm.tgz` is the
+WASM/TypeScript artifact name. The prefix and version
+are replaced for each release. Its `package/`
+directory contains `package.json` and the entire
+wasm-bindgen output: JavaScript, TypeScript
+declarations, the `.wasm` file and its declarations,
+and the `snippets/` directory. The package should
+document which wasm-bindgen target it was built for.
+
+Also attach `SHA256SUMS` with the checksum of every
+release asset.
+
+### Versioning
+
+The client-core uses tags of the form `vX.Y.Z`. The
+tag, the client-core `Cargo.toml` version, and the
+versions of all artifacts (npm package version,
+Android artifact version, Swift package release) must
+match, and the release workflow fails on a mismatch.
+The client-core version is independent of the
+framework version; each client-core release records
+the framework crates it pins in its committed
+lockfile. Never overwrite a published release or move
+its tag.
+
+### Pinning
+
+App repositories pin all Apple, Android, and web apps
+that share a client-core to one exact client-core
+release, download its assets, and verify `SHA256SUMS`
+before using them.
+
+For Apple, commit the extracted Swift package or pin
+a SwiftPM package to the exact version, and keep the
+binary target checksum; record it in
+`Package.resolved` when using a remote SwiftPM
+dependency. For Android, consume an exact version
+from a Maven repository, or commit the verified AAR
+and reference that file in Gradle. For web, install
+the exact version or the release tarball URL and
+commit `package-lock.json`.
+
+To upgrade, change all platforms together, verify
+checksums, and run the app tests. Private client-core
+releases use the app organization's existing
+authenticated access; never commit credentials.
+
+### Local development
+
+Developers can still build from source without cutting
+a release. Check out the client-core beside the app,
+and optionally check out the framework beside the
+client-core. Build the native library and generate
+Swift, Kotlin, and WASM bindings with the client-core
+scripts. See the [Binding generation](#binding-generation)
+section for the sample commands.
+Connect the outputs locally through a local SwiftPM
+package path, a local Gradle project or local AAR,
+and an npm file dependency. A client-core can use a
+local framework checkout through an uncommitted Cargo
+patch. Restore the pinned release dependencies before
+committing app changes.
+
+### CI
+
+AAR and WASM packaging run on Linux. Only the
+XCFramework job needs macOS; it runs on release tags
+and `workflow_dispatch`, on a macOS runner chosen by
+the app's organization. Pull request CI can stay
+Linux-only. Manual `workflow_dispatch` runs are dry
+runs that do not publish. Only the job that publishes
+a tagged release needs write permission.
+
 ## Versioning and compatibility
 
-- App repositories pin a framework version: depend on
-  `aid-mvvm-core` and `aid-mvvm-router` at one exact released
-  version or commit, record it in the lockfile (`--locked`
-  builds), and upgrade both crates together. The framework
-  crates share the workspace version, currently `0.1.0`, and
-  there are no release tags yet. The sample depends on the
-  framework crates by path, so the sample does not pin a
-  released version yet.
+- Client-core repositories pin a framework version:
+  depend on `aid-mvvm-core` and `aid-mvvm-router` at one
+  exact released version or commit, record it in the
+  lockfile (`--locked` builds), and upgrade both crates
+  together. The framework crates share the workspace
+  version, currently `0.1.0`. Framework source releases
+  follow [releasing](releasing.md). The sample depends
+  on the framework crates by path, so the sample does
+  not pin a released version yet.
 - Pin the binding tool versions too: UniFFI, wasm-bindgen, and
   tsify versions come from the lockfile, and the wasm-bindgen
   CLI must match the crate version.
@@ -724,9 +858,9 @@ The following are follow-ups, not implemented here:
   checks in `scripts/verify.sh`.
 - Shared conformance fixtures and runners for WASM, Swift, and
   Kotlin bindings.
-- Build scripts that package an app's XCFramework and Android
-  libraries.
+- Sample build scripts to demonstrate packaging of a
+  client-core XCFramework and Swift package, Android AAR,
+  and WASM/TypeScript package. Each client-core
+  repository implements its own release packaging.
 - Moving the sample to the per-feature layout, distinct ID
   types, and capability reporting.
-- Publishing released framework versions that app
-  repositories can pin.
