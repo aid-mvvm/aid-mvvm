@@ -16,3 +16,8 @@ export type {
 } from "./sync.js";
 export { AppRouterNavigationBoundary } from "./boundary.js";
 export type { AppRouterNavigationBoundaryProps } from "./boundary.js";
+export {
+  AppRouterTransitionBoundary,
+  defaultGetLastTransition,
+} from "./transition_boundary.js";
+export type { AppRouterTransitionBoundaryProps } from "./transition_boundary.js";

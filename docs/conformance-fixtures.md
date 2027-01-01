@@ -81,7 +81,7 @@ The shared transition conformance fixture lives at
 It uses `schema_version: 1` and `fixture_version: 1`. Platform
 repositories copy that fixture and record the source commit they
 copied. It is replayed through Rust, Python UniFFI, Swift, Kotlin,
-and WASM.
+and WASM. The React and Next.js conformance tests replay the same fixture.
 
 ## Demo tour
 
