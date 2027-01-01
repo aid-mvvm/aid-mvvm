@@ -1,7 +1,9 @@
 //! Generates and validates the committed demo tour golden fixture.
 
+use aid_mvvm_core::ApiRequest;
 use serde_json::{Value, json};
 
+use crate::bundled_hierarchy_response;
 use crate::features::items::ItemsEvent;
 use crate::items_conformance::{ItemsConformanceInput, ItemsRecorder};
 
@@ -223,6 +225,55 @@ fn deliver_detail_if_pending(
     Ok(())
 }
 
+fn load_screen_effects(expected: &Value) -> Result<Vec<Value>, String> {
+    let effects = expected
+        .get("effects")
+        .and_then(Value::as_array)
+        .ok_or_else(|| "expected effects array".to_string())?;
+    let load_screen: Vec<Value> = effects
+        .iter()
+        .filter(|effect| effect.get("kind").and_then(Value::as_str) == Some("load_screen"))
+        .cloned()
+        .collect();
+    if load_screen.len() != 4 {
+        return Err(format!(
+            "expected 4 LoadScreen effects, found {}",
+            load_screen.len()
+        ));
+    }
+    Ok(load_screen)
+}
+
+fn deliver_hierarchy_effect(
+    recorder: &mut ItemsRecorder,
+    label: &str,
+    effect: &Value,
+) -> Result<Value, String> {
+    let request_value = effect
+        .get("request")
+        .cloned()
+        .ok_or_else(|| "LoadScreen effect has no request".to_string())?;
+    let request: ApiRequest = serde_json::from_value(request_value)
+        .map_err(|e| format!("invalid LoadScreen request: {e}"))?;
+    let effect_id = effect
+        .get("effect_id")
+        .cloned()
+        .ok_or_else(|| "LoadScreen effect has no effect_id".to_string())?;
+    let response = bundled_hierarchy_response(&request);
+    let response_value = serde_json::to_value(&response)
+        .map_err(|e| format!("failed to serialize hierarchy response: {e}"))?;
+    push_checked(
+        recorder,
+        label,
+        input_from_json(json!({
+            "kind": "api_response",
+            "effect_id": effect_id,
+            "response": response_value,
+        }))?,
+        false,
+    )
+}
+
 fn open_item(recorder: &mut ItemsRecorder, label: &str, item_id: &str) -> Result<Value, String> {
     push_checked(
         recorder,
@@ -305,12 +356,31 @@ fn deliver_restore_effects(recorder: &mut ItemsRecorder, expected: &Value) -> Re
                 .unwrap_or("cedar-ridge")
                 .to_owned()
         });
-        deliver_detail(
-            recorder,
-            &format!("desktop-save-restore: deliver restored detail for {item_id}"),
-            effect_id,
-            &item_id,
-        )?;
+        // LoadScreen effects (including restored hierarchy screens from
+        // the multi-level deep link) must be answered from the bundled
+        // hierarchy dataset via their request, regardless of any
+        // `item_id` present in the route/request. Only non-LoadScreen
+        // effects for known travel-guide items use the detail body.
+        if effect.get("kind").and_then(Value::as_str) == Some("load_screen") {
+            deliver_hierarchy_effect(
+                recorder,
+                &format!("desktop-save-restore: deliver restored hierarchy detail for {item_id}"),
+                effect,
+            )?;
+        } else if item_by_id(&item_id).is_ok() {
+            deliver_detail(
+                recorder,
+                &format!("desktop-save-restore: deliver restored detail for {item_id}"),
+                effect_id,
+                &item_id,
+            )?;
+        } else {
+            deliver_hierarchy_effect(
+                recorder,
+                &format!("desktop-save-restore: deliver restored hierarchy detail for {item_id}"),
+                effect,
+            )?;
+        }
     }
     Ok(())
 }
@@ -605,7 +675,66 @@ pub fn generate() -> Result<Value, String> {
         checkpoints,
     }));
 
-    // f. empty-state
+    // f. multi-level-deep-link
+    let start = recorder.len();
+    let mut checkpoints = Vec::new();
+    let expected = push_checked(
+        &mut recorder,
+        "multi-level-deep-link: open deepest hierarchical deep link",
+        event_input(json!({
+            "kind": "open_deep_link",
+            "url": "aid-sample://collections/col-1/items/item-1/details/det-1"
+        }))?,
+        false,
+    )?;
+    let effects = load_screen_effects(&expected)?;
+    deliver_hierarchy_effect(
+        &mut recorder,
+        "multi-level-deep-link: deliver destination detail",
+        &effects[0],
+    )?;
+    checkpoint(
+        &mut checkpoints,
+        last_step(&recorder),
+        "multi-level-deep-link-destination",
+        "The deepest detail screen is loaded from the multi-level deep link.",
+    );
+    for (index, effect) in effects.iter().skip(1).enumerate() {
+        deliver_hierarchy_effect(
+            &mut recorder,
+            &format!("multi-level-deep-link: deliver ancestor {index}"),
+            effect,
+        )?;
+    }
+    push_checked(
+        &mut recorder,
+        "multi-level-deep-link: go back to parent ancestor",
+        event_input(json!({ "kind": "back" }))?,
+        false,
+    )?;
+    checkpoint(
+        &mut checkpoints,
+        last_step(&recorder),
+        "multi-level-deep-link-ancestor",
+        "Back reveals the preloaded parent ancestor screen.",
+    );
+    scenes.push(scene_value(SceneValue {
+        id: "multi-level-deep-link",
+        title: "Multi-level deep link",
+        explanation: "A deep link to the deepest hierarchical screen preloads its ancestors, so Back reveals a loaded parent.",
+        start_step: start,
+        end_step: recorder.len(),
+        platforms: common_platforms(),
+        omitted_platforms: json!({}),
+        accessibility_ids: json!({
+            "destination": "demo.hierarchy.destination",
+            "ancestor": "demo.hierarchy.ancestor",
+            "back": "demo.hierarchy.back"
+        }),
+        checkpoints,
+    }));
+
+    // g. empty-state
     let start = recorder.len();
     let mut checkpoints = Vec::new();
     let expected = push_checked(

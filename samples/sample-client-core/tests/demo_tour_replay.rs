@@ -39,6 +39,7 @@ fn demo_tour_metadata_is_valid_and_scenes_are_required() -> Result<(), Box<dyn E
             "back-navigation",
             "modal",
             "deep-link",
+            "multi-level-deep-link",
             "empty-state",
             "error-retry",
             "stale-results",
