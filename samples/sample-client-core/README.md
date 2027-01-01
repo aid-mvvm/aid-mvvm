@@ -20,6 +20,9 @@ framework crates.
 - `scripts/package-android-aar.sh` — package the Android AAR.
 - `scripts/check-android-aar.sh` — check the AAR with a Gradle
   Android library consumer.
+- `scripts/package-xcframework.sh` — package the XCFramework.
+- `scripts/check-xcframework.sh` — check the XCFramework with a
+  local Swift package consumer.
 - `scripts/check-wasm-types.sh` — strict TypeScript check of the
   generated declarations.
 - `tests/wasm/` — Node.js tests for the generated WASM bindings.
@@ -165,6 +168,45 @@ Gradle consumer on pull requests, manual runs, and tag pushes.
 Pull requests and manual runs are dry runs. On a version tag push,
 the publish job attaches the AAR to the GitHub Release, and
 `SHA256SUMS` lists every release asset.
+
+## Package the XCFramework
+
+    samples/sample-client-core/scripts/package-xcframework.sh \
+        [--out-dir DIR]
+
+Runs on macOS. It builds the release static library for
+`aarch64-apple-ios`, `aarch64-apple-ios-sim`, `x86_64-apple-ios`,
+`aarch64-apple-darwin`, and `x86_64-apple-darwin`, combines them
+with `lipo` into iOS device, iOS simulator, and macOS slices, and
+creates one XCFramework with the generated FFI headers and
+modulemaps. The default output directory is
+`samples/sample-client-core/generated/xcframework`.
+
+The zip is named `sample-client-core-vX.Y.Z.xcframework.zip`, and
+the SwiftPM checksum is written beside it as
+`sample-client-core-vX.Y.Z.xcframework.checksum`. It also writes
+`Package.swift.snippet`, a SwiftPM manifest with a remote binary
+target pointing at the release XCFramework zip and its checksum,
+plus a source target `SampleClientCore` that compiles the generated
+Swift bindings and depends on the binary target
+`sample_client_coreFFI`. It writes a local `swift-package`
+directory that uses the XCFramework by path, and
+`sample-client-core-vX.Y.Z-swift.zip` containing `Package.swift`
+with the remote binary target and the generated Swift sources.
+
+Check the XCFramework with:
+
+    samples/sample-client-core/scripts/check-xcframework.sh OUT_DIR
+
+This builds the local Swift package and a consumer package that
+imports `SampleClientCore` and references `SampleApp`.
+
+On GitHub-hosted macos-26 runners, the Source Release workflow has
+an `apple-xcframework` job that runs only for release tag pushes
+and `workflow_dispatch`, not on pull requests. On a version tag
+push, the publish job attaches the XCFramework zip and the Swift
+package zip to the GitHub Release, and `SHA256SUMS` lists every
+release asset. `workflow_dispatch` is a dry run.
 
 ## WASM binding tests
 

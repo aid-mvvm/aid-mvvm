@@ -11,12 +11,16 @@ before publishing to external registries.
 Each release contains one combined archive,
 `aid-mvvm-vX.Y.Z-source.tar.gz`, the sample client-core
 WASM npm tarball `sample-client-core-vX.Y.Z-wasm.tgz`, the
-sample client-core Android AAR `sample-client-core-vX.Y.Z.aar`, and
-a `SHA256SUMS` file. `SHA256SUMS` lists every release
-asset. The framework crates themselves ship only as
-source, and apps generate their own bindings. The
-`v0.1.0` release was published before the AAR and the WASM
-tarball were added, so it does not contain either of them.
+sample client-core Android AAR `sample-client-core-vX.Y.Z.aar`,
+the sample client-core XCFramework zip
+`sample-client-core-vX.Y.Z.xcframework.zip`, the sample
+client-core Swift package zip
+`sample-client-core-vX.Y.Z-swift.zip`, and a `SHA256SUMS`
+file. `SHA256SUMS` lists every release asset. The framework
+crates themselves ship only as source, and apps generate their
+own bindings. The `v0.1.0` release was published before the AAR,
+the WASM tarball, and the Apple artifacts were added, so it
+does not contain any of them.
 
 The archive contains the workspace members under `crates/` — currently
 `aid-mvvm-core` and `aid-mvvm-router` — together with the root
