@@ -1,10 +1,12 @@
 use aid_mvvm_core::EffectId;
 use aid_mvvm_router::{
-    DocumentTab, NavigationState, TabId, TabWorkspace, TabWorkspaceEvent, reduce_tab_workspace,
+    DocumentTab, NavigationState, ResolvedNavigationTransition, TabId, TabWorkspace,
+    TabWorkspaceCommand, TabWorkspaceEvent, reduce_tab_workspace_command,
 };
 
 use super::routes::{
     ItemsNavigationState, ItemsRoute, navigation_from_projection, project_navigation,
+    project_navigation_with_transition,
 };
 use super::state::{ItemDetailStatus, ItemsError, ItemsState};
 
@@ -28,6 +30,8 @@ pub struct ItemsDocumentTab {
 pub struct ItemsTabWorkspace {
     pub tabs: Vec<ItemsDocumentTab>,
     pub active_tab: Option<TabId>,
+    #[serde(default)]
+    pub last_transition: Option<ResolvedNavigationTransition>,
 }
 
 impl ItemsDocumentTab {
@@ -48,6 +52,7 @@ impl ItemsTabWorkspace {
         Self {
             tabs: Vec::new(),
             active_tab: None,
+            last_transition: None,
         }
     }
 
@@ -86,6 +91,7 @@ pub fn initial_tab_workspace() -> ItemsTabWorkspace {
     ItemsTabWorkspace {
         tabs: vec![tab],
         active_tab: Some(tab_id),
+        last_transition: None,
     }
 }
 
@@ -132,10 +138,17 @@ pub fn from_router_workspace(
                 .map(|(_, detail)| detail.clone())
                 .unwrap_or(ItemDetailStatus::Idle);
             ItemsDocumentTab {
-                id: tab.id,
+                id: tab.id.clone(),
                 title: tab.title,
                 pinned: tab.pinned,
-                navigation: project_navigation(&tab.navigation),
+                navigation: project_navigation_with_transition(
+                    &tab.navigation,
+                    previous
+                        .tabs
+                        .iter()
+                        .find(|prev| prev.id == tab.id)
+                        .and_then(|prev| prev.navigation.last_transition.clone()),
+                ),
                 outstanding_effects: tab.outstanding_effects,
                 detail,
             }
@@ -144,6 +157,7 @@ pub fn from_router_workspace(
     ItemsTabWorkspace {
         tabs,
         active_tab: workspace.active_tab,
+        last_transition: previous.last_transition.clone(),
     }
 }
 
@@ -160,9 +174,32 @@ pub fn projection_from_workspace(
     to_router_workspace(workspace)
 }
 
+pub fn latest_transition(
+    a: &Option<ResolvedNavigationTransition>,
+    b: &Option<ResolvedNavigationTransition>,
+) -> Option<ResolvedNavigationTransition> {
+    match (a, b) {
+        (Some(x), Some(y)) => {
+            if x.sequence_id >= y.sequence_id {
+                Some(x.clone())
+            } else {
+                Some(y.clone())
+            }
+        }
+        (Some(x), None) => Some(x.clone()),
+        (None, Some(y)) => Some(y.clone()),
+        (None, None) => None,
+    }
+}
+
 pub fn sync_active_navigation(state: &mut ItemsState) {
     if let Some(active) = state.tabs.active() {
+        let latest = latest_transition(
+            &state.tabs.last_transition,
+            &active.navigation.last_transition,
+        );
         state.navigation = active.navigation.clone();
+        state.navigation.last_transition = latest;
     }
 }
 
@@ -181,9 +218,33 @@ pub fn apply_workspace_event(
     workspace: &ItemsTabWorkspace,
     event: TabWorkspaceEvent<ItemsRoute>,
 ) -> Result<ItemsTabWorkspace, ItemsError> {
+    apply_workspace_event_with_transition(workspace, event)
+}
+
+pub fn apply_workspace_event_with_transition(
+    workspace: &ItemsTabWorkspace,
+    event: TabWorkspaceEvent<ItemsRoute>,
+) -> Result<ItemsTabWorkspace, ItemsError> {
+    let prev_last_transition = workspace.last_transition.clone();
+    let mut next_seq = prev_last_transition
+        .as_ref()
+        .map_or(1, |t| t.sequence_id.saturating_add(1));
     let router_workspace = to_router_workspace(workspace)?;
-    let (next, _effects) = reduce_tab_workspace(&router_workspace, event)?;
-    Ok(from_router_workspace(next, workspace))
+    let reduction = reduce_tab_workspace_command(
+        &router_workspace,
+        TabWorkspaceCommand::new(event),
+        &aid_mvvm_router::NavigationTransitionDefaults::default(),
+        &mut next_seq,
+    )?;
+    let mut next = from_router_workspace(reduction.state, workspace);
+    let effective = reduction.transition.or(prev_last_transition);
+    next.last_transition = effective.clone();
+    if let Some(active_id) = next.active_tab.clone()
+        && let Some(tab) = next.tabs.iter_mut().find(|tab| tab.id == active_id)
+    {
+        tab.navigation.last_transition = effective;
+    }
+    Ok(next)
 }
 
 pub fn find_detail_tab_index(workspace: &ItemsTabWorkspace, item_id: &str) -> Option<usize> {

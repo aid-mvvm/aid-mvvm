@@ -77,6 +77,7 @@ pub fn reduce_navigation<R: Clone>(
             route,
             presentation,
         } => {
+            presentation.validate()?;
             next.modals.push(ModalEntry::new(route, presentation));
         }
         NavigationEvent::DismissModal => {

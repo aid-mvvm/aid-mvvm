@@ -1,6 +1,9 @@
 use aid_mvvm_core::testing::{verify_reducer_error, verify_reducer_transition};
 use aid_mvvm_core::{ApiMethod, ApiResponse, CoreError, EffectId, ResponseParser};
-use aid_mvvm_router::{ModalPresentation, NavigationState, RouterError};
+use aid_mvvm_router::{
+    ModalPresentation, NavigationState, NavigationTransition, NavigationTransitionKind,
+    ResolvedNavigationTransition, RouterError, TransitionDirection,
+};
 
 use super::super::effect::ItemsEffect;
 use super::super::event::ItemsEvent;
@@ -266,6 +269,16 @@ fn open_item_opens_detail_document_tab_and_emits_fetch_detail()
         vec![effect_id("fetch-item-detail-1")],
     )?;
     expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
+    let last_transition = ResolvedNavigationTransition {
+        sequence_id: 1,
+        kind: NavigationTransitionKind::DocumentTabOpen,
+        transition: NavigationTransition::PlatformDefault,
+        direction: TransitionDirection::Forward,
+        modal_presentation: None,
+    };
+    expected.navigation.last_transition = Some(last_transition.clone());
+    expected.tabs.last_transition = Some(last_transition.clone());
+    expected.tabs.tabs[1].navigation.last_transition = Some(last_transition);
     assert_eq!(expected.tabs.tabs.len(), 2);
     assert!(expected.tabs.tabs[0].pinned);
     assert_eq!(expected.tabs.tabs[0].id, home_tab_id());
@@ -455,6 +468,16 @@ fn navigate_present_modal_applies_to_active_tab() -> Result<(), Box<dyn std::err
     let projected = super::super::routes::project_navigation(&pushed);
     expected.navigation = projected.clone();
     expected.tabs.tabs[0].navigation = projected;
+    let last_transition = ResolvedNavigationTransition {
+        sequence_id: 1,
+        kind: NavigationTransitionKind::PresentModal,
+        transition: NavigationTransition::PlatformDefault,
+        direction: TransitionDirection::Forward,
+        modal_presentation: Some(ModalPresentation::Sheet),
+    };
+    expected.navigation.last_transition = Some(last_transition.clone());
+    expected.tabs.last_transition = Some(last_transition.clone());
+    expected.tabs.tabs[0].navigation.last_transition = Some(last_transition);
     check_transition(
         &reducer(),
         &initial(),
@@ -482,6 +505,16 @@ fn open_deep_link_detail_opens_detail_document_tab_and_emits_fetch_detail()
         vec![effect_id("fetch-item-detail-1")],
     )?;
     expected.active_detail_effect_id = Some(effect_id("fetch-item-detail-1"));
+    let last_transition = ResolvedNavigationTransition {
+        sequence_id: 1,
+        kind: NavigationTransitionKind::DeepLink,
+        transition: NavigationTransition::None,
+        direction: TransitionDirection::Neutral,
+        modal_presentation: None,
+    };
+    expected.navigation.last_transition = Some(last_transition.clone());
+    expected.tabs.last_transition = Some(last_transition.clone());
+    expected.tabs.tabs[1].navigation.last_transition = Some(last_transition);
     assert_eq!(expected.tabs.tabs.len(), 2);
     assert!(expected.tabs.tabs[0].pinned);
     assert_eq!(expected.tabs.tabs[0].id, home_tab_id());
@@ -513,6 +546,16 @@ fn open_deep_link_list_selects_home_tab() -> Result<(), Box<dyn std::error::Erro
     expected.tabs.active_tab = Some(home_tab_id());
     expected.navigation = initial().navigation.clone();
     expected.detail = ItemDetailStatus::Idle;
+    let last_transition = ResolvedNavigationTransition {
+        sequence_id: 1,
+        kind: NavigationTransitionKind::DocumentTabSelect,
+        transition: NavigationTransition::None,
+        direction: TransitionDirection::Neutral,
+        modal_presentation: None,
+    };
+    expected.navigation.last_transition = Some(last_transition.clone());
+    expected.tabs.last_transition = Some(last_transition.clone());
+    expected.tabs.tabs[0].navigation.last_transition = Some(last_transition);
     check_transition(
         &reducer(),
         &start,

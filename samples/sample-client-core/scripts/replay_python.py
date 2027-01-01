@@ -24,7 +24,7 @@ def convert(value):
     if isinstance(value, dict):
         return {key: convert(item) for key, item in value.items()}
     if isinstance(value, enum.Enum):
-        return {"kind": value.name.lower()}
+        return {"kind": to_snake_case(value.name)}
     cls_name = type(value).__name__
     if cls_name.startswith("UniffiEnumVariant"):
         bases = type(value).__bases__
@@ -61,13 +61,57 @@ def build_route(modules, data):
     raise ValueError(f"unknown route kind: {kind!r}")
 
 
+def build_sheet_detent(modules, data):
+    router = modules["aid_mvvm_router"]
+    kind = data.get("kind") if isinstance(data, dict) else None
+    if kind == "medium":
+        variant = router.SheetDetent.MEDIUM
+        return variant() if callable(variant) else variant
+    if kind == "large":
+        variant = router.SheetDetent.LARGE
+        return variant() if callable(variant) else variant
+    if kind == "fraction":
+        return router.SheetDetent.FRACTION(basis_points=data["basis_points"])
+    if kind == "fixed_height":
+        return router.SheetDetent.FIXED_HEIGHT(points=data["points"])
+    raise ValueError(f"unknown sheet detent kind: {kind!r}")
+
+
+def build_popover_fallback(modules, data):
+    router = modules["aid_mvvm_router"]
+    kind = data.get("kind") if isinstance(data, dict) else None
+    mapping = {
+        "sheet": "SHEET",
+        "full_screen": "FULL_SCREEN",
+        "alert": "ALERT",
+    }
+    if kind not in mapping:
+        raise ValueError(f"unknown popover fallback kind: {kind!r}")
+    variant = getattr(router.PopoverFallback, mapping[kind])
+    return variant() if callable(variant) else variant
+
+
 def build_presentation(modules, data):
     router = modules["aid_mvvm_router"]
     kind = data.get("kind") if isinstance(data, dict) else None
     if kind == "sheet":
-        return router.ModalPresentation.SHEET
+        return router.ModalPresentation.SHEET()
     if kind == "full_screen":
-        return router.ModalPresentation.FULL_SCREEN
+        return router.ModalPresentation.FULL_SCREEN()
+    if kind == "alert":
+        return router.ModalPresentation.ALERT()
+    if kind == "configured_sheet":
+        return router.ModalPresentation.CONFIGURED_SHEET(
+            detents=[build_sheet_detent(modules, detent) for detent in data.get("detents", [])],
+            interactive_dismiss=data["interactive_dismiss"],
+        )
+    if kind == "popover":
+        return router.ModalPresentation.POPOVER(
+            anchor_key=data["anchor_key"],
+            adaptive_fallback=build_popover_fallback(
+                modules, data.get("adaptive_fallback", {"kind": "sheet"})
+            ),
+        )
     raise ValueError(f"unknown modal presentation kind: {kind!r}")
 
 

@@ -432,6 +432,8 @@ fn swift_library_mode_generation_exports_core_and_spike_types() -> Result<(), Bo
             "struct TabId",
             "enum ModalPresentation",
             "enum RouterError",
+            "enum NavigationTransition",
+            "struct ResolvedNavigationTransition",
         ],
     );
     assert_contains_all(
@@ -542,8 +544,18 @@ fn kotlin_library_mode_generation_exports_core_and_spike_types() -> Result<(), B
             "data class RouteParam",
             "data class SerializedRoute",
             "data class TabId",
-            "enum class ModalPresentation",
+            "data class ResolvedNavigationTransition",
         ],
+    );
+    assert!(
+        router.contains("sealed class ModalPresentation")
+            || router.contains("sealed interface ModalPresentation"),
+        "generated Kotlin router bindings missing ModalPresentation sealed type"
+    );
+    assert!(
+        router.contains("sealed class NavigationTransition")
+            || router.contains("sealed interface NavigationTransition"),
+        "generated Kotlin router bindings missing NavigationTransition sealed type"
     );
     assert_contains_all(
         &router,
