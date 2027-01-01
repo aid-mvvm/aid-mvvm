@@ -5,3 +5,5 @@
 "DeepLinkError.Malformed.message" = "detail"
 "RouterError.RouteDeserializationFailed.message" = "detail"
 "RouterError.TabWorkspaceJson.message" = "detail"
+"RouterError.InvalidTransitionTiming.message" = "detail"
+"RouterError.InvalidSheetDetent.message" = "detail"
