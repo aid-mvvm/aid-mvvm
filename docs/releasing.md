@@ -37,9 +37,15 @@ The following are excluded:
 - `packages/react` and `packages/next` — TypeScript platform packages,
   not framework Rust crates.
 
-No XCFramework, Android native libraries, generated platform bindings,
-or framework WASM binary are attached; each app generates its own
-bindings and binary.
+When a release tag is pushed, the Source Release workflow attaches
+the sample client-core WASM npm tarball, Android AAR, XCFramework
+zip, and Swift package zip (which includes the generated Swift
+bindings), along with the source archive and `SHA256SUMS`. The
+framework crates themselves ship only as source; releases do not
+attach separate platform artifacts or generated bindings for the
+framework alone. Each application still generates its own bindings
+and native binary, and client-core repositories publish their own
+artifacts.
 
 ## How to cut a release
 
