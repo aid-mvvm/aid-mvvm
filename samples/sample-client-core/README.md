@@ -189,7 +189,7 @@ the SwiftPM checksum is written beside it as
 target pointing at the release XCFramework zip and its checksum,
 plus a source target `SampleClientCore` that compiles the generated
 Swift bindings and depends on the binary target
-`sample_client_coreFFI`. It writes a local `swift-package`
+`sample_client_coreFFI`. It writes a local `sample-client-core`
 directory that uses the XCFramework by path, and
 `sample-client-core-vX.Y.Z-swift.zip` containing `Package.swift`
 with the remote binary target and the generated Swift sources.
@@ -200,6 +200,25 @@ Check the XCFramework with:
 
 This builds the local Swift package and a consumer package that
 imports `SampleClientCore` and references `SampleApp`.
+
+SwiftPM identifies a local package by its directory name, so when
+using the extracted Swift package archive, place it in a directory
+named `sample-client-core` to match the name declared in its
+`Package.swift`. A consuming package can then declare a path
+dependency on that directory and use the `SampleClientCore`
+library product:
+
+    dependencies: [
+        .package(path: "../sample-client-core")
+    ],
+    targets: [
+        .executableTarget(
+            name: "ConsumerApp",
+            dependencies: [
+                .product(name: "SampleClientCore", package: "sample-client-core")
+            ]
+        )
+    ]
 
 On GitHub-hosted macos-26 runners, the Source Release workflow has
 an `apple-xcframework` job that runs only for release tag pushes

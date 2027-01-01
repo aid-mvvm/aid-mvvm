@@ -552,7 +552,7 @@ with `scripts/package-xcframework.sh`, which also writes the
 SwiftPM checksum as
 `sample-client-core-vX.Y.Z.xcframework.checksum` beside it, a
 `Package.swift.snippet` with a remote binary target, a local
-`swift-package` directory, and
+`sample-client-core` directory, and
 `sample-client-core-vX.Y.Z-swift.zip`.
 
 Also publish a Swift package archive named similarly

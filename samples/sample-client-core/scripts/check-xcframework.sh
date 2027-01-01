@@ -35,8 +35,8 @@ if ! command -v swift >/dev/null 2>&1; then
   exit 1
 fi
 
-if [ ! -f "$OUT_DIR/swift-package/Package.swift" ]; then
-  echo "error: expected Swift package manifest not found: $OUT_DIR/swift-package/Package.swift" >&2
+if [ ! -f "$OUT_DIR/sample-client-core/Package.swift" ]; then
+  echo "error: expected Swift package manifest not found: $OUT_DIR/sample-client-core/Package.swift" >&2
   exit 1
 fi
 
@@ -56,9 +56,10 @@ cleanup() {
 trap cleanup EXIT
 
 # Copy the generated package (including the XCFramework inside it)
-# into the work directory.
-COPIED_PKG_DIR="$TMP_WORK/swift-package"
-cp -R -- "$OUT_DIR/swift-package" "$COPIED_PKG_DIR"
+# into the work directory, keeping the directory name that matches
+# the package name declared in its Package.swift.
+COPIED_PKG_DIR="$TMP_WORK/sample-client-core"
+cp -R -- "$OUT_DIR/sample-client-core" "$COPIED_PKG_DIR"
 
 if [ ! -f "$COPIED_PKG_DIR/Package.swift" ]; then
   echo "error: copied Swift package manifest not found: $COPIED_PKG_DIR/Package.swift" >&2
@@ -87,7 +88,7 @@ let package = Package(
         .macOS(.v13)
     ],
     dependencies: [
-        .package(path: "../swift-package")
+        .package(path: "../sample-client-core")
     ],
     targets: [
         .executableTarget(
@@ -113,4 +114,4 @@ if ! (cd "$CONSUMER_DIR" && swift build) >&2; then
   exit 1
 fi
 
-echo "check-xcframework: OK - $OUT_DIR/swift-package builds and is consumable" >&2
+echo "check-xcframework: OK - $OUT_DIR/sample-client-core builds and is consumable" >&2
