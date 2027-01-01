@@ -3,6 +3,7 @@
 samples/sample-client-core/generated/*
 !samples/sample-client-core/generated/aid/
 !samples/sample-client-core/generated/aid/**
+samples/sample-client-core/generated/aid/wasm/*.wasm
 samples/sample-client-core/target/
 packages/react/node_modules/
 packages/react/dist/

@@ -130,6 +130,29 @@ fn stale_generated_file_detection_without_rewriting() -> Result<(), Box<dyn std:
 }
 
 #[test]
+fn wasm_files_are_excluded_from_comparison() -> Result<(), Box<dyn std::error::Error>> {
+    let root = setup_fixture()?;
+    let committed = root.join("committed-wasm");
+    let fresh = root.join("fresh-wasm");
+    generate_registry_and_dtos(&root.join("generation.toml"), &committed)?;
+    generate_registry_and_dtos(&root.join("generation.toml"), &fresh)?;
+    // A .wasm binary present only on one side, and differing .wasm
+    // binaries, must not be reported as drift.
+    write_file(
+        &committed.join("wasm/sample_client_core_bg.wasm"),
+        "committed",
+    )?;
+    write_file(
+        &fresh.join("wasm/sample_client_core_bg.wasm"),
+        "regenerated",
+    )?;
+    assert!(compare_directories(&committed, &fresh).is_ok());
+    fs::remove_file(committed.join("wasm/sample_client_core_bg.wasm"))?;
+    assert!(compare_directories(&committed, &fresh).is_ok());
+    Ok(())
+}
+
+#[test]
 fn invalid_input_is_rejected() -> Result<(), Box<dyn std::error::Error>> {
     let root = setup_fixture()?;
     assert!(parse_enum_variants(&root.join("src/types.rs"), "MissingEnum").is_err());

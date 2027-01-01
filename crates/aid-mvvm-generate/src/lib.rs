@@ -901,8 +901,16 @@ pub fn compare_directories(committed: &Path, regenerated: &Path) -> Result<()> {
             committed.display()
         )));
     }
-    let committed_files = collect_files(committed)?;
-    let regenerated_files = collect_files(regenerated)?;
+    let mut committed_files = collect_files(committed)?;
+    let mut regenerated_files = collect_files(regenerated)?;
+    // The generated .wasm binary embeds machine-specific paths, so it is
+    // not committed and must not participate in the drift check. Only
+    // generated text files (TypeScript/JavaScript, Swift, Kotlin, Rust)
+    // are compared; missing, extra, or differing .wasm files are ignored.
+    committed_files
+        .retain(|relative, _| relative.extension() != Some(std::ffi::OsStr::new("wasm")));
+    regenerated_files
+        .retain(|relative, _| relative.extension() != Some(std::ffi::OsStr::new("wasm")));
     let mut problems: Vec<String> = Vec::new();
     for relative in regenerated_files.keys() {
         if !committed_files.contains_key(relative) {

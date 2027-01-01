@@ -635,6 +635,12 @@ comment syntax. Generated output under
 `samples/*/generated/aid/**` can be committed; the rest of
 `samples/sample-client-core/generated/` stays ignored.
 
+The generated WASM binary
+(`samples/sample-client-core/generated/aid/wasm/*.wasm`) is not
+committed and is excluded from the drift check, because it embeds
+machine-specific paths. The generated TypeScript and JavaScript WASM
+bindings remain committed and are checked by `check`.
+
 `check` regenerates into a scratch directory under
 `CARGO_TARGET_DIR`, the crate target directory, or `TMPDIR`,
 compares regenerated files with committed generated files, and
