@@ -8,7 +8,6 @@ use aid_mvvm_core::{
 };
 use aid_mvvm_router::{
     DeepLinkTabPolicy, NavigationEvent, RouterError, TabPlacement, TabWorkspaceEvent,
-    reduce_navigation,
 };
 
 use super::effect::ItemsEffect;
@@ -19,7 +18,8 @@ use super::routes::{
 };
 use super::state::{ItemDetail, ItemDetailStatus, ItemsError, ItemsListStatus, ItemsState};
 use super::tabs::{
-    apply_workspace_event, home_tab_id, initial_tab_workspace, item_tab_id, sync_active_tab,
+    apply_workspace_event_with_transition, home_tab_id, initial_tab_workspace, item_tab_id,
+    latest_transition, sync_active_tab,
 };
 use crate::config::SampleConfig;
 
@@ -68,7 +68,7 @@ impl ItemsReducer {
             if let Some(tab) = next.tabs.tab(&tab_id)
                 && !tab.outstanding_effects.contains(&effect_id)
             {
-                next.tabs = apply_workspace_event(
+                next.tabs = apply_workspace_event_with_transition(
                     &next.tabs,
                     TabWorkspaceEvent::TrackEffect {
                         tab_id: tab_id.clone(),
@@ -112,17 +112,37 @@ impl ItemsReducer {
             .ok_or_else(|| RouterError::UnknownTab {
                 tab_id: active_id.value.clone(),
             })?;
+        let prev_last_transition = latest_transition(
+            &next.tabs.last_transition,
+            &next.tabs.tabs[index].navigation.last_transition,
+        );
+        let mut next_seq = prev_last_transition
+            .as_ref()
+            .map_or(1, |t| t.sequence_id.saturating_add(1));
         let navigation = navigation_from_projection(&next.tabs.tabs[index].navigation)?;
-        let next_navigation = reduce_navigation(&navigation, event)?;
-        next.tabs.tabs[index].navigation = project_navigation(&next_navigation);
+        let reduction = aid_mvvm_router::reduce_navigation_command(
+            &navigation,
+            aid_mvvm_router::NavigationCommand {
+                event,
+                transition: None,
+            },
+            &aid_mvvm_router::NavigationTransitionDefaults::default(),
+            &mut next_seq,
+        )?;
+        let effective = reduction.transition.or(prev_last_transition);
+        next.tabs.tabs[index].navigation =
+            super::routes::project_navigation_with_transition(&reduction.state, effective.clone());
+        next.tabs.last_transition = effective;
         sync_active_tab(next);
         Ok(())
     }
 
     fn complete_previous_detail_effect(&self, next: &mut ItemsState) {
         if let Some(effect_id) = next.active_detail_effect_id.take()
-            && let Ok(workspace) =
-                apply_workspace_event(&next.tabs, TabWorkspaceEvent::CompleteEffect { effect_id })
+            && let Ok(workspace) = apply_workspace_event_with_transition(
+                &next.tabs,
+                TabWorkspaceEvent::CompleteEffect { effect_id },
+            )
         {
             next.tabs = workspace;
         }
@@ -185,14 +205,14 @@ impl Reducer for ItemsReducer {
                 let tab_id = item_tab_id(&item_id)?;
                 let title = self.title_for_item(&next, &item_id);
                 if next.tabs.tab(&tab_id).is_some() {
-                    next.tabs = apply_workspace_event(
+                    next.tabs = apply_workspace_event_with_transition(
                         &next.tabs,
                         TabWorkspaceEvent::Select {
                             tab_id: tab_id.clone(),
                         },
                     )?;
                 } else {
-                    next.tabs = apply_workspace_event(
+                    next.tabs = apply_workspace_event_with_transition(
                         &next.tabs,
                         TabWorkspaceEvent::Open {
                             tab_id: tab_id.clone(),
@@ -252,7 +272,7 @@ impl Reducer for ItemsReducer {
                 let route = parse_items_deep_link(&url)?;
                 match route {
                     ItemsRoute::List => {
-                        next.tabs = apply_workspace_event(
+                        next.tabs = apply_workspace_event_with_transition(
                             &next.tabs,
                             TabWorkspaceEvent::Select {
                                 tab_id: home_tab_id(),
@@ -264,7 +284,7 @@ impl Reducer for ItemsReducer {
                     ItemsRoute::Detail { item_id } => {
                         let tab_id = item_tab_id(&item_id)?;
                         if next.tabs.tab(&tab_id).is_some() {
-                            next.tabs = apply_workspace_event(
+                            next.tabs = apply_workspace_event_with_transition(
                                 &next.tabs,
                                 TabWorkspaceEvent::Select {
                                     tab_id: tab_id.clone(),
@@ -272,7 +292,7 @@ impl Reducer for ItemsReducer {
                             )?;
                         } else {
                             let title = self.title_for_item(&next, &item_id);
-                            next.tabs = apply_workspace_event(
+                            next.tabs = apply_workspace_event_with_transition(
                                 &next.tabs,
                                 TabWorkspaceEvent::OpenDeepLink {
                                     tab_id: tab_id.clone(),
@@ -291,24 +311,31 @@ impl Reducer for ItemsReducer {
                 }
             }
             ItemsEvent::SelectTab { tab_id } => {
-                next.tabs =
-                    apply_workspace_event(&next.tabs, TabWorkspaceEvent::Select { tab_id })?;
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::Select { tab_id },
+                )?;
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::CloseTab { tab_id } => {
-                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::Close { tab_id })?;
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::Close { tab_id },
+                )?;
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::CloseOtherTabs { tab_id } => {
-                next.tabs =
-                    apply_workspace_event(&next.tabs, TabWorkspaceEvent::CloseOthers { tab_id })?;
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::CloseOthers { tab_id },
+                )?;
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::ReorderTab { tab_id, to_index } => {
-                next.tabs = apply_workspace_event(
+                next.tabs = apply_workspace_event_with_transition(
                     &next.tabs,
                     TabWorkspaceEvent::Reorder { tab_id, to_index },
                 )?;
@@ -316,12 +343,18 @@ impl Reducer for ItemsReducer {
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::SelectNextTab => {
-                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::SelectNext)?;
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::SelectNext,
+                )?;
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::SelectPreviousTab => {
-                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::SelectPrevious)?;
+                next.tabs = apply_workspace_event_with_transition(
+                    &next.tabs,
+                    TabWorkspaceEvent::SelectPrevious,
+                )?;
                 sync_active_tab(&mut next);
                 Ok(Transition::state_only(next))
             }

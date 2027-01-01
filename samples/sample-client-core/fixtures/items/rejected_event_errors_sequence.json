@@ -24,7 +24,8 @@
       "serialized_current": {
         "path": "/items",
         "params": []
-      }
+      },
+      "last_transition": null
     },
     "tabs": {
       "tabs": [
@@ -48,7 +49,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "outstanding_effects": [],
           "detail": {
@@ -58,7 +60,8 @@
       ],
       "active_tab": {
         "value": "home"
-      }
+      },
+      "last_transition": null
     }
   },
   "initial_navigation": {
@@ -75,7 +78,8 @@
     "serialized_current": {
       "path": "/items",
       "params": []
-    }
+    },
+    "last_transition": null
   },
   "steps": [
     {
@@ -112,7 +116,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -136,7 +141,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -146,7 +152,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [
@@ -187,7 +194,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -251,7 +259,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -275,7 +284,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -285,7 +295,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -303,7 +314,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -353,7 +365,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -377,7 +390,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -387,7 +401,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -405,7 +420,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false,
         "error": {
@@ -461,7 +477,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -485,7 +502,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -495,7 +513,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -513,7 +532,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false,
         "error": {
@@ -562,7 +582,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -586,7 +607,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -596,7 +618,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [
@@ -637,7 +660,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }
@@ -701,7 +725,8 @@
             "serialized_current": {
               "path": "/items",
               "params": []
-            }
+            },
+            "last_transition": null
           },
           "tabs": {
             "tabs": [
@@ -725,7 +750,8 @@
                   "serialized_current": {
                     "path": "/items",
                     "params": []
-                  }
+                  },
+                  "last_transition": null
                 },
                 "outstanding_effects": [],
                 "detail": {
@@ -735,7 +761,8 @@
             ],
             "active_tab": {
               "value": "home"
-            }
+            },
+            "last_transition": null
           }
         },
         "effects": [],
@@ -753,7 +780,8 @@
           "serialized_current": {
             "path": "/items",
             "params": []
-          }
+          },
+          "last_transition": null
         },
         "ignored": false
       }

@@ -8,9 +8,23 @@ use crate::features::items::{
     ItemsClientCore, ItemsDispatchOutcome, ItemsError, ItemsEvent, ItemsNavigationState,
     ItemsSnapshot, ItemsState,
 };
+use aid_mvvm_router::ResolvedNavigationTransition;
+
 use crate::types::{
     AppDispatchOutcome, AppNavigationState, AppSnapshot, SampleError, SampleEvent, SampleState,
 };
+
+#[wasm_bindgen(js_name = resolveNavigationTransitionReducedMotion)]
+pub fn resolve_navigation_transition_reduced_motion(
+    resolved: tsify::Ts<ResolvedNavigationTransition>,
+    reduced_motion: bool,
+) -> Result<tsify::Ts<ResolvedNavigationTransition>, JsValue> {
+    let resolved = from_ts(resolved)?;
+    let resolved = aid_mvvm_router::resolve_transition_for_reduced_motion(resolved, reduced_motion)
+        .map_err(SampleError::from)
+        .map_err(error_to_js)?;
+    to_ts(&resolved)
+}
 
 fn invalid_argument(message: String) -> JsValue {
     let object = Object::new();

@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::RouterError;
 use crate::route::{Route, SerializedRoute};
+use crate::transition::MAX_SHEET_DETENT_FRACTION_BPS;
 
 pub(crate) fn default_modal_presentation() -> ModalPresentation {
     ModalPresentation::Sheet
@@ -44,12 +45,123 @@ impl TabId {
     derive(uniffi::Enum)
 )]
 #[cfg_attr(all(feature = "wasm", target_arch = "wasm32"), derive(tsify::Tsify))]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum SheetDetent {
+    Medium,
+    Large,
+    Fraction { basis_points: u16 },
+    FixedHeight { points: u32 },
+}
+
+impl SheetDetent {
+    pub fn validate(&self) -> Result<(), RouterError> {
+        match self {
+            Self::Medium | Self::Large => Ok(()),
+            Self::Fraction { basis_points } => {
+                if !(1..=MAX_SHEET_DETENT_FRACTION_BPS).contains(basis_points) {
+                    return Err(RouterError::InvalidSheetDetent {
+                        message: format!(
+                            "basis_points {basis_points} must be in 1..={MAX_SHEET_DETENT_FRACTION_BPS}"
+                        ),
+                    });
+                }
+                Ok(())
+            }
+            Self::FixedHeight { points } => {
+                if *points == 0 {
+                    return Err(RouterError::InvalidSheetDetent {
+                        message: "points must be greater than 0".to_owned(),
+                    });
+                }
+                Ok(())
+            }
+        }
+    }
+}
+
+#[cfg_attr(
+    all(feature = "uniffi", not(target_arch = "wasm32")),
+    derive(uniffi::Enum)
+)]
+#[cfg_attr(all(feature = "wasm", target_arch = "wasm32"), derive(tsify::Tsify))]
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum PopoverFallback {
+    #[default]
+    Sheet,
+    FullScreen,
+    Alert,
+}
+
+#[cfg_attr(
+    all(feature = "uniffi", not(target_arch = "wasm32")),
+    derive(uniffi::Enum)
+)]
+#[cfg_attr(all(feature = "wasm", target_arch = "wasm32"), derive(tsify::Tsify))]
+#[derive(Debug, Default, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ModalPresentation {
     #[default]
     Sheet,
     FullScreen,
+    ConfiguredSheet {
+        detents: Vec<SheetDetent>,
+        interactive_dismiss: bool,
+    },
+    Popover {
+        anchor_key: String,
+        #[serde(default)]
+        adaptive_fallback: PopoverFallback,
+    },
+    Alert,
+}
+
+impl ModalPresentation {
+    pub fn validate(&self) -> Result<(), RouterError> {
+        match self {
+            Self::Sheet | Self::FullScreen | Self::Alert => Ok(()),
+            Self::ConfiguredSheet { detents, .. } => {
+                if detents.is_empty() {
+                    return Err(RouterError::EmptySheetDetents);
+                }
+                for detent in detents {
+                    detent.validate()?;
+                }
+                Ok(())
+            }
+            Self::Popover { anchor_key, .. } => {
+                if anchor_key.trim().is_empty() {
+                    return Err(RouterError::EmptyPopoverAnchorKey);
+                }
+                Ok(())
+            }
+        }
+    }
+
+    pub fn configured_sheet(
+        detents: Vec<SheetDetent>,
+        interactive_dismiss: bool,
+    ) -> Result<Self, RouterError> {
+        let presentation = Self::ConfiguredSheet {
+            detents,
+            interactive_dismiss,
+        };
+        presentation.validate()?;
+        Ok(presentation)
+    }
+
+    pub fn popover(
+        anchor_key: String,
+        adaptive_fallback: PopoverFallback,
+    ) -> Result<Self, RouterError> {
+        let presentation = Self::Popover {
+            anchor_key,
+            adaptive_fallback,
+        };
+        presentation.validate()?;
+        Ok(presentation)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -189,6 +301,12 @@ impl<R> ModalEntry<R> {
             stack: NavigationStack::new(route),
             presentation: ModalPresentation::FullScreen,
         }
+    }
+
+    pub fn validate(&self) -> Result<(), RouterError> {
+        self.stack.validate()?;
+        self.presentation.validate()?;
+        Ok(())
     }
 }
 
@@ -366,7 +484,7 @@ impl<R> NavigationState<R> {
     pub fn validate(&self) -> Result<(), RouterError> {
         self.root.validate()?;
         for modal in &self.modals {
-            modal.stack.validate()?;
+            modal.validate()?;
         }
         Ok(())
     }
@@ -417,7 +535,7 @@ impl<R> NavigationState<R> {
                             .map(|route| route.to_serialized())
                             .collect(),
                     },
-                    presentation: modal.presentation,
+                    presentation: modal.presentation.clone(),
                 })
                 .collect(),
         }
@@ -469,7 +587,7 @@ impl NavigationState<SerializedRoute> {
             }
             modals.push(ModalEntry {
                 stack: NavigationStack::from_routes(routes)?,
-                presentation: modal.presentation,
+                presentation: modal.presentation.clone(),
             });
         }
         let state: NavigationState<R> = NavigationState { root, modals };

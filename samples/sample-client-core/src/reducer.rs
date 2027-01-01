@@ -1,18 +1,16 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use aid_mvvm_core::{
-    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, Reducer, ResponseParser, Transition,
-};
-use aid_mvvm_router::reduce_navigation;
-
 use crate::config::SampleConfig;
 use crate::navigation::{
     action_to_event, initial_navigation, navigation_from_projection, parse_app_deep_link,
-    project_navigation,
+    project_navigation, project_navigation_with_transition,
 };
 use crate::types::{
     AppNavigationState, CatalogItem, SampleEffect, SampleError, SampleEvent, SampleState,
+};
+use aid_mvvm_core::{
+    ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, Reducer, ResponseParser, Transition,
 };
 
 #[derive(Debug, Clone)]
@@ -95,16 +93,43 @@ impl Reducer for SampleReducer {
                 ))
             }
             SampleEvent::Navigate { action } => {
-                let mut nav = navigation_from_projection(&next.navigation)?;
-                nav = reduce_navigation(&nav, action_to_event(action))?;
-                next.navigation = project_navigation(&nav);
+                let prev_last_transition = next.navigation.last_transition.clone();
+                let mut next_seq = prev_last_transition
+                    .as_ref()
+                    .map_or(1, |t| t.sequence_id.saturating_add(1));
+                let nav = navigation_from_projection(&next.navigation)?;
+                let reduction = aid_mvvm_router::reduce_navigation_command(
+                    &nav,
+                    aid_mvvm_router::NavigationCommand {
+                        event: action_to_event(action),
+                        transition: None,
+                    },
+                    &aid_mvvm_router::NavigationTransitionDefaults::default(),
+                    &mut next_seq,
+                )?;
+                next.navigation = project_navigation_with_transition(
+                    &reduction.state,
+                    reduction.transition.or(prev_last_transition),
+                );
                 Ok(Transition::state_only(next))
             }
             SampleEvent::OpenDeepLink { url } => {
                 let route = parse_app_deep_link(&url)?;
-                let mut nav = navigation_from_projection(&next.navigation)?;
-                nav = reduce_navigation(&nav, aid_mvvm_router::NavigationEvent::Push { route })?;
-                next.navigation = project_navigation(&nav);
+                let prev_last_transition = next.navigation.last_transition.clone();
+                let mut next_seq = prev_last_transition
+                    .as_ref()
+                    .map_or(1, |t| t.sequence_id.saturating_add(1));
+                let nav = navigation_from_projection(&next.navigation)?;
+                let reduction = aid_mvvm_router::reduce_navigation_deep_link(
+                    &nav,
+                    aid_mvvm_router::NavigationEvent::Push { route },
+                    &aid_mvvm_router::NavigationTransitionDefaults::default(),
+                    &mut next_seq,
+                )?;
+                next.navigation = project_navigation_with_transition(
+                    &reduction.state,
+                    reduction.transition.or(prev_last_transition),
+                );
                 Ok(Transition::state_only(next))
             }
             SampleEvent::FailWith { message } => Err(SampleError::Domain { message }),
