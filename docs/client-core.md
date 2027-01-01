@@ -240,14 +240,38 @@ these limits.
   requires the `effect_id` argument to equal `response.effect_id`;
   a mismatch returns an ignored outcome.
 - Outcome fields the platform reads: `snapshot`, `effects`,
-  `cancelled_effects`, `ignored`, `queued`, and `later_errors`.
-  `queued` is true when the core store queued this call because
-  another dispatch was in progress, including a same-thread
-  re-entrant dispatch from an observer and a cross-thread
-  dispatch. The queued caller receives empty `effects` and the
-  snapshot from the moment it was queued, and the first caller
-  receives the combined effects and final snapshot. `queued` is
-  false when the call ran immediately or the outcome was ignored.
+  `cancelled_effects`, `ignored`, `queued`, `later_errors`,
+  `effect_schedules`, and `priority_changes`. `effect_schedules`
+  and `priority_changes` are also present on the sample
+  `AppDispatchOutcome` and `ItemsDispatchOutcome`. `queued` is
+  true when the core store queued this call because another
+  dispatch was in progress, including a same-thread re-entrant
+  dispatch from an observer and a cross-thread dispatch. The
+  queued caller receives empty `effects` and the snapshot from
+  the moment it was queued, and the first caller receives the
+  combined effects and final snapshot. `queued` is false when
+  the call ran immediately or the outcome was ignored.
+- Effect scheduling metadata: an effect may carry an owning
+  screen ID, a priority (`EffectPriority::High`,
+  `EffectPriority::Normal`, or `EffectPriority::Background`),
+  and optional prerequisite effect IDs, expressed through
+  `EffectSchedule` and reported as `EffectMetadata` in
+  `effect_schedules`. Existing effects default to normal
+  priority. The dispatch outcome orders effects by priority
+  and preserves emission order for ties.
+- Platforms must not start an effect whose prerequisites are
+  still outstanding; they can use `EffectTracker::is_ready` or
+  check `prerequisite_effect_ids` against the active effects.
+  Deep-link scheduling is described under
+  [Hierarchical deep links and effect scheduling](#hierarchical-deep-links-and-effect-scheduling).
+- Cancellation and priority changes: reducers cancel individual
+  effects and change the priority of outstanding effects
+  through `Transition::with_cancelled_effects` and
+  `Transition::with_priority_changes`. The store deactivates
+  cancelled effects and rechecks cancellation before applying
+  queued results. Late, duplicate, and cancelled results are
+  ignored. This covers closing the store, closing a document
+  tab, and combined outcomes from queued re-entrant dispatches.
 - Platform capabilities: platforms report which capabilities
   they support by sending that information as event data (for
   example in the event that starts a screen), so a shared reducer
@@ -283,7 +307,10 @@ these limits.
   is deeper than its root, otherwise dismisses the top modal, and
   if no modal is open pops the active stack.
 - Deep links arrive as `SampleEvent::OpenDeepLink { url }` and are
-  pushed as a route.
+  pushed as a route. Hierarchical deep links that reconstruct a
+  full stack are described under
+  [Hierarchical deep links and effect scheduling](#hierarchical-deep-links-and-effect-scheduling);
+  the existing push behavior remains available.
 
 ## Dynamic document tabs
 
@@ -312,6 +339,12 @@ these limits.
 - `OpenDeepLink` uses `DeepLinkTabPolicy::FocusExisting` to focus an
   existing tab whose active route matches, preferring the active tab,
   or `DeepLinkTabPolicy::OpenNew` to always open a new tab.
+- `OpenDeepLinkStack` opens a tab containing the full reconstructed
+  stack for a hierarchical deep link. With
+  `DeepLinkTabPolicy::FocusExisting`, an existing tab with the
+  given tab ID is focused and preserves its existing stack and
+  state; otherwise a new tab is opened. Save and restore preserve
+  the reconstructed stack.
 - `TabWorkspace::to_json` and `TabWorkspace::from_json` serialize and
   restore the workspace. `from_json` validates the restored workspace.
   `Restore` replaces the workspace with a validated workspace.
@@ -404,7 +437,76 @@ guards)` parses the link with `parse_deep_link::<R>`, which calls
 `R::from_serialized`, then runs the guards and routes the result. The
 app sends deep links as events. The parser accepts any valid scheme
 and host, so an app that restricts schemes or hosts checks them
-before routing.
+before routing. `tree.route_deep_link_stack` reconstructs a
+hierarchical stack instead; see
+[Hierarchical deep links and effect scheduling](#hierarchical-deep-links-and-effect-scheduling).
+
+## Hierarchical deep links and effect scheduling
+
+Hierarchical deep links reconstruct the stack from the root to the
+destination instead of only pushing the destination route. The
+existing push behavior through `route_deep_link` and
+`SampleEvent::OpenDeepLink` remains available.
+
+Defining hierarchical routes: opt in by implementing
+`Route::parent_route`. Its default returns `None`, so existing
+routes keep their current behavior. `resolve_deep_link_stack` and
+`resolve_route_stack` parse with the existing parser and build the
+ordered stack from root to destination. Cycles return
+`DeepLinkError::CycleDetected` and an unbounded hierarchy returns
+`DeepLinkError::HierarchyTooDeep`. The default maximum depth is
+`DEFAULT_MAX_DEEP_LINK_STACK_DEPTH` (32).
+
+Applying a reconstructed stack: `NavigationEvent::ReplaceStack {
+routes }` atomically replaces the active stack and clears open
+modals. Every reconstructed route passes through guards via
+`evaluate_stack_guards`. A denial leaves state unchanged. A
+redirect resolves to a new valid stack within the existing
+redirect limit.
+
+Coordinator entry point: `CoordinatorTree::route_deep_link_stack`
+reconstructs and applies the stack. Existing
+`route_deep_link` remains available.
+
+Document tabs: `TabWorkspaceEvent::OpenDeepLinkStack` opens a new
+tab containing the full reconstructed stack. `FocusExisting`
+preserves that tab's existing stack and state. Save and restore
+preserve the reconstructed stack.
+
+Transitions: reconstructing a stack from a deep link and restoring
+one resolve to transition `none`. Navigating back afterward uses
+the normal back transition. Effects start without waiting for
+animation.
+
+Stable screen IDs: each reconstructed screen entry has a
+`ScreenId`, so two entries with the same route remain distinct.
+
+Deep-link scheduling: the destination is scheduled at high
+priority, ancestors at background priority, nearest ancestor
+first and root last. Background ancestor loads wait until every
+initial destination load has completed or failed, so a failed
+destination does not block ancestors forever. Platforms must not
+start an effect whose prerequisites are still outstanding; they
+can use `EffectTracker::is_ready` or check
+`prerequisite_effect_ids` against active effects.
+
+Back navigation: loads owned by removed screens are cancelled.
+If the newly visible screen has an unfinished load, it is
+promoted to high priority and its prerequisites are cleared.
+`reconcile_screen_effects_on_back` computes those cancellations
+and priority changes.
+
+Bindings: the new types are exported through the optional UniFFI
+and WASM features. Sample outcomes carry `effect_schedules` and
+`priority_changes`. `reconstructed_stack_routes` /
+`reconstructedStackRoutes` exposes `SerializedReconstructedStack`.
+
+Golden fixtures for this behavior are
+`crates/aid-mvvm-core/fixtures/golden/effect_scheduling_sequence.json`,
+`crates/aid-mvvm-router/fixtures/golden/deep_link_stack_sequence.json`,
+and
+`crates/aid-mvvm-router/fixtures/golden/tab_workspace_deep_link_stack_sequence.json`.
+Update them only through `scripts/update-goldens.sh`.
 
 Finishing: finish a child with `tree.finish(coordinator_id, reason,
 cleanup_events, handler)`, using `CoordinatorFinishReason::Completed`

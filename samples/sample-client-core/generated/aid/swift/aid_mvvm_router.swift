@@ -1208,6 +1208,56 @@ public func FfiConverterTypeSerializedNavigationState_lift(_ buf: RustBuffer) th
 }
 
 
+public struct SerializedReconstructedStack: Equatable, Hashable {
+    public var entries: [SerializedScreenEntry]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(entries: [SerializedScreenEntry]) {
+        self.entries = entries
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SerializedReconstructedStack: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSerializedReconstructedStack: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SerializedReconstructedStack {
+        return
+            try SerializedReconstructedStack(
+                entries: FfiConverterSequenceTypeSerializedScreenEntry.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SerializedReconstructedStack, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeSerializedScreenEntry.write(value.entries, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSerializedReconstructedStack_lift(_ buf: RustBuffer) throws -> SerializedReconstructedStack {
+    return try FfiConverterTypeSerializedReconstructedStack.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSerializedReconstructedStack_lower(_ value: SerializedReconstructedStack) -> RustBuffer {
+    return FfiConverterTypeSerializedReconstructedStack.lower(value)
+}
+
+
 public struct SerializedRoute: Equatable, Hashable {
     public var path: String
     public var params: [RouteParam]
@@ -1259,6 +1309,60 @@ public func FfiConverterTypeSerializedRoute_lift(_ buf: RustBuffer) throws -> Se
 #endif
 @Sendable public func FfiConverterTypeSerializedRoute_lower(_ value: SerializedRoute) -> RustBuffer {
     return FfiConverterTypeSerializedRoute.lower(value)
+}
+
+
+public struct SerializedScreenEntry: Equatable, Hashable {
+    public var screenId: ScreenId
+    public var route: SerializedRoute
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(screenId: ScreenId, route: SerializedRoute) {
+        self.screenId = screenId
+        self.route = route
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SerializedScreenEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSerializedScreenEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SerializedScreenEntry {
+        return
+            try SerializedScreenEntry(
+                screenId: FfiConverterTypeScreenId.read(from: &buf), 
+                route: FfiConverterTypeSerializedRoute.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SerializedScreenEntry, into buf: inout [UInt8]) {
+        FfiConverterTypeScreenId.write(value.screenId, into: &buf)
+        FfiConverterTypeSerializedRoute.write(value.route, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSerializedScreenEntry_lift(_ buf: RustBuffer) throws -> SerializedScreenEntry {
+    return try FfiConverterTypeSerializedScreenEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSerializedScreenEntry_lower(_ value: SerializedScreenEntry) -> RustBuffer {
+    return FfiConverterTypeSerializedScreenEntry.lower(value)
 }
 
 
@@ -1961,6 +2065,10 @@ enum DeepLinkError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError 
     )
     case Unknown(path: String
     )
+    case CycleDetected(path: String
+    )
+    case HierarchyTooDeep(maxDepth: UInt32
+    )
 
     
 
@@ -1997,6 +2105,12 @@ public struct FfiConverterTypeDeepLinkError: FfiConverterRustBuffer {
         case 2: return .Unknown(
             path: try FfiConverterString.read(from: &buf)
             )
+        case 3: return .CycleDetected(
+            path: try FfiConverterString.read(from: &buf)
+            )
+        case 4: return .HierarchyTooDeep(
+            maxDepth: try FfiConverterUInt32.read(from: &buf)
+            )
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2018,6 +2132,16 @@ public struct FfiConverterTypeDeepLinkError: FfiConverterRustBuffer {
         case let .Unknown(path):
             writeInt(&buf, Int32(2))
             FfiConverterString.write(path, into: &buf)
+            
+        
+        case let .CycleDetected(path):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(path, into: &buf)
+            
+        
+        case let .HierarchyTooDeep(maxDepth):
+            writeInt(&buf, Int32(4))
+            FfiConverterUInt32.write(maxDepth, into: &buf)
             
         }
     }
@@ -2044,6 +2168,7 @@ public enum DeepLinkTabPolicy: Equatable, Hashable {
     
     case focusExisting
     case openNew
+    case replaceActive
 
 
 
@@ -2069,6 +2194,8 @@ public struct FfiConverterTypeDeepLinkTabPolicy: FfiConverterRustBuffer {
         
         case 2: return .openNew
         
+        case 3: return .replaceActive
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -2083,6 +2210,10 @@ public struct FfiConverterTypeDeepLinkTabPolicy: FfiConverterRustBuffer {
         
         case .openNew:
             writeInt(&buf, Int32(2))
+        
+        
+        case .replaceActive:
+            writeInt(&buf, Int32(3))
         
         }
     }
@@ -3014,6 +3145,8 @@ public enum SerializedNavigationEvent: Equatable, Hashable {
     )
     case reset(root: SerializedRoute
     )
+    case replaceStack(routes: [SerializedRoute]
+    )
     case presentModal(route: SerializedRoute, presentation: ModalPresentation
     )
     case dismissModal
@@ -3059,14 +3192,17 @@ public struct FfiConverterTypeSerializedNavigationEvent: FfiConverterRustBuffer 
         case 7: return .reset(root: try FfiConverterTypeSerializedRoute.read(from: &buf)
         )
         
-        case 8: return .presentModal(route: try FfiConverterTypeSerializedRoute.read(from: &buf), presentation: try FfiConverterTypeModalPresentation.read(from: &buf)
+        case 8: return .replaceStack(routes: try FfiConverterSequenceTypeSerializedRoute.read(from: &buf)
         )
         
-        case 9: return .dismissModal
+        case 9: return .presentModal(route: try FfiConverterTypeSerializedRoute.read(from: &buf), presentation: try FfiConverterTypeModalPresentation.read(from: &buf)
+        )
         
-        case 10: return .dismissAllModals
+        case 10: return .dismissModal
         
-        case 11: return .switchTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
+        case 11: return .dismissAllModals
+        
+        case 12: return .switchTab(tabId: try FfiConverterTypeTabId.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -3109,22 +3245,27 @@ public struct FfiConverterTypeSerializedNavigationEvent: FfiConverterRustBuffer 
             FfiConverterTypeSerializedRoute.write(root, into: &buf)
             
         
-        case let .presentModal(route,presentation):
+        case let .replaceStack(routes):
             writeInt(&buf, Int32(8))
+            FfiConverterSequenceTypeSerializedRoute.write(routes, into: &buf)
+            
+        
+        case let .presentModal(route,presentation):
+            writeInt(&buf, Int32(9))
             FfiConverterTypeSerializedRoute.write(route, into: &buf)
             FfiConverterTypeModalPresentation.write(presentation, into: &buf)
             
         
         case .dismissModal:
-            writeInt(&buf, Int32(9))
-        
-        
-        case .dismissAllModals:
             writeInt(&buf, Int32(10))
         
         
-        case let .switchTab(tabId):
+        case .dismissAllModals:
             writeInt(&buf, Int32(11))
+        
+        
+        case let .switchTab(tabId):
+            writeInt(&buf, Int32(12))
             FfiConverterTypeTabId.write(tabId, into: &buf)
             
         }
@@ -3240,6 +3381,8 @@ public enum SerializedTabWorkspaceEvent: Equatable, Hashable {
     )
     case openDeepLink(tabId: TabId, title: String, route: SerializedRoute, policy: DeepLinkTabPolicy, placement: TabPlacement
     )
+    case openDeepLinkStack(tabId: TabId, title: String, routes: [SerializedRoute], policy: DeepLinkTabPolicy, placement: TabPlacement
+    )
     case trackEffect(tabId: TabId, effectId: EffectId
     )
     case completeEffect(effectId: EffectId
@@ -3292,13 +3435,16 @@ public struct FfiConverterTypeSerializedTabWorkspaceEvent: FfiConverterRustBuffe
         case 9: return .openDeepLink(tabId: try FfiConverterTypeTabId.read(from: &buf), title: try FfiConverterString.read(from: &buf), route: try FfiConverterTypeSerializedRoute.read(from: &buf), policy: try FfiConverterTypeDeepLinkTabPolicy.read(from: &buf), placement: try FfiConverterTypeTabPlacement.read(from: &buf)
         )
         
-        case 10: return .trackEffect(tabId: try FfiConverterTypeTabId.read(from: &buf), effectId: try FfiConverterTypeEffectId.read(from: &buf)
+        case 10: return .openDeepLinkStack(tabId: try FfiConverterTypeTabId.read(from: &buf), title: try FfiConverterString.read(from: &buf), routes: try FfiConverterSequenceTypeSerializedRoute.read(from: &buf), policy: try FfiConverterTypeDeepLinkTabPolicy.read(from: &buf), placement: try FfiConverterTypeTabPlacement.read(from: &buf)
         )
         
-        case 11: return .completeEffect(effectId: try FfiConverterTypeEffectId.read(from: &buf)
+        case 11: return .trackEffect(tabId: try FfiConverterTypeTabId.read(from: &buf), effectId: try FfiConverterTypeEffectId.read(from: &buf)
         )
         
-        case 12: return .restore(workspace: try FfiConverterTypeSerializedTabWorkspace.read(from: &buf)
+        case 12: return .completeEffect(effectId: try FfiConverterTypeEffectId.read(from: &buf)
+        )
+        
+        case 13: return .restore(workspace: try FfiConverterTypeSerializedTabWorkspace.read(from: &buf)
         )
         
         default: throw UniffiInternalError.unexpectedEnumCase
@@ -3360,19 +3506,28 @@ public struct FfiConverterTypeSerializedTabWorkspaceEvent: FfiConverterRustBuffe
             FfiConverterTypeTabPlacement.write(placement, into: &buf)
             
         
-        case let .trackEffect(tabId,effectId):
+        case let .openDeepLinkStack(tabId,title,routes,policy,placement):
             writeInt(&buf, Int32(10))
+            FfiConverterTypeTabId.write(tabId, into: &buf)
+            FfiConverterString.write(title, into: &buf)
+            FfiConverterSequenceTypeSerializedRoute.write(routes, into: &buf)
+            FfiConverterTypeDeepLinkTabPolicy.write(policy, into: &buf)
+            FfiConverterTypeTabPlacement.write(placement, into: &buf)
+            
+        
+        case let .trackEffect(tabId,effectId):
+            writeInt(&buf, Int32(11))
             FfiConverterTypeTabId.write(tabId, into: &buf)
             FfiConverterTypeEffectId.write(effectId, into: &buf)
             
         
         case let .completeEffect(effectId):
-            writeInt(&buf, Int32(11))
+            writeInt(&buf, Int32(12))
             FfiConverterTypeEffectId.write(effectId, into: &buf)
             
         
         case let .restore(workspace):
-            writeInt(&buf, Int32(12))
+            writeInt(&buf, Int32(13))
             FfiConverterTypeSerializedTabWorkspace.write(workspace, into: &buf)
             
         }
@@ -4188,6 +4343,31 @@ fileprivate struct FfiConverterSequenceTypeSerializedRoute: FfiConverterRustBuff
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeSerializedRoute.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSerializedScreenEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [SerializedScreenEntry]
+
+    public static func write(_ value: [SerializedScreenEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSerializedScreenEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SerializedScreenEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SerializedScreenEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSerializedScreenEntry.read(from: &buf))
         }
         return seq
     }

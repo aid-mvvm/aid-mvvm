@@ -10,7 +10,7 @@ use aid_mvvm_core::testing::{
 use aid_mvvm_router::error::RouterError;
 use aid_mvvm_router::event::NavigationEvent;
 use aid_mvvm_router::route::SerializedRoute;
-use aid_mvvm_router::state::{NavigationState, TabId};
+use aid_mvvm_router::state::{NavigationStack, NavigationState, TabId};
 use aid_mvvm_router::tabs::{
     DeepLinkTabPolicy, DocumentTab, TabPlacement, TabWorkspace, TabWorkspaceEffect,
     TabWorkspaceEvent, TabWorkspaceReducer,
@@ -40,6 +40,11 @@ fn next_tab_workspace(
 
 fn fixture_path() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("fixtures/golden/tab_workspace_sequence.json")
+}
+
+fn deep_link_stack_fixture_path() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures/golden/tab_workspace_deep_link_stack_sequence.json")
 }
 
 fn tab_id(value: &str) -> Result<TabId, Box<dyn std::error::Error>> {
@@ -134,6 +139,101 @@ fn restored_workspace() -> Result<TabWorkspace<SerializedRoute>, Box<dyn std::er
     ));
     workspace.active_tab = Some(tab_id("restored")?);
     Ok(workspace)
+}
+
+fn open_deep_link_stack(
+    id: &str,
+    title: &str,
+    paths: &[&str],
+    policy: DeepLinkTabPolicy,
+    placement: TabPlacement,
+) -> Result<TabWorkspaceEvent<SerializedRoute>, Box<dyn std::error::Error>> {
+    let mut routes = Vec::new();
+    for path in paths {
+        routes.push(route(path)?);
+    }
+    Ok(TabWorkspaceEvent::OpenDeepLinkStack {
+        tab_id: tab_id(id)?,
+        title: title.to_owned(),
+        routes,
+        policy,
+        placement,
+    })
+}
+
+fn back() -> Result<TabWorkspaceEvent<SerializedRoute>, Box<dyn std::error::Error>> {
+    Ok(TabWorkspaceEvent::Navigate {
+        event: NavigationEvent::Back,
+    })
+}
+
+fn restored_deep_link_stack_workspace()
+-> Result<TabWorkspace<SerializedRoute>, Box<dyn std::error::Error>> {
+    let mut workspace =
+        TabWorkspace::with_pinned_home(tab_id("home")?, "Home".to_owned(), route("/home")?);
+    let stack = NavigationStack::from_routes(vec![
+        route("/home")?,
+        route("/section")?,
+        route("/detail")?,
+        route("/destination")?,
+    ])?;
+    let navigation = NavigationState::with_stack(stack)?;
+    workspace.tabs.push(DocumentTab::new(
+        tab_id("linked")?,
+        "Linked".to_owned(),
+        navigation,
+    ));
+    workspace.active_tab = Some(tab_id("linked")?);
+    Ok(workspace)
+}
+
+fn build_tab_workspace_deep_link_stack_sequence()
+-> Result<TabWorkspaceGoldenSequence, Box<dyn std::error::Error>> {
+    let initial =
+        TabWorkspace::with_pinned_home(tab_id("home")?, "Home".to_owned(), route("/home")?);
+    let initial_navigation = next_tab_workspace(&String::new(), &initial, &[]);
+    let inputs = vec![
+        input(
+            "open a new document tab with a full deep link stack",
+            open_deep_link_stack(
+                "linked",
+                "Linked",
+                &["/home", "/section", "/detail", "/destination"],
+                DeepLinkTabPolicy::OpenNew,
+                TabPlacement::End,
+            )?,
+        ),
+        input("back inside the deep link stack tab", back()?),
+        input(
+            "open another document tab at the end",
+            open("extra", "Extra", "/extra", TabPlacement::End)?,
+        ),
+        input(
+            "focus existing deep link stack tab preserving its stack",
+            open_deep_link_stack(
+                "linked",
+                "Linked",
+                &["/ignored", "/ignored/detail"],
+                DeepLinkTabPolicy::FocusExisting,
+                TabPlacement::End,
+            )?,
+        ),
+        input(
+            "restore the workspace preserving the deep link stack",
+            TabWorkspaceEvent::Restore {
+                workspace: restored_deep_link_stack_workspace()?,
+            },
+        ),
+    ];
+    Ok(record_golden_sequence(
+        TabWorkspaceReducer::<SerializedRoute>::new(),
+        "tab workspace deep link stack sequence",
+        None,
+        initial.clone(),
+        initial_navigation,
+        inputs,
+        next_tab_workspace,
+    ))
 }
 
 fn build_tab_workspace_sequence() -> Result<TabWorkspaceGoldenSequence, Box<dyn std::error::Error>>
@@ -251,6 +351,17 @@ fn build_tab_workspace_sequence() -> Result<TabWorkspaceGoldenSequence, Box<dyn 
 }
 
 #[test]
+fn replay_tab_workspace_deep_link_stack_sequence_fixture_succeeds()
+-> Result<(), Box<dyn std::error::Error>> {
+    verify_golden_file(
+        TabWorkspaceReducer::<SerializedRoute>::new(),
+        deep_link_stack_fixture_path(),
+        next_tab_workspace,
+    )?;
+    Ok(())
+}
+
+#[test]
 fn replay_tab_workspace_sequence_fixture_succeeds() -> Result<(), Box<dyn std::error::Error>> {
     verify_golden_file(
         TabWorkspaceReducer::<SerializedRoute>::new(),
@@ -297,5 +408,9 @@ fn update_golden_fixtures() -> Result<(), Box<dyn std::error::Error>> {
         return Err("AID_MVVM_UPDATE_GOLDENS must be set to 1".into());
     }
     update_golden_file(fixture_path(), &build_tab_workspace_sequence()?)?;
+    update_golden_file(
+        deep_link_stack_fixture_path(),
+        &build_tab_workspace_deep_link_stack_sequence()?,
+    )?;
     Ok(())
 }

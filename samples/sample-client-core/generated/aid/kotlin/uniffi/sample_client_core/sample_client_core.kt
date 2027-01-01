@@ -37,11 +37,15 @@ import uniffi.aid_mvvm_core.ApiResponse
 import uniffi.aid_mvvm_core.CancelEffect
 import uniffi.aid_mvvm_core.CoreException
 import uniffi.aid_mvvm_core.EffectId
+import uniffi.aid_mvvm_core.EffectMetadata
+import uniffi.aid_mvvm_core.EffectPriorityChange
 import uniffi.aid_mvvm_core.FfiConverterTypeApiRequest
 import uniffi.aid_mvvm_core.FfiConverterTypeApiResponse
 import uniffi.aid_mvvm_core.FfiConverterTypeCancelEffect
 import uniffi.aid_mvvm_core.FfiConverterTypeCoreError
 import uniffi.aid_mvvm_core.FfiConverterTypeEffectId
+import uniffi.aid_mvvm_core.FfiConverterTypeEffectMetadata
+import uniffi.aid_mvvm_core.FfiConverterTypeEffectPriorityChange
 import uniffi.aid_mvvm_core.FfiConverterTypeObserverId
 import uniffi.aid_mvvm_core.ObserverId
 import uniffi.aid_mvvm_router.DeepLinkException
@@ -49,11 +53,13 @@ import uniffi.aid_mvvm_router.FfiConverterTypeDeepLinkError
 import uniffi.aid_mvvm_router.FfiConverterTypeModalPresentation
 import uniffi.aid_mvvm_router.FfiConverterTypeResolvedNavigationTransition
 import uniffi.aid_mvvm_router.FfiConverterTypeRouterError
+import uniffi.aid_mvvm_router.FfiConverterTypeSerializedReconstructedStack
 import uniffi.aid_mvvm_router.FfiConverterTypeSerializedRoute
 import uniffi.aid_mvvm_router.FfiConverterTypeTabId
 import uniffi.aid_mvvm_router.ModalPresentation
 import uniffi.aid_mvvm_router.ResolvedNavigationTransition
 import uniffi.aid_mvvm_router.RouterException
+import uniffi.aid_mvvm_router.SerializedReconstructedStack
 import uniffi.aid_mvvm_router.SerializedRoute
 import uniffi.aid_mvvm_router.TabId
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferApiRequest
@@ -61,11 +67,14 @@ import uniffi.aid_mvvm_core.RustBuffer as RustBufferApiResponse
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferCancelEffect
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferCoreError
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectId
+import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectMetadata
+import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectPriorityChange
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferObserverId
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferDeepLinkError
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferModalPresentation
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferResolvedNavigationTransition
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferRouterError
+import uniffi.aid_mvvm_router.RustBuffer as RustBufferSerializedReconstructedStack
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferSerializedRoute
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferTabId
 
@@ -814,6 +823,8 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_sample_client_core_checksum_func_reconstructed_stack_routes(
+    ): Int
     external fun uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion(
     ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids(
@@ -953,6 +964,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_sample_client_core_fn_init_callback_vtable_itemsstateobserver(`vtable`: UniffiVTableCallbackInterfaceItemsStateObserver,
     ): Unit
+    external fun uniffi_sample_client_core_fn_func_reconstructed_stack_routes(`stack`: RustBufferSerializedReconstructedStack.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_sample_client_core_fn_func_resolve_navigation_transition_reduced_motion(`resolved`: RustBufferResolvedNavigationTransition.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
     ): RustBufferResolvedNavigationTransition.ByValue
     external fun ffi_sample_client_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
@@ -1074,6 +1087,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_sample_client_core_checksum_func_reconstructed_stack_routes() and 0xFFFF) != 15573) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() and 0xFFFF) != 2581) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2326,6 +2342,10 @@ data class AppDispatchOutcome (
     var `queued`: kotlin.Boolean
     , 
     var `laterErrors`: List<SampleException>
+    , 
+    var `effectSchedules`: List<EffectMetadata>
+    , 
+    var `priorityChanges`: List<EffectPriorityChange>
     
 ){
     
@@ -2348,6 +2368,8 @@ public object FfiConverterTypeAppDispatchOutcome: FfiConverterRustBuffer<AppDisp
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceTypeSampleError.read(buf),
+            FfiConverterSequenceTypeEffectMetadata.read(buf),
+            FfiConverterSequenceTypeEffectPriorityChange.read(buf),
         )
     }
 
@@ -2357,7 +2379,9 @@ public object FfiConverterTypeAppDispatchOutcome: FfiConverterRustBuffer<AppDisp
             FfiConverterSequenceTypeCancelEffect.allocationSize(value.`cancelledEffects`) +
             FfiConverterBoolean.allocationSize(value.`ignored`) +
             FfiConverterBoolean.allocationSize(value.`queued`) +
-            FfiConverterSequenceTypeSampleError.allocationSize(value.`laterErrors`)
+            FfiConverterSequenceTypeSampleError.allocationSize(value.`laterErrors`) +
+            FfiConverterSequenceTypeEffectMetadata.allocationSize(value.`effectSchedules`) +
+            FfiConverterSequenceTypeEffectPriorityChange.allocationSize(value.`priorityChanges`)
     )
 
     override fun write(value: AppDispatchOutcome, buf: ByteBuffer) {
@@ -2367,6 +2391,8 @@ public object FfiConverterTypeAppDispatchOutcome: FfiConverterRustBuffer<AppDisp
             FfiConverterBoolean.write(value.`ignored`, buf)
             FfiConverterBoolean.write(value.`queued`, buf)
             FfiConverterSequenceTypeSampleError.write(value.`laterErrors`, buf)
+            FfiConverterSequenceTypeEffectMetadata.write(value.`effectSchedules`, buf)
+            FfiConverterSequenceTypeEffectPriorityChange.write(value.`priorityChanges`, buf)
     }
 }
 
@@ -2657,6 +2683,10 @@ data class ItemsDispatchOutcome (
     var `queued`: kotlin.Boolean
     , 
     var `laterErrors`: List<ItemsException>
+    , 
+    var `effectSchedules`: List<EffectMetadata>
+    , 
+    var `priorityChanges`: List<EffectPriorityChange>
     
 ){
     
@@ -2679,6 +2709,8 @@ public object FfiConverterTypeItemsDispatchOutcome: FfiConverterRustBuffer<Items
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterSequenceTypeItemsError.read(buf),
+            FfiConverterSequenceTypeEffectMetadata.read(buf),
+            FfiConverterSequenceTypeEffectPriorityChange.read(buf),
         )
     }
 
@@ -2688,7 +2720,9 @@ public object FfiConverterTypeItemsDispatchOutcome: FfiConverterRustBuffer<Items
             FfiConverterSequenceTypeCancelEffect.allocationSize(value.`cancelledEffects`) +
             FfiConverterBoolean.allocationSize(value.`ignored`) +
             FfiConverterBoolean.allocationSize(value.`queued`) +
-            FfiConverterSequenceTypeItemsError.allocationSize(value.`laterErrors`)
+            FfiConverterSequenceTypeItemsError.allocationSize(value.`laterErrors`) +
+            FfiConverterSequenceTypeEffectMetadata.allocationSize(value.`effectSchedules`) +
+            FfiConverterSequenceTypeEffectPriorityChange.allocationSize(value.`priorityChanges`)
     )
 
     override fun write(value: ItemsDispatchOutcome, buf: ByteBuffer) {
@@ -2698,6 +2732,8 @@ public object FfiConverterTypeItemsDispatchOutcome: FfiConverterRustBuffer<Items
             FfiConverterBoolean.write(value.`ignored`, buf)
             FfiConverterBoolean.write(value.`queued`, buf)
             FfiConverterSequenceTypeItemsError.write(value.`laterErrors`, buf)
+            FfiConverterSequenceTypeEffectMetadata.write(value.`effectSchedules`, buf)
+            FfiConverterSequenceTypeEffectPriorityChange.write(value.`priorityChanges`, buf)
     }
 }
 
@@ -5256,6 +5292,90 @@ public object FfiConverterSequenceTypeEffectId: FfiConverterRustBuffer<List<Effe
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeEffectMetadata: FfiConverterRustBuffer<List<EffectMetadata>> {
+    override fun read(buf: ByteBuffer): List<EffectMetadata> {
+        val len = buf.getInt()
+        return List<EffectMetadata>(len) {
+            FfiConverterTypeEffectMetadata.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EffectMetadata>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEffectMetadata.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EffectMetadata>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEffectMetadata.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEffectPriorityChange: FfiConverterRustBuffer<List<EffectPriorityChange>> {
+    override fun read(buf: ByteBuffer): List<EffectPriorityChange> {
+        val len = buf.getInt()
+        return List<EffectPriorityChange>(len) {
+            FfiConverterTypeEffectPriorityChange.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EffectPriorityChange>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEffectPriorityChange.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EffectPriorityChange>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEffectPriorityChange.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSerializedRoute: FfiConverterRustBuffer<List<SerializedRoute>> {
+    override fun read(buf: ByteBuffer): List<SerializedRoute> {
+        val len = buf.getInt()
+        return List<SerializedRoute>(len) {
+            FfiConverterTypeSerializedRoute.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SerializedRoute>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSerializedRoute.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SerializedRoute>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSerializedRoute.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeAppModalEntry: FfiConverterRustBuffer<List<AppModalEntry>> {
     override fun read(buf: ByteBuffer): List<AppModalEntry> {
         val len = buf.getInt()
@@ -5576,6 +5696,12 @@ public object FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer<List<S
 
 
 
+
+
+
+
+
+
 object CoreExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<CoreException> {
     override fun lift(error_buf: RustBuffer.ByValue): CoreException =
         uniffi.aid_mvvm_core.CoreException.ErrorHandler.lift(
@@ -5613,7 +5739,18 @@ object RouterExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<Ro
                 data = error_buf.data
             }
         )
+} fun `reconstructedStackRoutes`(`stack`: SerializedReconstructedStack): List<SerializedRoute> {
+            return FfiConverterSequenceTypeSerializedRoute.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_func_reconstructed_stack_routes(
+    
+        
+        FfiConverterTypeSerializedReconstructedStack.lower(`stack`),_status)
 }
+    )
+    }
+    
+
     @Throws(SampleException::class) fun `resolveNavigationTransitionReducedMotion`(`resolved`: ResolvedNavigationTransition, `reducedMotion`: kotlin.Boolean): ResolvedNavigationTransition {
             return FfiConverterTypeResolvedNavigationTransition.lift(
     uniffiRustCallWithError(SampleException) { _status ->

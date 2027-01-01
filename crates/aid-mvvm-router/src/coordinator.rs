@@ -1,9 +1,15 @@
 use serde::{Deserialize, Serialize};
 
-use crate::deep_link::{DeepLinkError, parse_deep_link};
+use crate::deep_link::{
+    DEFAULT_MAX_DEEP_LINK_STACK_DEPTH, DeepLinkError, ReconstructedStack, assign_screen_ids,
+    parse_deep_link,
+};
 use crate::error::RouterError;
 use crate::event::{NavigationCommand, NavigationEvent};
-use crate::guard::{DEFAULT_MAX_GUARD_REDIRECTS, GuardError, NavigationGuard, evaluate_guards};
+use crate::guard::{
+    DEFAULT_MAX_GUARD_REDIRECTS, GuardError, NavigationGuard, evaluate_guards,
+    evaluate_stack_guards,
+};
 use crate::route::Route;
 use crate::state::NavigationState;
 use crate::transition::{
@@ -184,6 +190,8 @@ pub struct CoordinatorTree<R> {
     #[serde(skip)]
     next_transition_sequence_id: u64,
     #[serde(skip)]
+    next_screen_id: u64,
+    #[serde(skip)]
     last_transition: Option<ResolvedNavigationTransition>,
 }
 
@@ -204,6 +212,7 @@ impl<R> TryFrom<CoordinatorTreeRepr<R>> for CoordinatorTree<R> {
             nodes: repr.nodes,
             transition_defaults: NavigationTransitionDefaults::default(),
             next_transition_sequence_id: 1,
+            next_screen_id: 1,
             last_transition: None,
         };
         tree.validate()?;
@@ -225,6 +234,7 @@ impl<R> CoordinatorTree<R> {
             }],
             transition_defaults: NavigationTransitionDefaults::default(),
             next_transition_sequence_id: 1,
+            next_screen_id: 1,
             last_transition: None,
         };
         tree.validate()?;
@@ -810,5 +820,72 @@ impl<R: Route> CoordinatorTree<R> {
             self.last_transition = before_last;
         }
         Ok(outcome)
+    }
+}
+
+impl<R: Route> CoordinatorTree<R> {
+    pub fn route_deep_link_stack(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        link: &str,
+        guards: &[&dyn NavigationGuard<R>],
+    ) -> Result<(CoordinatorOutcome, ReconstructedStack<R>), CoordinatorError> {
+        self.route_deep_link_stack_with_limits(
+            coordinator_id,
+            link,
+            guards,
+            DEFAULT_MAX_GUARD_REDIRECTS,
+            DEFAULT_MAX_DEEP_LINK_STACK_DEPTH,
+        )
+    }
+
+    pub fn route_deep_link_stack_with_limits(
+        &mut self,
+        coordinator_id: &CoordinatorId,
+        link: &str,
+        guards: &[&dyn NavigationGuard<R>],
+        max_redirects: u32,
+        max_depth: u32,
+    ) -> Result<(CoordinatorOutcome, ReconstructedStack<R>), CoordinatorError> {
+        self.ensure_exists(coordinator_id)?;
+        let route = parse_deep_link::<R>(link)?;
+        let stack = evaluate_stack_guards(
+            coordinator_id,
+            route,
+            &self.navigation,
+            guards,
+            max_redirects,
+            max_depth,
+        )?;
+        let before = self.navigation.clone();
+        let before_sequence_id = self.next_transition_sequence_id;
+        let before_last = self.last_transition.clone();
+        let reduction = reduce_navigation_event_without_route_defaults(
+            &self.navigation,
+            NavigationEvent::ReplaceStack {
+                routes: stack.routes.clone(),
+            },
+            &self.transition_defaults,
+            &mut self.next_transition_sequence_id,
+        )?;
+        self.navigation = reduction.state;
+        if self.navigation != before {
+            let mut next_sequence_id = before_sequence_id;
+            let resolved =
+                resolve_deep_link_no_route(&self.transition_defaults, &mut next_sequence_id)?;
+            self.next_transition_sequence_id = next_sequence_id;
+            self.last_transition = Some(resolved);
+        } else {
+            self.next_transition_sequence_id = before_sequence_id;
+            self.last_transition = before_last;
+        }
+        let reconstructed = assign_screen_ids(stack.routes, &mut self.next_screen_id)?;
+        Ok((
+            CoordinatorOutcome::Handled {
+                handled_by: coordinator_id.clone(),
+                forwarded_from: None,
+            },
+            reconstructed,
+        ))
     }
 }

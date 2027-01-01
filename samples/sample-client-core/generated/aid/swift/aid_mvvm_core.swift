@@ -520,6 +520,30 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterBool : FfiConverter {
+    typealias FfiType = Int8
+    typealias SwiftType = Bool
+
+    public static func lift(_ value: Int8) throws -> Bool {
+        return value != 0
+    }
+
+    public static func lower(_ value: Bool) -> Int8 {
+        return value ? 1 : 0
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Bool {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Bool, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterString: FfiConverter {
     typealias SwiftType = String
     typealias FfiType = RustBuffer
@@ -810,6 +834,184 @@ public func FfiConverterTypeEffectId_lift(_ buf: RustBuffer) throws -> EffectId 
 }
 
 
+public struct EffectMetadata: Equatable, Hashable {
+    public var effectId: EffectId
+    public var screenId: ScreenId?
+    public var priority: EffectPriority
+    public var prerequisiteEffectIds: [EffectId]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(effectId: EffectId, screenId: ScreenId?, priority: EffectPriority, prerequisiteEffectIds: [EffectId]) {
+        self.effectId = effectId
+        self.screenId = screenId
+        self.priority = priority
+        self.prerequisiteEffectIds = prerequisiteEffectIds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EffectMetadata: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEffectMetadata: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EffectMetadata {
+        return
+            try EffectMetadata(
+                effectId: FfiConverterTypeEffectId.read(from: &buf), 
+                screenId: FfiConverterOptionTypeScreenId.read(from: &buf), 
+                priority: FfiConverterTypeEffectPriority.read(from: &buf), 
+                prerequisiteEffectIds: FfiConverterSequenceTypeEffectId.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EffectMetadata, into buf: inout [UInt8]) {
+        FfiConverterTypeEffectId.write(value.effectId, into: &buf)
+        FfiConverterOptionTypeScreenId.write(value.screenId, into: &buf)
+        FfiConverterTypeEffectPriority.write(value.priority, into: &buf)
+        FfiConverterSequenceTypeEffectId.write(value.prerequisiteEffectIds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEffectMetadata_lift(_ buf: RustBuffer) throws -> EffectMetadata {
+    return try FfiConverterTypeEffectMetadata.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEffectMetadata_lower(_ value: EffectMetadata) -> RustBuffer {
+    return FfiConverterTypeEffectMetadata.lower(value)
+}
+
+
+public struct EffectPriorityChange: Equatable, Hashable {
+    public var effectId: EffectId
+    public var priority: EffectPriority
+    public var clearPrerequisites: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(effectId: EffectId, priority: EffectPriority, clearPrerequisites: Bool) {
+        self.effectId = effectId
+        self.priority = priority
+        self.clearPrerequisites = clearPrerequisites
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EffectPriorityChange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEffectPriorityChange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EffectPriorityChange {
+        return
+            try EffectPriorityChange(
+                effectId: FfiConverterTypeEffectId.read(from: &buf), 
+                priority: FfiConverterTypeEffectPriority.read(from: &buf), 
+                clearPrerequisites: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EffectPriorityChange, into buf: inout [UInt8]) {
+        FfiConverterTypeEffectId.write(value.effectId, into: &buf)
+        FfiConverterTypeEffectPriority.write(value.priority, into: &buf)
+        FfiConverterBool.write(value.clearPrerequisites, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEffectPriorityChange_lift(_ buf: RustBuffer) throws -> EffectPriorityChange {
+    return try FfiConverterTypeEffectPriorityChange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEffectPriorityChange_lower(_ value: EffectPriorityChange) -> RustBuffer {
+    return FfiConverterTypeEffectPriorityChange.lower(value)
+}
+
+
+public struct EffectSchedule: Equatable, Hashable {
+    public var screenId: ScreenId?
+    public var priority: EffectPriority
+    public var prerequisiteEffectIds: [EffectId]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(screenId: ScreenId?, priority: EffectPriority, prerequisiteEffectIds: [EffectId]) {
+        self.screenId = screenId
+        self.priority = priority
+        self.prerequisiteEffectIds = prerequisiteEffectIds
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension EffectSchedule: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEffectSchedule: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EffectSchedule {
+        return
+            try EffectSchedule(
+                screenId: FfiConverterOptionTypeScreenId.read(from: &buf), 
+                priority: FfiConverterTypeEffectPriority.read(from: &buf), 
+                prerequisiteEffectIds: FfiConverterSequenceTypeEffectId.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: EffectSchedule, into buf: inout [UInt8]) {
+        FfiConverterOptionTypeScreenId.write(value.screenId, into: &buf)
+        FfiConverterTypeEffectPriority.write(value.priority, into: &buf)
+        FfiConverterSequenceTypeEffectId.write(value.prerequisiteEffectIds, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEffectSchedule_lift(_ buf: RustBuffer) throws -> EffectSchedule {
+    return try FfiConverterTypeEffectSchedule.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEffectSchedule_lower(_ value: EffectSchedule) -> RustBuffer {
+    return FfiConverterTypeEffectSchedule.lower(value)
+}
+
+
 public struct Header: Equatable, Hashable {
     public var name: String
     public var value: String
@@ -914,6 +1116,56 @@ public func FfiConverterTypeObserverId_lift(_ buf: RustBuffer) throws -> Observe
 }
 
 
+public struct ScreenId: Equatable, Hashable {
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(value: String) {
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ScreenId: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeScreenId: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ScreenId {
+        return
+            try ScreenId(
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ScreenId, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeScreenId_lift(_ buf: RustBuffer) throws -> ScreenId {
+    return try FfiConverterTypeScreenId.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeScreenId_lower(_ value: ScreenId) -> RustBuffer {
+    return FfiConverterTypeScreenId.lower(value)
+}
+
+
 
 public enum ApiMethod: Equatable, Hashable {
     
@@ -1007,6 +1259,7 @@ enum CoreError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     
     
     case EmptyEffectId
+    case EmptyScreenId
     case DuplicateEffectId(effectId: String
     )
     case InvalidApiRequest(message: String
@@ -1044,16 +1297,17 @@ public struct FfiConverterTypeCoreError: FfiConverterRustBuffer {
 
         
         case 1: return .EmptyEffectId
-        case 2: return .DuplicateEffectId(
+        case 2: return .EmptyScreenId
+        case 3: return .DuplicateEffectId(
             effectId: try FfiConverterString.read(from: &buf)
             )
-        case 3: return .InvalidApiRequest(
+        case 4: return .InvalidApiRequest(
             message: try FfiConverterString.read(from: &buf)
             )
-        case 4: return .ResponseParseFailed(
+        case 5: return .ResponseParseFailed(
             message: try FfiConverterString.read(from: &buf)
             )
-        case 5: return .ScreenClosed
+        case 6: return .ScreenClosed
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -1070,23 +1324,27 @@ public struct FfiConverterTypeCoreError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(1))
         
         
-        case let .DuplicateEffectId(effectId):
+        case .EmptyScreenId:
             writeInt(&buf, Int32(2))
+        
+        
+        case let .DuplicateEffectId(effectId):
+            writeInt(&buf, Int32(3))
             FfiConverterString.write(effectId, into: &buf)
             
         
         case let .InvalidApiRequest(message):
-            writeInt(&buf, Int32(3))
-            FfiConverterString.write(message, into: &buf)
-            
-        
-        case let .ResponseParseFailed(message):
             writeInt(&buf, Int32(4))
             FfiConverterString.write(message, into: &buf)
             
         
-        case .ScreenClosed:
+        case let .ResponseParseFailed(message):
             writeInt(&buf, Int32(5))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case .ScreenClosed:
+            writeInt(&buf, Int32(6))
         
         }
     }
@@ -1106,6 +1364,79 @@ public func FfiConverterTypeCoreError_lift(_ buf: RustBuffer) throws -> CoreErro
 @Sendable public func FfiConverterTypeCoreError_lower(_ value: CoreError) -> RustBuffer {
     return FfiConverterTypeCoreError.lower(value)
 }
+
+
+
+public enum EffectPriority: Equatable, Hashable {
+    
+    case high
+    case normal
+    case background
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension EffectPriority: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeEffectPriority: FfiConverterRustBuffer {
+    typealias SwiftType = EffectPriority
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> EffectPriority {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .high
+        
+        case 2: return .normal
+        
+        case 3: return .background
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: EffectPriority, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .high:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .normal:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .background:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeEffectPriority_lift(_ buf: RustBuffer) throws -> EffectPriority {
+    return try FfiConverterTypeEffectPriority.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeEffectPriority_lower(_ value: EffectPriority) -> RustBuffer {
+    return FfiConverterTypeEffectPriority.lower(value)
+}
+
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -1128,6 +1459,55 @@ fileprivate struct FfiConverterOptionData: FfiConverterRustBuffer {
         case 1: return try FfiConverterData.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeScreenId: FfiConverterRustBuffer {
+    typealias SwiftType = ScreenId?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeScreenId.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeScreenId.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEffectId: FfiConverterRustBuffer {
+    typealias SwiftType = [EffectId]
+
+    public static func write(_ value: [EffectId], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEffectId.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EffectId] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EffectId]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEffectId.read(from: &buf))
+        }
+        return seq
     }
 }
 

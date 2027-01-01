@@ -1014,6 +1014,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 /**
  * @suppress
  */
+public object FfiConverterBoolean: FfiConverter<Boolean, Byte> {
+    override fun lift(value: Byte): Boolean {
+        return value.toInt() != 0
+    }
+
+    override fun read(buf: ByteBuffer): Boolean {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: Boolean): Byte {
+        return if (value) 1.toByte() else 0.toByte()
+    }
+
+    override fun allocationSize(value: Boolean) = 1UL
+
+    override fun write(value: Boolean, buf: ByteBuffer) {
+        buf.put(lower(value))
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
     // Note: we don't inherit from FfiConverterRustBuffer, because we use a
     // special encoding when lowering/lifting.  We can use `RustBuffer.len` to
@@ -1256,6 +1279,140 @@ public object FfiConverterTypeEffectId: FfiConverterRustBuffer<EffectId> {
 
 
 
+data class EffectMetadata (
+    var `effectId`: EffectId
+    , 
+    var `screenId`: ScreenId?
+    , 
+    var `priority`: EffectPriority
+    , 
+    var `prerequisiteEffectIds`: List<EffectId>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEffectMetadata: FfiConverterRustBuffer<EffectMetadata> {
+    override fun read(buf: ByteBuffer): EffectMetadata {
+        return EffectMetadata(
+            FfiConverterTypeEffectId.read(buf),
+            FfiConverterOptionalTypeScreenId.read(buf),
+            FfiConverterTypeEffectPriority.read(buf),
+            FfiConverterSequenceTypeEffectId.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EffectMetadata) = (
+            FfiConverterTypeEffectId.allocationSize(value.`effectId`) +
+            FfiConverterOptionalTypeScreenId.allocationSize(value.`screenId`) +
+            FfiConverterTypeEffectPriority.allocationSize(value.`priority`) +
+            FfiConverterSequenceTypeEffectId.allocationSize(value.`prerequisiteEffectIds`)
+    )
+
+    override fun write(value: EffectMetadata, buf: ByteBuffer) {
+            FfiConverterTypeEffectId.write(value.`effectId`, buf)
+            FfiConverterOptionalTypeScreenId.write(value.`screenId`, buf)
+            FfiConverterTypeEffectPriority.write(value.`priority`, buf)
+            FfiConverterSequenceTypeEffectId.write(value.`prerequisiteEffectIds`, buf)
+    }
+}
+
+
+
+data class EffectPriorityChange (
+    var `effectId`: EffectId
+    , 
+    var `priority`: EffectPriority
+    , 
+    var `clearPrerequisites`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEffectPriorityChange: FfiConverterRustBuffer<EffectPriorityChange> {
+    override fun read(buf: ByteBuffer): EffectPriorityChange {
+        return EffectPriorityChange(
+            FfiConverterTypeEffectId.read(buf),
+            FfiConverterTypeEffectPriority.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EffectPriorityChange) = (
+            FfiConverterTypeEffectId.allocationSize(value.`effectId`) +
+            FfiConverterTypeEffectPriority.allocationSize(value.`priority`) +
+            FfiConverterBoolean.allocationSize(value.`clearPrerequisites`)
+    )
+
+    override fun write(value: EffectPriorityChange, buf: ByteBuffer) {
+            FfiConverterTypeEffectId.write(value.`effectId`, buf)
+            FfiConverterTypeEffectPriority.write(value.`priority`, buf)
+            FfiConverterBoolean.write(value.`clearPrerequisites`, buf)
+    }
+}
+
+
+
+data class EffectSchedule (
+    var `screenId`: ScreenId?
+    , 
+    var `priority`: EffectPriority
+    , 
+    var `prerequisiteEffectIds`: List<EffectId>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEffectSchedule: FfiConverterRustBuffer<EffectSchedule> {
+    override fun read(buf: ByteBuffer): EffectSchedule {
+        return EffectSchedule(
+            FfiConverterOptionalTypeScreenId.read(buf),
+            FfiConverterTypeEffectPriority.read(buf),
+            FfiConverterSequenceTypeEffectId.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: EffectSchedule) = (
+            FfiConverterOptionalTypeScreenId.allocationSize(value.`screenId`) +
+            FfiConverterTypeEffectPriority.allocationSize(value.`priority`) +
+            FfiConverterSequenceTypeEffectId.allocationSize(value.`prerequisiteEffectIds`)
+    )
+
+    override fun write(value: EffectSchedule, buf: ByteBuffer) {
+            FfiConverterOptionalTypeScreenId.write(value.`screenId`, buf)
+            FfiConverterTypeEffectPriority.write(value.`priority`, buf)
+            FfiConverterSequenceTypeEffectId.write(value.`prerequisiteEffectIds`, buf)
+    }
+}
+
+
+
 data class Header (
     var `name`: kotlin.String
     , 
@@ -1327,6 +1484,39 @@ public object FfiConverterTypeObserverId: FfiConverterRustBuffer<ObserverId> {
 
 
 
+data class ScreenId (
+    var `value`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeScreenId: FfiConverterRustBuffer<ScreenId> {
+    override fun read(buf: ByteBuffer): ScreenId {
+        return ScreenId(
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ScreenId) = (
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: ScreenId, buf: ByteBuffer) {
+            FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
 
 enum class ApiMethod {
     
@@ -1369,6 +1559,12 @@ public object FfiConverterTypeApiMethod: FfiConverterRustBuffer<ApiMethod> {
 sealed class CoreException: kotlin.Exception() {
     
     class EmptyEffectId(
+        ) : CoreException() {
+        override val message
+            get() = ""
+    }
+    
+    class EmptyScreenId(
         ) : CoreException() {
         override val message
             get() = ""
@@ -1424,16 +1620,17 @@ public object FfiConverterTypeCoreError : FfiConverterRustBuffer<CoreException> 
 
         return when(buf.getInt()) {
             1 -> CoreException.EmptyEffectId()
-            2 -> CoreException.DuplicateEffectId(
+            2 -> CoreException.EmptyScreenId()
+            3 -> CoreException.DuplicateEffectId(
                 FfiConverterString.read(buf),
                 )
-            3 -> CoreException.InvalidApiRequest(
+            4 -> CoreException.InvalidApiRequest(
                 FfiConverterString.read(buf),
                 )
-            4 -> CoreException.ResponseParseFailed(
+            5 -> CoreException.ResponseParseFailed(
                 FfiConverterString.read(buf),
                 )
-            5 -> CoreException.ScreenClosed()
+            6 -> CoreException.ScreenClosed()
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -1441,6 +1638,10 @@ public object FfiConverterTypeCoreError : FfiConverterRustBuffer<CoreException> 
     override fun allocationSize(value: CoreException): ULong {
         return when(value) {
             is CoreException.EmptyEffectId -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is CoreException.EmptyScreenId -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -1472,29 +1673,68 @@ public object FfiConverterTypeCoreError : FfiConverterRustBuffer<CoreException> 
                 buf.putInt(1)
                 Unit
             }
-            is CoreException.DuplicateEffectId -> {
+            is CoreException.EmptyScreenId -> {
                 buf.putInt(2)
+                Unit
+            }
+            is CoreException.DuplicateEffectId -> {
+                buf.putInt(3)
                 FfiConverterString.write(value.`effectId`, buf)
                 Unit
             }
             is CoreException.InvalidApiRequest -> {
-                buf.putInt(3)
-                FfiConverterString.write(value.`detail`, buf)
-                Unit
-            }
-            is CoreException.ResponseParseFailed -> {
                 buf.putInt(4)
                 FfiConverterString.write(value.`detail`, buf)
                 Unit
             }
-            is CoreException.ScreenClosed -> {
+            is CoreException.ResponseParseFailed -> {
                 buf.putInt(5)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is CoreException.ScreenClosed -> {
+                buf.putInt(6)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 
 }
+
+
+
+
+enum class EffectPriority {
+    
+    HIGH,
+    NORMAL,
+    BACKGROUND;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeEffectPriority: FfiConverterRustBuffer<EffectPriority> {
+    override fun read(buf: ByteBuffer) = try {
+        EffectPriority.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: EffectPriority) = 4UL
+
+    override fun write(value: EffectPriority, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -1524,6 +1764,66 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
         } else {
             buf.put(1)
             FfiConverterByteArray.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeScreenId: FfiConverterRustBuffer<ScreenId?> {
+    override fun read(buf: ByteBuffer): ScreenId? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeScreenId.read(buf)
+    }
+
+    override fun allocationSize(value: ScreenId?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeScreenId.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ScreenId?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeScreenId.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeEffectId: FfiConverterRustBuffer<List<EffectId>> {
+    override fun read(buf: ByteBuffer): List<EffectId> {
+        val len = buf.getInt()
+        return List<EffectId>(len) {
+            FfiConverterTypeEffectId.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<EffectId>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeEffectId.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<EffectId>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeEffectId.write(it, buf)
         }
     }
 }

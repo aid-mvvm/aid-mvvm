@@ -1,5 +1,7 @@
 use crate::api::{ApiResponse, ResponseParser};
-use crate::effect::{CancelEffect, EffectId, EffectTracker, HasEffectId};
+use crate::effect::{
+    CancelEffect, EffectId, EffectMetadata, EffectPriorityChange, EffectTracker, HasEffectId,
+};
 use crate::error::{CoreError, StoreError};
 use crate::reducer::Reducer;
 use serde::{Deserialize, Serialize};
@@ -34,6 +36,8 @@ pub struct DispatchOutcome<State, Effect, Error> {
     pub snapshot: Snapshot<State>,
     pub effects: Vec<Effect>,
     pub cancelled_effects: Vec<CancelEffect>,
+    pub effect_schedules: Vec<EffectMetadata>,
+    pub priority_changes: Vec<EffectPriorityChange>,
     pub ignored: bool,
     /// True when this call was enqueued because another dispatch was in progress.
     /// False when this call ran immediately, including when it drained queued events,
@@ -117,6 +121,7 @@ struct Inner<R: Reducer> {
     dispatching: bool,
     pending_results: BTreeSet<EffectId>,
     dispatch_cancelled: Vec<CancelEffect>,
+    dispatch_priority_changes: Vec<EffectPriorityChange>,
     notification_queue: VecDeque<Snapshot<R::State>>,
     notifying: bool,
 }
@@ -142,6 +147,7 @@ impl<R: Reducer> Store<R> {
                 dispatching: false,
                 pending_results: BTreeSet::new(),
                 dispatch_cancelled: Vec::new(),
+                dispatch_priority_changes: Vec::new(),
                 notification_queue: VecDeque::new(),
                 notifying: false,
             }),
@@ -167,6 +173,10 @@ impl<R: Reducer> Store<R> {
 
     pub fn active_effect_ids(&self) -> Vec<EffectId> {
         self.lock_inner().tracker.active_ids()
+    }
+
+    pub fn active_effect_metadata(&self) -> Vec<EffectMetadata> {
+        self.lock_inner().tracker.active_metadata()
     }
 
     pub fn is_closed(&self) -> bool {
@@ -215,6 +225,8 @@ impl<R: Reducer> Store<R> {
                             snapshot,
                             effects: Vec::new(),
                             cancelled_effects: Vec::new(),
+                            effect_schedules: Vec::new(),
+                            priority_changes: Vec::new(),
                             ignored: true,
                             queued: false,
                             later_errors: Vec::new(),
@@ -228,6 +240,8 @@ impl<R: Reducer> Store<R> {
                     snapshot,
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
+                    effect_schedules: Vec::new(),
+                    priority_changes: Vec::new(),
                     ignored: false,
                     queued: true,
                     later_errors: Vec::new(),
@@ -288,10 +302,11 @@ impl<R: Reducer> Store<R> {
             is_first = false;
         }
 
-        let (snapshot, cancelled) = {
+        let (snapshot, cancelled, mut priority_changes) = {
             let mut inner = self.lock_inner();
             let cancelled = std::mem::take(&mut inner.dispatch_cancelled);
-            (inner.snapshot.clone(), cancelled)
+            let priority_changes = std::mem::take(&mut inner.dispatch_priority_changes);
+            (inner.snapshot.clone(), cancelled, priority_changes)
         };
         if let Some(err) = first_error {
             if !any_commit {
@@ -303,14 +318,39 @@ impl<R: Reducer> Store<R> {
             .iter()
             .map(|cancelled| cancelled.effect_id.clone())
             .collect();
-        let effects: Vec<R::Effect> = accumulated
+        let mut paired: Vec<(R::Effect, EffectMetadata)> = Vec::new();
+        for effect in accumulated
             .into_iter()
             .filter(|effect| !cancelled_ids.contains(effect.effect_id()))
+        {
+            let metadata = {
+                let inner = self.lock_inner();
+                match inner.tracker.metadata(effect.effect_id()) {
+                    Some(metadata) => metadata.clone(),
+                    None => EffectMetadata::from_schedule(
+                        effect.effect_id().clone(),
+                        effect.effect_schedule(),
+                    ),
+                }
+            };
+            paired.push((effect, metadata));
+        }
+        paired.sort_by_key(|a| a.1.priority);
+        let emitted_ids: BTreeSet<EffectId> = paired
+            .iter()
+            .map(|(effect, _)| effect.effect_id().clone())
             .collect();
+        priority_changes.retain(|change| {
+            !cancelled_ids.contains(&change.effect_id) && !emitted_ids.contains(&change.effect_id)
+        });
+        let (effects, effect_schedules): (Vec<R::Effect>, Vec<EffectMetadata>) =
+            paired.into_iter().unzip();
         Ok(DispatchOutcome {
             snapshot,
             effects,
             cancelled_effects: cancelled,
+            effect_schedules,
+            priority_changes,
             ignored: first_skipped_stale && !any_commit,
             queued: false,
             later_errors,
@@ -333,6 +373,8 @@ impl<R: Reducer> Store<R> {
                 snapshot: self.snapshot(),
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
                 ignored: true,
                 queued: false,
                 later_errors: Vec::new(),
@@ -360,6 +402,8 @@ impl<R: Reducer> Store<R> {
                 snapshot: self.snapshot(),
                 effects: Vec::new(),
                 cancelled_effects: Vec::new(),
+                effect_schedules: Vec::new(),
+                priority_changes: Vec::new(),
                 ignored: true,
                 queued: false,
                 later_errors: Vec::new(),
@@ -380,6 +424,8 @@ impl<R: Reducer> Store<R> {
                     snapshot: inner.snapshot.clone(),
                     effects: Vec::new(),
                     cancelled_effects: Vec::new(),
+                    effect_schedules: Vec::new(),
+                    priority_changes: Vec::new(),
                     ignored: true,
                     queued: false,
                     later_errors: Vec::new(),
@@ -402,6 +448,8 @@ impl<R: Reducer> Store<R> {
             snapshot,
             effects: Vec::new(),
             cancelled_effects: cancelled,
+            effect_schedules: Vec::new(),
+            priority_changes: Vec::new(),
             ignored: false,
             queued: false,
             later_errors: Vec::new(),
@@ -435,10 +483,23 @@ impl<R: Reducer> Store<R> {
                 return ProcessStep::Failed(StoreError::Reducer(err));
             }
         };
+        let mut merged_cancelled: Vec<EffectId> = Vec::new();
+        for id in transition
+            .cancelled_effects
+            .iter()
+            .chain(cancelled_ids.iter())
+        {
+            if !merged_cancelled.contains(id) {
+                merged_cancelled.push(id.clone());
+            }
+        }
         let mut registered: Vec<EffectId> = Vec::new();
         for effect in &transition.effects {
             let id = effect.effect_id().clone();
-            if let Err(err) = inner.tracker.register(id.clone()) {
+            if let Err(err) = inner
+                .tracker
+                .register_with_schedule(id.clone(), effect.effect_schedule())
+            {
                 for registered_id in &registered {
                     inner.tracker.complete(registered_id);
                 }
@@ -453,9 +514,20 @@ impl<R: Reducer> Store<R> {
             inner.pending_results.remove(result_id);
             inner.tracker.complete(result_id);
         }
-        for effect_id in cancelled_ids {
-            if inner.tracker.complete(&effect_id) {
-                inner.dispatch_cancelled.push(CancelEffect { effect_id });
+        for effect_id in &merged_cancelled {
+            if let Some(cancelled_effect) = inner.tracker.cancel(effect_id) {
+                inner.dispatch_cancelled.push(cancelled_effect);
+            }
+            inner
+                .dispatch_priority_changes
+                .retain(|change| &change.effect_id != effect_id);
+        }
+        for change in &transition.priority_changes {
+            if inner.tracker.change_priority(change).is_some() {
+                inner
+                    .dispatch_priority_changes
+                    .retain(|existing| existing.effect_id != change.effect_id);
+                inner.dispatch_priority_changes.push(change.clone());
             }
         }
         inner.snapshot.state = transition.state;

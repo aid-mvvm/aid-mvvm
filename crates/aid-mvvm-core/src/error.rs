@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 pub enum CoreError {
     #[error("effect id must not be empty")]
     EmptyEffectId,
+    #[error("screen id must not be empty")]
+    EmptyScreenId,
     #[error("duplicate effect id: {effect_id}")]
     DuplicateEffectId { effect_id: String },
     #[error("invalid api request: {message}")]

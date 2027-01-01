@@ -28,6 +28,8 @@ export interface AppDispatchOutcome {
      */
     queued: boolean;
     later_errors: SampleError[];
+    effect_schedules?: EffectMetadata[];
+    priority_changes?: EffectPriorityChange[];
 }
 
 export interface AppModalEntry {
@@ -78,6 +80,25 @@ export interface EffectId {
     value: string;
 }
 
+export interface EffectMetadata {
+    effect_id: EffectId;
+    screen_id?: ScreenId;
+    priority?: EffectPriority;
+    prerequisite_effect_ids?: EffectId[];
+}
+
+export interface EffectPriorityChange {
+    effect_id: EffectId;
+    priority: EffectPriority;
+    clear_prerequisites?: boolean;
+}
+
+export interface EffectSchedule {
+    screen_id?: ScreenId;
+    priority?: EffectPriority;
+    prerequisite_effect_ids?: EffectId[];
+}
+
 export interface Header {
     name: string;
     value: string;
@@ -103,6 +124,8 @@ export interface ItemsDispatchOutcome {
     ignored: boolean;
     queued: boolean;
     later_errors: ItemsError[];
+    effect_schedules?: EffectMetadata[];
+    priority_changes?: EffectPriorityChange[];
 }
 
 export interface ItemsDocumentTab {
@@ -198,6 +221,10 @@ export interface SampleState {
     navigation: AppNavigationState;
 }
 
+export interface ScreenId {
+    value: string;
+}
+
 export interface SerializedDocumentTab {
     id: TabId;
     title: string;
@@ -225,9 +252,18 @@ export interface SerializedNavigationState {
     modals?: SerializedModalEntry[];
 }
 
+export interface SerializedReconstructedStack {
+    entries: SerializedScreenEntry[];
+}
+
 export interface SerializedRoute {
     path: string;
     params: RouteParam[];
+}
+
+export interface SerializedScreenEntry {
+    screen_id: ScreenId;
+    route: SerializedRoute;
 }
 
 export interface SerializedTabStack {
@@ -267,11 +303,13 @@ export type CoordinatorFinishReason = { kind: "completed" } | { kind: "cancelled
 
 export type CoordinatorOutcome = { kind: "started"; coordinator_id: CoordinatorId; parent_id: CoordinatorId | undefined } | { kind: "handled"; handled_by: CoordinatorId; forwarded_from: CoordinatorId | undefined } | { kind: "finished"; coordinator_id: CoordinatorId; reason: CoordinatorFinishReason; finished_children: CoordinatorId[] };
 
-export type CoreError = { kind: "empty_effect_id" } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "invalid_api_request"; message: string } | { kind: "response_parse_failed"; message: string } | { kind: "screen_closed" };
+export type CoreError = { kind: "empty_effect_id" } | { kind: "empty_screen_id" } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "invalid_api_request"; message: string } | { kind: "response_parse_failed"; message: string } | { kind: "screen_closed" };
 
-export type DeepLinkError = { kind: "malformed"; link: string; message: string } | { kind: "unknown"; path: string };
+export type DeepLinkError = { kind: "malformed"; link: string; message: string } | { kind: "unknown"; path: string } | { kind: "cycle_detected"; path: string } | { kind: "hierarchy_too_deep"; max_depth: number };
 
-export type DeepLinkTabPolicy = { kind: "focus_existing" } | { kind: "open_new" };
+export type DeepLinkTabPolicy = { kind: "focus_existing" } | { kind: "open_new" } | { kind: "replace_active" };
+
+export type EffectPriority = { kind: "high" } | { kind: "normal" } | { kind: "background" };
 
 export type GuardDecision = { kind: "allow" } | { kind: "deny"; reason: string } | { kind: "redirect"; destination: SerializedRoute };
 
@@ -309,11 +347,11 @@ export type SampleEvent = { kind: "load_items" } | { kind: "items_loaded"; items
 
 export type SampleRoute = { kind: "home" } | { kind: "item_detail"; item_id: string } | { kind: "settings" } | { kind: "help_modal" };
 
-export type SerializedNavigationEvent = { kind: "push"; route: SerializedRoute } | { kind: "back" } | { kind: "pop" } | { kind: "pop_to_root" } | { kind: "pop_to_depth"; depth: number } | { kind: "replace"; route: SerializedRoute } | { kind: "reset"; root: SerializedRoute } | { kind: "present_modal"; route: SerializedRoute; presentation?: ModalPresentation } | { kind: "dismiss_modal" } | { kind: "dismiss_all_modals" } | { kind: "switch_tab"; tab_id: TabId };
+export type SerializedNavigationEvent = { kind: "push"; route: SerializedRoute } | { kind: "back" } | { kind: "pop" } | { kind: "pop_to_root" } | { kind: "pop_to_depth"; depth: number } | { kind: "replace"; route: SerializedRoute } | { kind: "reset"; root: SerializedRoute } | { kind: "replace_stack"; routes: SerializedRoute[] } | { kind: "present_modal"; route: SerializedRoute; presentation?: ModalPresentation } | { kind: "dismiss_modal" } | { kind: "dismiss_all_modals" } | { kind: "switch_tab"; tab_id: TabId };
 
 export type SerializedNavigationRoot = { kind: "stack"; stack: SerializedNavigationStack } | { kind: "tabs"; active_tab: TabId; tabs: SerializedTabStack[] };
 
-export type SerializedTabWorkspaceEvent = { kind: "open"; tab_id: TabId; title: string; root: SerializedRoute; placement: TabPlacement } | { kind: "select"; tab_id: TabId } | { kind: "close"; tab_id: TabId } | { kind: "close_others"; tab_id: TabId } | { kind: "reorder"; tab_id: TabId; to_index: number } | { kind: "select_next" } | { kind: "select_previous" } | { kind: "navigate"; event: SerializedNavigationEvent } | { kind: "open_deep_link"; tab_id: TabId; title: string; route: SerializedRoute; policy: DeepLinkTabPolicy; placement: TabPlacement } | { kind: "track_effect"; tab_id: TabId; effect_id: EffectId } | { kind: "complete_effect"; effect_id: EffectId } | { kind: "restore"; workspace: SerializedTabWorkspace };
+export type SerializedTabWorkspaceEvent = { kind: "open"; tab_id: TabId; title: string; root: SerializedRoute; placement: TabPlacement } | { kind: "select"; tab_id: TabId } | { kind: "close"; tab_id: TabId } | { kind: "close_others"; tab_id: TabId } | { kind: "reorder"; tab_id: TabId; to_index: number } | { kind: "select_next" } | { kind: "select_previous" } | { kind: "navigate"; event: SerializedNavigationEvent } | { kind: "open_deep_link"; tab_id: TabId; title: string; route: SerializedRoute; policy: DeepLinkTabPolicy; placement: TabPlacement } | { kind: "open_deep_link_stack"; tab_id: TabId; title: string; routes: SerializedRoute[]; policy: DeepLinkTabPolicy; placement: TabPlacement } | { kind: "track_effect"; tab_id: TabId; effect_id: EffectId } | { kind: "complete_effect"; effect_id: EffectId } | { kind: "restore"; workspace: SerializedTabWorkspace };
 
 export type SheetDetent = { kind: "medium" } | { kind: "large" } | { kind: "fraction"; basis_points: number } | { kind: "fixed_height"; points: number };
 
@@ -364,6 +402,8 @@ export class SampleApp {
     submitApiResponse(effect_id: EffectId, response: ApiResponse): AppDispatchOutcome;
     submitEffectResult(effect_id: EffectId, event: SampleEvent): AppDispatchOutcome;
 }
+
+export function reconstructedStackRoutes(stack: SerializedReconstructedStack): any;
 
 export function reduce_serialized_navigation_command_json(state_json: string, command_json: string, defaults_json: string, next_sequence_id: bigint): string;
 
