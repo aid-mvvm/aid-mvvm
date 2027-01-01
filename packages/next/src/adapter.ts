@@ -1,12 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import {
-  usePathname,
-  useRouter,
-  useSearchParams,
-  type AppRouterInstance,
-} from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export interface AppRouterAdapter {
   readonly href: string;
@@ -19,9 +14,9 @@ export interface AppRouterAdapter {
 export function useNextAppRouterAdapter(): AppRouterAdapter {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const router: AppRouterInstance = useRouter();
+  const router: ReturnType<typeof useRouter> = useRouter();
   const search = searchParams ? searchParams.toString() : "";
-  const href = search ? `${pathname ?? "/"}?${search}` : pathname ?? "/";
+  const href = search ? `${pathname ?? "/"}?${search}` : (pathname ?? "/");
 
   return useMemo<AppRouterAdapter>(() => {
     return {

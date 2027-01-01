@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type {
   ClientCoreSnapshot,
   ClientCoreStore,
@@ -23,13 +16,9 @@ import {
   shouldAnimateSequence,
   startTransitionDiagnostics,
 } from "@aid-mvvm/react";
-import {
-  AppRouterNavigationBoundary,
-  type AppRouterNavigationBoundaryProps,
-} from "./boundary.js";
+import { AppRouterNavigationBoundary, type AppRouterNavigationBoundaryProps } from "./boundary.js";
 
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function defaultGetLastTransition(
   snapshot: any,
@@ -50,11 +39,10 @@ export interface AppRouterTransitionBoundaryProps<
   Snapshot extends ClientCoreSnapshot<State>,
 > extends Omit<AppRouterNavigationBoundaryProps<State, Event, Snapshot>, "children"> {
   transitions?: boolean;
-  getLastTransition?: (
-    snapshot: Snapshot,
-  ) => ResolvedNavigationTransition | null | undefined;
+  getLastTransition?: (snapshot: Snapshot) => ResolvedNavigationTransition | null | undefined;
   rtl?: boolean;
   reducedMotion?: boolean;
+  sourceElementPresent?: boolean;
   customTransitions?: Record<string, CustomTransitionHandler>;
   diagnostics?: boolean;
   onDiagnostics?: (report: TransitionDiagnostics) => void;
@@ -147,9 +135,7 @@ function LocalNavigationTransitionBoundary({
       browserBack,
       sourceElementPresent,
       resolveReducedMotion,
-      registeredCustomTransitions: customTransitions
-        ? Object.keys(customTransitions)
-        : undefined,
+      registeredCustomTransitions: customTransitions ? Object.keys(customTransitions) : undefined,
     });
     if (!plan.animate) {
       lastAnimatedRef.current = sequenceId;
@@ -236,14 +222,12 @@ function LocalNavigationTransitionBoundary({
   );
 }
 
-function TransitionWrapper<
-  State,
-  Snapshot extends ClientCoreSnapshot<State>,
->({
+function TransitionWrapper<State, Snapshot extends ClientCoreSnapshot<State>>({
   result,
   getLastTransition,
   rtl,
   reducedMotion,
+  sourceElementPresent,
   customTransitions,
   diagnostics,
   onDiagnostics,
@@ -254,11 +238,10 @@ function TransitionWrapper<
     snapshot: Snapshot;
     href: string;
   };
-  getLastTransition: (
-    snapshot: Snapshot,
-  ) => ResolvedNavigationTransition | null | undefined;
+  getLastTransition: (snapshot: Snapshot) => ResolvedNavigationTransition | null | undefined;
   rtl?: boolean;
   reducedMotion?: boolean;
+  sourceElementPresent?: boolean;
   customTransitions?: Record<string, CustomTransitionHandler>;
   diagnostics?: boolean;
   onDiagnostics?: (report: TransitionDiagnostics) => void;
@@ -313,6 +296,7 @@ function TransitionWrapper<
       hydration={isInitial}
       browserBack={browserBackProp ?? popstateBack}
       reducedMotion={reducedMotion}
+      sourceElementPresent={sourceElementPresent}
       customTransitions={customTransitions}
       diagnostics={diagnostics}
       onDiagnostics={onDiagnostics}
@@ -335,6 +319,7 @@ export function AppRouterTransitionBoundary<
     ) => ResolvedNavigationTransition | null | undefined,
     rtl,
     reducedMotion,
+    sourceElementPresent,
     customTransitions,
     diagnostics,
     onDiagnostics,
@@ -345,9 +330,7 @@ export function AppRouterTransitionBoundary<
 
   if (!transitions) {
     return (
-      <AppRouterNavigationBoundary {...navigationProps}>
-        {children}
-      </AppRouterNavigationBoundary>
+      <AppRouterNavigationBoundary {...navigationProps}>{children}</AppRouterNavigationBoundary>
     );
   }
 
@@ -359,6 +342,7 @@ export function AppRouterTransitionBoundary<
           getLastTransition={getLastTransition}
           rtl={rtl}
           reducedMotion={reducedMotion}
+          sourceElementPresent={sourceElementPresent}
           customTransitions={customTransitions}
           diagnostics={diagnostics}
           onDiagnostics={onDiagnostics}

@@ -227,6 +227,12 @@ Diagnostics are disabled by default. When `diagnostics` is `true`, the
 `onDiagnostics` callback reports `frameCount`, `missedFrames`, `longTasks`,
 and budget misses for the animation.
 
+The React and Next.js adapters share the web transition planner and replay
+the same shared conformance fixture, copied to
+[packages/react/tests/fixtures/navigation_transitions.json](../react/tests/fixtures/navigation_transitions.json),
+with its source commit recorded in
+[packages/react/tests/fixtures/navigation_transitions.source.json](../react/tests/fixtures/navigation_transitions.source.json).
+
 No required runtime animation dependency is needed; the boundary uses
 platform animation APIs.
 
