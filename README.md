@@ -9,6 +9,10 @@ This is a virtual workspace with two library crates:
 - `crates/aid-mvvm-core` — `aid-mvvm-core`, the core library crate.
 - `crates/aid-mvvm-router` — `aid-mvvm-router`, the router library crate.
 
+`aid-mvvm-router` also provides a generic dynamic document tab
+workspace, separate from the fixed tab sections used by `SwitchTab`.
+See [`docs/client-core.md`](docs/client-core.md).
+
 The framework provides only library crates. Each app ships one Rust binary
 from its own client-core crate.
 
@@ -207,7 +211,9 @@ skipped`.
 
 Golden fixtures are versioned JSON files (`schema_version: 1`) under
 `crates/aid-mvvm-core/fixtures/golden/` and
-`crates/aid-mvvm-router/fixtures/golden/`. Each sequence records the
+`crates/aid-mvvm-router/fixtures/golden/`, including
+`crates/aid-mvvm-router/fixtures/golden/tab_workspace_sequence.json`.
+Each sequence records the
 initial state and initial navigation, followed by steps containing an
 input (an event, an effect result, or closing the screen) and the
 expected outcome: state, effects, cancelled effects, navigation, the

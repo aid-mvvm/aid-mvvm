@@ -272,6 +272,50 @@ these limits.
 - Deep links arrive as `SampleEvent::OpenDeepLink { url }` and are
   pushed as a route.
 
+## Dynamic document tabs
+
+- The router's existing `TabId` and `NavigationEvent::SwitchTab` model a
+  fixed set of app sections. Dynamic document tabs are a separate model
+  in `aid-mvvm-router`, in the `tabs` module.
+- `TabWorkspace<R>` is an ordered list of `DocumentTab<R>` values. Each
+  tab has a stable `TabId`, a title, a pinned flag, its own
+  `NavigationState<R>` (stack and modals), and outstanding effect IDs.
+- `TabWorkspace::empty()` starts with no tabs.
+  `TabWorkspace::with_pinned_home(tab_id, title, root)` creates an
+  optional pinned home tab that stays first and cannot be closed or
+  reordered.
+- Events: `Open` with `TabPlacement::End` or `TabPlacement::AfterActive`,
+  `Select`, `Close`, `CloseOthers`, `Reorder`, `SelectNext`,
+  `SelectPrevious`, `Navigate`, `OpenDeepLink`, `TrackEffect`,
+  `CompleteEffect`, and `Restore`.
+- A newly opened tab becomes active. Closing the active tab activates
+  the tab that moves into its index, otherwise the previous tab,
+  otherwise no tab. Closing a tab emits `TabWorkspaceEffect::Cancel`
+  for each outstanding effect tracked on that tab. `CloseOthers` keeps
+  the chosen tab and the pinned home tab.
+- `SelectNext` and `SelectPrevious` wrap around.
+- `Navigate` applies a `NavigationEvent` only to the active tab,
+  including `Back`.
+- `OpenDeepLink` uses `DeepLinkTabPolicy::FocusExisting` to focus an
+  existing tab whose active route matches, preferring the active tab,
+  or `DeepLinkTabPolicy::OpenNew` to always open a new tab.
+- `TabWorkspace::to_json` and `TabWorkspace::from_json` serialize and
+  restore the workspace. `from_json` validates the restored workspace.
+  `Restore` replaces the workspace with a validated workspace.
+- Because UniFFI and tsify cannot export generic types, bindings use
+  concrete `Serialized*` mirrors for `SerializedRoute`:
+  `SerializedTabWorkspace`, `SerializedTabWorkspaceEvent`,
+  `SerializedDocumentTab`, `SerializedNavigationState`, and
+  `SerializedTabWorkspaceTransition`.
+- Native UniFFI exports `reduce_serialized_tab_workspace`. WASM
+  exports `reduce_serialized_tab_workspace_json`, which takes and
+  returns JSON strings.
+- Golden coverage lives in
+  `crates/aid-mvvm-router/fixtures/golden/tab_workspace_sequence.json`
+  and is replayed by
+  `crates/aid-mvvm-router/tests/tab_workspace_golden.rs`.
+  `scripts/update-goldens.sh router` regenerates it.
+
 ## Coordinators, guards, and deep links
 
 The router crate `aid-mvvm-router` provides `CoordinatorTree<R>`. It
