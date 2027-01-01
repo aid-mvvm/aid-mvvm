@@ -277,8 +277,83 @@ jobs:
           path: ${{ runner.temp }}/android-aar/*.aar
           if-no-files-found: error
 
+  apple-xcframework:
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    if: (github.event_name == 'push' && github.ref_type == 'tag') || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@1.100.1
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim, x86_64-apple-ios, aarch64-apple-darwin, x86_64-apple-darwin
+
+      - name: Build XCFramework
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/xcframework"
+          mkdir -p -- "$dest"
+          bash samples/sample-client-core/scripts/package-xcframework.sh --out-dir "$dest"
+
+      - name: Verify XCFramework artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/xcframework"
+          crate_version="$(awk '/^\[package\]/{in_pkg=1; next} /^\[/{in_pkg=0} in_pkg && /^version[[:space:]]*=/{gsub(/"/, "", $3); print $3; exit}' "$GITHUB_WORKSPACE/samples/sample-client-core/Cargo.toml")"
+          xcframework_zip="$dest/sample-client-core-v${crate_version}.xcframework.zip"
+          checksum_file="$dest/sample-client-core-v${crate_version}.xcframework.checksum"
+          swift_zip="$dest/sample-client-core-v${crate_version}-swift.zip"
+          if [ ! -f "$xcframework_zip" ]; then
+            echo "missing XCFramework zip: $xcframework_zip" >&2
+            exit 1
+          fi
+          if [ ! -f "$checksum_file" ]; then
+            echo "missing checksum file: $checksum_file" >&2
+            exit 1
+          fi
+          cat "$checksum_file"
+          if command -v python3 >/dev/null 2>&1; then
+            zip_contents="$(python3 -c 'import sys, zipfile; print("\n".join(zipfile.ZipFile(sys.argv[1]).namelist()))' "$xcframework_zip")"
+          elif command -v unzip >/dev/null 2>&1; then
+            zip_contents="$(unzip -l "$xcframework_zip")"
+          else
+            echo "neither python3 nor unzip is available to list the XCFramework zip" >&2
+            exit 1
+          fi
+          printf '%s\n' "$zip_contents"
+          if ! printf '%s\n' "$zip_contents" | grep -q '^sample_client_core\.xcframework/'; then
+            echo "XCFramework zip does not contain sample_client_core.xcframework/" >&2
+            exit 1
+          fi
+          if [ ! -f "$swift_zip" ]; then
+            echo "missing Swift package zip: $swift_zip" >&2
+            exit 1
+          fi
+          if [ ! -f "$dest/Package.swift.snippet" ]; then
+            echo "missing Package.swift.snippet in $dest" >&2
+            exit 1
+          fi
+          bash samples/sample-client-core/scripts/check-xcframework.sh "$dest"
+
+      - name: Upload XCFramework artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: apple-xcframework
+          path: |
+            ${{ runner.temp }}/xcframework/*.xcframework.zip
+            ${{ runner.temp }}/xcframework/*-swift.zip
+          if-no-files-found: error
+
   publish:
-    needs: [build, wasm-package, android-package]
+    needs: [build, wasm-package, android-package, apple-xcframework]
     if: github.event_name == 'push' && github.ref_type == 'tag'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -303,20 +378,30 @@ jobs:
           name: android-aar
           path: ${{ runner.temp }}/android-aar
 
+      - name: Download XCFramework artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: apple-xcframework
+          path: ${{ runner.temp }}/apple-xcframework
+
       - name: Verify checksums
         shell: bash
         env:
           DOWNLOAD_DIR: ${{ runner.temp }}/source-release
           WASM_DIR: ${{ runner.temp }}/wasm-npm
           ANDROID_DIR: ${{ runner.temp }}/android-aar
+          APPLE_DIR: ${{ runner.temp }}/apple-xcframework
         run: |
           set -euo pipefail
           cd -- "$DOWNLOAD_DIR"
           cp -- "$WASM_DIR"/*.tgz .
           cp -- "$ANDROID_DIR"/*.aar .
+          cp -- "$APPLE_DIR"/*.xcframework.zip .
+          cp -- "$APPLE_DIR"/*-swift.zip .
           sha256sum aid-mvvm-*.tar.gz > SHA256SUMS
           sha256sum *.tgz >> SHA256SUMS
           sha256sum *.aar >> SHA256SUMS
+          sha256sum *.zip >> SHA256SUMS
           sha256sum -c SHA256SUMS
 
       - name: Create GitHub Release
@@ -333,4 +418,4 @@ jobs:
             echo "error: release $TAG already exists" >&2
             exit 1
           fi
-          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag -- ./*.tar.gz ./*.tgz ./*.aar ./SHA256SUMS
+          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag -- ./*.tar.gz ./*.tgz ./*.aar ./*.zip ./SHA256SUMS
