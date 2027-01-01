@@ -15,9 +15,12 @@ framework crates.
 - `src/bindings/wasm_facade.rs` — WASM/TypeScript facade (SampleApp).
 - `src/bin/generate_bindings.rs` — Swift/Kotlin binding generator CLI.
 - `scripts/build-wasm-bindings.sh` — WASM/TypeScript binding build.
+- `scripts/pack-wasm-npm.sh` — package the WASM/TypeScript bindings
+  as an npm tarball.
 - `scripts/check-wasm-types.sh` — strict TypeScript check of the
   generated declarations.
 - `tests/wasm/` — Node.js tests for the generated WASM bindings.
+- `tests/wasm-npm/` — Node.js test that installs the npm tarball.
 - `tests/wasm-types/` — TypeScript consumer file and pinned TypeScript
   compiler.
 
@@ -77,6 +80,50 @@ the `snippets/` directory. The generated JavaScript loads a helper
 from `snippets/` that rethrows exceptions from observer callbacks.
 Copying only some of these files produces an incomplete package. The
 build script fails if these expected files are missing.
+
+## Package WASM bindings as an npm tarball
+
+    samples/sample-client-core/scripts/pack-wasm-npm.sh \
+        [--out-dir DIR] [--target nodejs|bundler|web] [--bindings-dir DIR]
+
+Packages the WASM/TypeScript bindings as a versioned npm tarball with
+`npm pack`. The default output directory is
+`samples/sample-client-core/generated/npm` and the default target is
+`nodejs`. When `--bindings-dir` is omitted, the script builds the
+bindings itself. The tarball is named
+`sample-client-core-vX.Y.Z-wasm.tgz`, following the client-core
+standard name `<prefix>-client-core-vX.Y.Z-wasm.tgz`. `npm pack`
+first writes `sample-client-core-X.Y.Z.tgz`, and the script renames
+it.
+
+The npm package name is `sample-client-core`. Its `package.json`
+version matches the sample crate version in
+`samples/sample-client-core/Cargo.toml`. The tarball's `package/`
+directory contains `package.json` and the whole wasm-bindgen output:
+`sample_client_core.js`, `sample_client_core.d.ts`,
+`sample_client_core_bg.wasm`, `sample_client_core_bg.wasm.d.ts`, and
+the `snippets/` directory. The package description records the
+wasm-bindgen target it was built for. The default is `nodejs`, which
+produces CommonJS.
+
+Install the tarball with:
+
+    npm install ./sample-client-core-v0.1.0-wasm.tgz
+
+Then in CommonJS:
+
+    const { SampleApp } = require("sample-client-core");
+
+`tests/wasm-npm/install_tarball.test.cjs` installs the tarball into
+a temporary project and calls the sample. `scripts/verify.sh` runs
+it through `scripts/verify.d/sample-client-core.sh`. To run it
+directly, set `WASM_NPM_TARBALL` to the tarball path and run
+`node --test` on that file.
+
+The Source Release workflow builds and verifies this tarball on GitHub-hosted ubuntu-latest for
+pull requests, manual runs, and tag pushes. Pull requests and manual runs are dry runs. On a
+version tag push, the workflow attaches the tarball to the GitHub Release, and SHA256SUMS lists
+every release asset.
 
 ## WASM binding tests
 

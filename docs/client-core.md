@@ -526,12 +526,15 @@ release, as a GitHub Release in that same repository.
 The client-core links the framework crates and produces
 the app's single Rust library and its bindings. The
 framework itself still publishes only source releases;
-see [releasing](releasing.md) for that process. App
+see [releasing](releasing.md) for that process. This
+repository's releases also attach the sample client-core
+WASM tarball as the sample's packaging demonstration. App
 repositories and platform libraries consume these
 artifacts.
 
-This section defines the standard. The sample does not
-package release artifacts yet.
+This section defines the standard. The sample packages the
+WASM/TypeScript npm tarball with `scripts/pack-wasm-npm.sh`, while
+the sample does not package the XCFramework or the AAR yet.
 
 ### Apple artifact
 
@@ -574,6 +577,11 @@ wasm-bindgen output: JavaScript, TypeScript
 declarations, the `.wasm` file and its declarations,
 and the `snippets/` directory. The package should
 document which wasm-bindgen target it was built for.
+
+The sample produces `sample-client-core-vX.Y.Z-wasm.tgz`
+with `scripts/pack-wasm-npm.sh`, built for the `nodejs`
+wasm-bindgen target by default, and the package
+description records the target.
 
 Also attach `SHA256SUMS` with the checksum of every
 release asset.
@@ -638,6 +646,10 @@ the app's organization. Pull request CI can stay
 Linux-only. Manual `workflow_dispatch` runs are dry
 runs that do not publish. Only the job that publishes
 a tagged release needs write permission.
+
+The sample's WASM tarball is built and verified by the wasm-package job in
+.github/workflows/source-release.yml on GitHub-hosted ubuntu-latest, and attached to the
+GitHub Release on version tag pushes.
 
 ## Versioning and compatibility
 
@@ -859,8 +871,9 @@ The following are follow-ups, not implemented here:
 - Shared conformance fixtures and runners for WASM, Swift, and
   Kotlin bindings.
 - Sample build scripts to demonstrate packaging of a
-  client-core XCFramework and Swift package, Android AAR,
-  and WASM/TypeScript package. Each client-core
+  client-core XCFramework and Swift package and Android AAR.
+  The sample already demonstrates WASM/TypeScript package
+  packaging with `scripts/pack-wasm-npm.sh`. Each client-core
   repository implements its own release packaging.
 - Moving the sample to the per-feature layout, distinct ID
   types, and capability reporting.
