@@ -1,0 +1,144 @@
+name: Source Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (optional; derived from Cargo.toml when empty)"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run release unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B -m unittest discover -s scripts -p test_build_source_release.py -v
+
+      - name: Determine release tag
+        id: determine
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT_NAME" == "push" && "$REF_TYPE" == "tag" ]]; then
+            tag="$REF_NAME"
+          elif [[ "$EVENT_NAME" == "workflow_dispatch" && -n "$INPUT_TAG" ]]; then
+            tag="$INPUT_TAG"
+          else
+            tag="$(python3 -c 'import tomllib; print("v" + tomllib.load(open("Cargo.toml", "rb"))["workspace"]["package"]["version"])')"
+          fi
+          if [[ -z "$tag" ]]; then
+            echo "error: could not determine release tag" >&2
+            exit 1
+          fi
+          if [[ "$EVENT_NAME" == "pull_request" || "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            dry_run="true"
+          else
+            dry_run="false"
+          fi
+          {
+            echo "tag=$tag"
+            echo "dry_run=$dry_run"
+            echo "out_dir=$RUNNER_TEMP/source-release"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Build source release
+        shell: bash
+        env:
+          TAG: ${{ steps.determine.outputs.tag }}
+          OUT_DIR: ${{ steps.determine.outputs.out_dir }}
+          DRY_RUN: ${{ steps.determine.outputs.dry_run }}
+        run: |
+          set -euo pipefail
+          if [[ "$DRY_RUN" == "true" ]]; then
+            python3 scripts/build-source-release.py --tag "$TAG" --out-dir "$OUT_DIR" --dry-run
+          else
+            python3 scripts/build-source-release.py --tag "$TAG" --out-dir "$OUT_DIR"
+          fi
+
+      - name: Verify checksums and list archive
+        shell: bash
+        env:
+          OUT_DIR: ${{ steps.determine.outputs.out_dir }}
+        run: |
+          set -euo pipefail
+          cd "$OUT_DIR"
+          sha256sum -c SHA256SUMS
+          cat SHA256SUMS
+          tar -tzf ./*.tar.gz
+
+      - name: Upload source release artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-release
+          path: |
+            ${{ steps.determine.outputs.out_dir }}/*.tar.gz
+            ${{ steps.determine.outputs.out_dir }}/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download source release artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: source-release
+          path: ${{ runner.temp }}/source-release
+
+      - name: Verify checksums
+        shell: bash
+        env:
+          DOWNLOAD_DIR: ${{ runner.temp }}/source-release
+        run: |
+          set -euo pipefail
+          cd "$DOWNLOAD_DIR"
+          sha256sum -c SHA256SUMS
+
+      - name: Create GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          DOWNLOAD_DIR: ${{ runner.temp }}/source-release
+        run: |
+          set -euo pipefail
+          cd "$DOWNLOAD_DIR"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "error: release $TAG already exists" >&2
+            exit 1
+          fi
+          gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag ./*.tar.gz ./SHA256SUMS
