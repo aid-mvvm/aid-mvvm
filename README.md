@@ -251,6 +251,27 @@ release contains and how to cut one.
 
 We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started. Contributors using coding agents should also read [AGENTS.md](AGENTS.md).
 
+## Generators
+
+The `aid` CLI generates client-core crates and features
+non-interactively; all arguments are supplied on the command line:
+
+```sh
+cargo run -p aid-cli -- new-client-core --name <prefix> --dir <target-directory> [--framework-tag <tag>] [--framework-path <path>]
+cargo run -p aid-cli -- new-feature --name <feature_name> --dir <client-core-directory>
+```
+
+`new-client-core` creates a `<prefix>-client-core` crate. By
+default the framework dependency is pinned to `v0.1.1`; pass
+`--framework-path` to depend on a local framework checkout
+instead. `new-feature` adds a feature to an existing
+client-core directory.
+
+Generation is deterministic: the same inputs produce identical
+file contents in different directories. Generation refuses to
+overwrite existing files and leaves the target directory
+unchanged when it refuses.
+
 ## License
 
 [MIT License](LICENSE)
