@@ -47,6 +47,7 @@ impl ItemsReducer {
             active_detail_effect_id: None,
             navigation: project_navigation(&initial_navigation()),
             tabs: initial_tab_workspace(),
+            transition_gallery_requested: None,
         }
     }
 
@@ -513,6 +514,10 @@ impl Reducer for ItemsReducer {
                     TabWorkspaceEvent::SelectPrevious,
                 )?;
                 sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::OpenTransitionGallery => {
+                next.transition_gallery_requested = Some(true);
                 Ok(Transition::state_only(next))
             }
         }

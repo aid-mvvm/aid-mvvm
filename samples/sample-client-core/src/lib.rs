@@ -15,6 +15,13 @@ pub mod types;
 
 pub use config::SampleConfig;
 pub use engine::SampleClientCore;
+pub use features::gallery::{
+    GALLERY_HOME_TAB_ID, GalleryClientCore, GalleryDispatchOutcome, GalleryDocumentTab,
+    GalleryEffect, GalleryError, GalleryEvent, GalleryLastAction, GalleryModalEntry,
+    GalleryNavigationState, GalleryReducer, GalleryRoute, GallerySnapshot, GalleryState,
+    GalleryTabWorkspace, gallery_home_tab_id,
+    initial_tab_workspace as gallery_initial_tab_workspace,
+};
 pub use features::items::{
     HOME_TAB_ID, ItemDetail, ItemDetailStatus, ItemSummary, ItemsClientCore, ItemsDispatchOutcome,
     ItemsDocumentTab, ItemsEffect, ItemsError, ItemsEvent, ItemsListStatus, ItemsModalEntry,

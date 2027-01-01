@@ -158,6 +158,7 @@ fn state_with_detail_tab(
         active_detail_effect_id: None,
         navigation,
         tabs,
+        transition_gallery_requested: None,
     })
 }
 
