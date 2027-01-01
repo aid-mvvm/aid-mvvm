@@ -1077,6 +1077,8 @@ public struct AppDispatchOutcome: Equatable, Hashable {
      */
     public var queued: Bool
     public var laterErrors: [SampleError]
+    public var effectSchedules: [EffectMetadata]
+    public var priorityChanges: [EffectPriorityChange]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -1085,13 +1087,15 @@ public struct AppDispatchOutcome: Equatable, Hashable {
          * True when the core store queued this call because another dispatch was
          * in progress, for both same-thread re-entrant calls and cross-thread calls.
          * False when this call ran immediately or the outcome was ignored.
-         */queued: Bool, laterErrors: [SampleError]) {
+         */queued: Bool, laterErrors: [SampleError], effectSchedules: [EffectMetadata], priorityChanges: [EffectPriorityChange]) {
         self.snapshot = snapshot
         self.effects = effects
         self.cancelledEffects = cancelledEffects
         self.ignored = ignored
         self.queued = queued
         self.laterErrors = laterErrors
+        self.effectSchedules = effectSchedules
+        self.priorityChanges = priorityChanges
     }
 
     
@@ -1115,7 +1119,9 @@ public struct FfiConverterTypeAppDispatchOutcome: FfiConverterRustBuffer {
                 cancelledEffects: FfiConverterSequenceTypeCancelEffect.read(from: &buf), 
                 ignored: FfiConverterBool.read(from: &buf), 
                 queued: FfiConverterBool.read(from: &buf), 
-                laterErrors: FfiConverterSequenceTypeSampleError.read(from: &buf)
+                laterErrors: FfiConverterSequenceTypeSampleError.read(from: &buf), 
+                effectSchedules: FfiConverterSequenceTypeEffectMetadata.read(from: &buf), 
+                priorityChanges: FfiConverterSequenceTypeEffectPriorityChange.read(from: &buf)
         )
     }
 
@@ -1126,6 +1132,8 @@ public struct FfiConverterTypeAppDispatchOutcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.ignored, into: &buf)
         FfiConverterBool.write(value.queued, into: &buf)
         FfiConverterSequenceTypeSampleError.write(value.laterErrors, into: &buf)
+        FfiConverterSequenceTypeEffectMetadata.write(value.effectSchedules, into: &buf)
+        FfiConverterSequenceTypeEffectPriorityChange.write(value.priorityChanges, into: &buf)
     }
 }
 
@@ -1512,16 +1520,20 @@ public struct ItemsDispatchOutcome: Equatable, Hashable {
     public var ignored: Bool
     public var queued: Bool
     public var laterErrors: [ItemsError]
+    public var effectSchedules: [EffectMetadata]
+    public var priorityChanges: [EffectPriorityChange]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(snapshot: ItemsSnapshot, effects: [ItemsEffect], cancelledEffects: [CancelEffect], ignored: Bool, queued: Bool, laterErrors: [ItemsError]) {
+    public init(snapshot: ItemsSnapshot, effects: [ItemsEffect], cancelledEffects: [CancelEffect], ignored: Bool, queued: Bool, laterErrors: [ItemsError], effectSchedules: [EffectMetadata], priorityChanges: [EffectPriorityChange]) {
         self.snapshot = snapshot
         self.effects = effects
         self.cancelledEffects = cancelledEffects
         self.ignored = ignored
         self.queued = queued
         self.laterErrors = laterErrors
+        self.effectSchedules = effectSchedules
+        self.priorityChanges = priorityChanges
     }
 
     
@@ -1545,7 +1557,9 @@ public struct FfiConverterTypeItemsDispatchOutcome: FfiConverterRustBuffer {
                 cancelledEffects: FfiConverterSequenceTypeCancelEffect.read(from: &buf), 
                 ignored: FfiConverterBool.read(from: &buf), 
                 queued: FfiConverterBool.read(from: &buf), 
-                laterErrors: FfiConverterSequenceTypeItemsError.read(from: &buf)
+                laterErrors: FfiConverterSequenceTypeItemsError.read(from: &buf), 
+                effectSchedules: FfiConverterSequenceTypeEffectMetadata.read(from: &buf), 
+                priorityChanges: FfiConverterSequenceTypeEffectPriorityChange.read(from: &buf)
         )
     }
 
@@ -1556,6 +1570,8 @@ public struct FfiConverterTypeItemsDispatchOutcome: FfiConverterRustBuffer {
         FfiConverterBool.write(value.ignored, into: &buf)
         FfiConverterBool.write(value.queued, into: &buf)
         FfiConverterSequenceTypeItemsError.write(value.laterErrors, into: &buf)
+        FfiConverterSequenceTypeEffectMetadata.write(value.effectSchedules, into: &buf)
+        FfiConverterSequenceTypeEffectPriorityChange.write(value.priorityChanges, into: &buf)
     }
 }
 
@@ -3774,6 +3790,81 @@ fileprivate struct FfiConverterSequenceTypeEffectId: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeEffectMetadata: FfiConverterRustBuffer {
+    typealias SwiftType = [EffectMetadata]
+
+    public static func write(_ value: [EffectMetadata], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEffectMetadata.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EffectMetadata] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EffectMetadata]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEffectMetadata.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeEffectPriorityChange: FfiConverterRustBuffer {
+    typealias SwiftType = [EffectPriorityChange]
+
+    public static func write(_ value: [EffectPriorityChange], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeEffectPriorityChange.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [EffectPriorityChange] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [EffectPriorityChange]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeEffectPriorityChange.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSerializedRoute: FfiConverterRustBuffer {
+    typealias SwiftType = [SerializedRoute]
+
+    public static func write(_ value: [SerializedRoute], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSerializedRoute.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SerializedRoute] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SerializedRoute]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSerializedRoute.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeAppModalEntry: FfiConverterRustBuffer {
     typealias SwiftType = [AppModalEntry]
 
@@ -4045,6 +4136,14 @@ fileprivate struct FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer {
         return seq
     }
 }
+public func reconstructedStackRoutes(stack: SerializedReconstructedStack) -> [SerializedRoute]  {
+    return try!  FfiConverterSequenceTypeSerializedRoute.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_func_reconstructed_stack_routes(
+        FfiConverterTypeSerializedReconstructedStack_lower(stack),uniffiCallStatus
+    )
+})
+}
 public func resolveNavigationTransitionReducedMotion(resolved: ResolvedNavigationTransition, reducedMotion: Bool)throws  -> ResolvedNavigationTransition  {
     return try  FfiConverterTypeResolvedNavigationTransition_lift(try rustCallWithError(FfiConverterTypeSampleError_lift) {
         uniffiCallStatus in
@@ -4069,6 +4168,9 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_sample_client_core_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
+    }
+    if (uniffi_sample_client_core_checksum_func_reconstructed_stack_routes() != 15573) {
+        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() != 2581) {
         return InitializationResult.apiChecksumMismatch

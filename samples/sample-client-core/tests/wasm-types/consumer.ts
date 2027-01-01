@@ -44,24 +44,16 @@ export type ItemsAddObserverParameterIsSnapshotCallback = Expect<
 export type ItemsQueuedIsBoolean = Expect<Equal<ItemsDispatchOutcome["queued"], boolean>>;
 
 export type AppDispatchOutcomeHasEffectSchedules = Expect<
-  AppDispatchOutcome extends { effect_schedules: readonly EffectMetadata[] | undefined }
-    ? true
-    : false
+  Equal<AppDispatchOutcome["effect_schedules"], EffectMetadata[] | undefined>
 >;
 export type AppDispatchOutcomeHasPriorityChanges = Expect<
-  AppDispatchOutcome extends { priority_changes: readonly EffectPriorityChange[] | undefined }
-    ? true
-    : false
+  Equal<AppDispatchOutcome["priority_changes"], EffectPriorityChange[] | undefined>
 >;
 export type ItemsDispatchOutcomeHasEffectSchedules = Expect<
-  ItemsDispatchOutcome extends { effect_schedules: readonly EffectMetadata[] | undefined }
-    ? true
-    : false
+  Equal<ItemsDispatchOutcome["effect_schedules"], EffectMetadata[] | undefined>
 >;
 export type ItemsDispatchOutcomeHasPriorityChanges = Expect<
-  ItemsDispatchOutcome extends { priority_changes: readonly EffectPriorityChange[] | undefined }
-    ? true
-    : false
+  Equal<ItemsDispatchOutcome["priority_changes"], EffectPriorityChange[] | undefined>
 >;
 export type SerializedReconstructedStackHasScreenIds = Expect<
   SerializedReconstructedStack extends { entries: readonly { screen_id: ScreenId }[] }

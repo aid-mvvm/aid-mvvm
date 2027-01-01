@@ -316,6 +316,19 @@ if (Symbol.dispose) SampleApp.prototype[Symbol.dispose] = SampleApp.prototype.fr
 exports.SampleApp = SampleApp;
 
 /**
+ * @param {SerializedReconstructedStack} stack
+ * @returns {any}
+ */
+function reconstructedStackRoutes(stack) {
+    const ret = wasm.reconstructedStackRoutes(stack);
+    if (ret[2]) {
+        throw takeFromExternrefTable0(ret[1]);
+    }
+    return takeFromExternrefTable0(ret[0]);
+}
+exports.reconstructedStackRoutes = reconstructedStackRoutes;
+
+/**
  * @param {string} state_json
  * @param {string} command_json
  * @param {string} defaults_json
