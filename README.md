@@ -249,7 +249,7 @@ release contains and how to cut one.
 
 ## Contributing
 
-We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started.
+We welcome contributions! Please see our [Contributing Guide](docs/CONTRIBUTING.md) for details on how to get started. Contributors using coding agents should also read [AGENTS.md](AGENTS.md).
 
 ## Generators
 
