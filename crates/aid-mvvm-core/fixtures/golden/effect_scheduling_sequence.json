@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "name": "effect_scheduling_sequence",
+  "description": "Priority ordering, cancellation, promotion, and stale cancelled results.",
+  "initial_state": {
+    "items": [],
+    "last_query": null,
+    "last_error": null
+  },
+  "initial_navigation": {
+    "last_query": null,
+    "stack_depth": 1
+  },
+  "steps": [
+    {
+      "label": "batch load",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "batch_load",
+          "specs": [
+            {
+              "effect_id": "eff-bg",
+              "query": "bg",
+              "priority": {
+                "kind": "background"
+              },
+              "screen_id": "screen-1",
+              "prerequisite_effect_ids": [
+                "eff-high"
+              ]
+            },
+            {
+              "effect_id": "eff-normal",
+              "query": "normal",
+              "priority": {
+                "kind": "normal"
+              },
+              "screen_id": "screen-1",
+              "prerequisite_effect_ids": [
+                "eff-high"
+              ]
+            },
+            {
+              "effect_id": "eff-high",
+              "query": "high",
+              "priority": {
+                "kind": "high"
+              },
+              "screen_id": "screen-1"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-high"
+            },
+            "query": "high",
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "high"
+              }
+            }
+          },
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-normal"
+            },
+            "query": "normal",
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "normal"
+              },
+              "prerequisite_effect_ids": [
+                {
+                  "value": "eff-high"
+                }
+              ]
+            }
+          },
+          {
+            "kind": "fetch_items",
+            "effect_id": {
+              "value": "eff-bg"
+            },
+            "query": "bg",
+            "schedule": {
+              "screen_id": {
+                "value": "screen-1"
+              },
+              "priority": {
+                "kind": "background"
+              },
+              "prerequisite_effect_ids": [
+                {
+                  "value": "eff-high"
+                }
+              ]
+            }
+          }
+        ],
+        "effect_schedules": [
+          {
+            "effect_id": {
+              "value": "eff-high"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "high"
+            }
+          },
+          {
+            "effect_id": {
+              "value": "eff-normal"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "normal"
+            },
+            "prerequisite_effect_ids": [
+              {
+                "value": "eff-high"
+              }
+            ]
+          },
+          {
+            "effect_id": {
+              "value": "eff-bg"
+            },
+            "screen_id": {
+              "value": "screen-1"
+            },
+            "priority": {
+              "kind": "background"
+            },
+            "prerequisite_effect_ids": [
+              {
+                "value": "eff-high"
+              }
+            ]
+          }
+        ],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "promote normal",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "promote_effect",
+          "effect_id": "eff-normal",
+          "priority": {
+            "kind": "high"
+          },
+          "clear_prerequisites": true
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [],
+        "priority_changes": [
+          {
+            "effect_id": {
+              "value": "eff-normal"
+            },
+            "priority": {
+              "kind": "high"
+            },
+            "clear_prerequisites": true
+          }
+        ],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "cancel background",
+      "input": {
+        "kind": "event",
+        "event": {
+          "kind": "cancel_effect",
+          "effect_id": "eff-bg"
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [],
+        "cancelled_effects": [
+          {
+            "effect_id": {
+              "value": "eff-bg"
+            }
+          }
+        ],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "high succeeds",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-high"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "a",
+            "b"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [
+            "a",
+            "b"
+          ],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": false
+      }
+    },
+    {
+      "label": "late background result",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-bg"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "late"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [
+            "a",
+            "b"
+          ],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": true
+      }
+    },
+    {
+      "label": "duplicate high result",
+      "input": {
+        "kind": "effect_result",
+        "effect_id": {
+          "value": "eff-high"
+        },
+        "event": {
+          "kind": "load_succeeded",
+          "items": [
+            "duplicate"
+          ]
+        }
+      },
+      "expected": {
+        "state": {
+          "items": [
+            "a",
+            "b"
+          ],
+          "last_query": "high",
+          "last_error": null
+        },
+        "effects": [],
+        "navigation": {
+          "last_query": "high",
+          "stack_depth": 1
+        },
+        "ignored": true
+      }
+    }
+  ]
+}
