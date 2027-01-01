@@ -158,6 +158,32 @@ for fixture in "${fixtures[@]}"; do
   count=$((count + 1))
 done
 
+# Transition conformance through Swift (swiftc is present, otherwise we skipped above).
+TRANSITION_FIXTURE="$REPO_ROOT/crates/aid-mvvm-router/fixtures/transitions/navigation_transitions.json"
+if [ ! -f "$TRANSITION_FIXTURE" ]; then
+  echo "error: transition fixture not found: $TRANSITION_FIXTURE" >&2
+  exit 1
+fi
+TRANSITION_MODS_DIR="$WORK_DIR/transition-mods"
+mkdir -p "$TRANSITION_MODS_DIR"
+cp "${swift_files[@]}" "$TRANSITION_MODS_DIR/"
+if [ "${#header_files[@]}" -gt 0 ]; then
+  cp "${header_files[@]}" "$TRANSITION_MODS_DIR/"
+fi
+: > "$TRANSITION_MODS_DIR/module.modulemap"
+for modulemap in "${modulemap_files[@]}"; do
+  cat "$modulemap" >> "$TRANSITION_MODS_DIR/module.modulemap"
+  printf '\n' >> "$TRANSITION_MODS_DIR/module.modulemap"
+done
+cp "$CRATE_DIR/scripts/replay_transition_swift.swift" "$TRANSITION_MODS_DIR/main.swift"
+if [ -n "${SWIFT_TARGET:-}" ]; then
+  swiftc -target "$SWIFT_TARGET" -I "$TRANSITION_MODS_DIR" -L "$LIB_DIR" -lsample_client_core "$TRANSITION_MODS_DIR"/*.swift -o "$WORK_DIR/replay_transition_swift"
+else
+  swiftc -I "$TRANSITION_MODS_DIR" -L "$LIB_DIR" -lsample_client_core "$TRANSITION_MODS_DIR"/*.swift -o "$WORK_DIR/replay_transition_swift"
+fi
+"$WORK_DIR/replay_transition_swift" "$TRANSITION_FIXTURE"
+
 ls -l "$LIB" "$WORK_DIR/replay_swift"
 
 echo "ok: Swift conformance matches native Rust for $count fixture(s)"
+echo "ok: Swift transition conformance replay passed"

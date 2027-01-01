@@ -74,6 +74,15 @@ update command, records the reducer errors returned for an empty
 item identifier and an unsupported deep link, and is replayed by
 both the native and WASM runners.
 
+## Transition fixture
+
+The shared transition conformance fixture lives at
+`crates/aid-mvvm-router/fixtures/transitions/navigation_transitions.json`.
+It uses `schema_version: 1` and `fixture_version: 1`. Platform
+repositories copy that fixture and record the source commit they
+copied. It is replayed through Rust, Python UniFFI, Swift, Kotlin,
+and WASM.
+
 ## Demo tour
 
 The shared demo tour for platform repositories is documented in

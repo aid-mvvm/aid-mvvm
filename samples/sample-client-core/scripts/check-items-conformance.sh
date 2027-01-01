@@ -8,6 +8,8 @@ GENERATED_DIR="$1"
 WASM_DIR="$2"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CRATE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+REPO_ROOT="$(cd "$CRATE_DIR/../.." && pwd)"
+TRANSITION_FIXTURE="$REPO_ROOT/crates/aid-mvvm-router/fixtures/transitions/navigation_transitions.json"
 # Native runner (builds the replay_items_fixtures binary; never rewrites fixtures).
 cargo run --manifest-path "$CRATE_DIR/Cargo.toml" --bin replay_items_fixtures --locked -- "$CRATE_DIR/fixtures/items"
 # WASM runner against the same fixtures.
@@ -15,6 +17,11 @@ node "$SCRIPT_DIR/replay_items_wasm.cjs" --bindings-dir "$WASM_DIR" "$CRATE_DIR/
 # Demo tour fixture with both runners.
 cargo run --manifest-path "$CRATE_DIR/Cargo.toml" --bin replay_items_fixtures --locked -- "$CRATE_DIR/fixtures/demo"
 node "$SCRIPT_DIR/replay_items_wasm.cjs" --bindings-dir "$WASM_DIR" "$CRATE_DIR/fixtures/demo"
+
+# Transition conformance: native Rust test, Python UniFFI bindings, and WASM bindings.
+cargo test -p aid-mvvm-router --test transition_conformance --locked
+python3 "$SCRIPT_DIR/replay_transition_python.py" --bindings-dir "$GENERATED_DIR" "$TRANSITION_FIXTURE"
+node "$SCRIPT_DIR/replay_transition_wasm.cjs" --bindings-dir "$WASM_DIR" "$TRANSITION_FIXTURE"
 
 # Prove both runners compare recorded errors: remove the expected error
 # from the first rejected step of a temporary copy only, and require both
@@ -51,3 +58,4 @@ grep -q "step $MUTATED_STEP" "$TMP_DIR/native.log" || { echo "error: native runn
 grep -qF 'differs in fields ["error"]' "$TMP_DIR/native.log" || { echo "error: native runner did not report exactly the error field differing: $(cat "$TMP_DIR/native.log")" >&2; exit 1; }
 echo "ok: both runners rejected the fixture with a changed error"
 echo "ok: items conformance matches for native Rust and WASM bindings"
+echo "ok: transition conformance matches for native Rust, Python UniFFI, and WASM bindings"

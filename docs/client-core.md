@@ -968,6 +968,8 @@ is deterministic: the same inputs produce identical file contents
 in different directories. Generation refuses to overwrite existing
 files and leaves the target directory unchanged when it refuses.
 
+Navigation transitions are documented in [transitions.md](transitions.md).
+
 ## Follow-up framework work
 
 The following are follow-ups, not implemented here:

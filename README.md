@@ -235,6 +235,8 @@ Pass `core` or `router` to regenerate only that crate's fixtures, for example `s
 
 [`docs/conformance-fixtures.md`](docs/conformance-fixtures.md) documents the shared schema version 1 fixture format and how native, Python, WASM, iOS, and Android runners replay the same fixtures without rewriting them.
 
+Navigation transition defaults, platform mappings, and the shared transition fixture are documented in [docs/transitions.md](docs/transitions.md).
+
 ## Client-core standard
 
 [`docs/client-core.md`](docs/client-core.md) describes how an app creates its own

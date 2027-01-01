@@ -14,6 +14,7 @@ pub mod state;
 pub mod tab_transitions;
 pub mod tabs;
 pub mod transition;
+pub mod transition_fixture;
 pub mod transition_resolve;
 
 pub use coordinator::{
@@ -53,6 +54,9 @@ pub use transition::{
     NavigationTransitionKind, REDUCED_MOTION_MAX_DURATION_MS, ResolvedNavigationTransition,
     SlideDirection, TransitionDirection, TransitionEasing, TransitionTiming,
     resolve_reduced_motion, resolve_transition_for_reduced_motion,
+};
+pub use transition_fixture::{
+    replay_transition_conformance_json, transition_conformance_fixture_json,
 };
 pub use transition_resolve::{
     NavigationReduction, built_in_default_transition, reduce_navigation_command,
