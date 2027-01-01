@@ -139,6 +139,14 @@ impl ItemsApp {
         self.core.navigation_state()
     }
 
+    pub fn save_tabs(&self) -> Result<String, ItemsError> {
+        self.core.save_tabs()
+    }
+
+    pub fn restore_tabs(&self, json: String) -> Result<ItemsDispatchOutcome, ItemsError> {
+        self.core.dispatch(ItemsEvent::RestoreTabs { json })
+    }
+
     pub fn active_effect_ids(&self) -> Vec<EffectId> {
         self.core.active_effect_ids()
     }

@@ -25,4 +25,5 @@ pub enum ItemsEvent {
     ReorderTab { tab_id: TabId, to_index: u32 },
     SelectNextTab,
     SelectPreviousTab,
+    RestoreTabs { json: String },
 }
