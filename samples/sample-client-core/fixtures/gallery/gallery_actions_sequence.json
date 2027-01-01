@@ -1,0 +1,4589 @@
+{
+  "initial_state": {
+    "custom_registered": null,
+    "last_action": null,
+    "navigation": {
+      "active_stack": [
+        {
+          "kind": "menu"
+        }
+      ],
+      "current_route": {
+        "kind": "menu"
+      },
+      "last_transition": null,
+      "modals": [],
+      "serialized_current": {
+        "params": [],
+        "path": "/gallery"
+      }
+    },
+    "open": false,
+    "tabs": {
+      "active_tab": {
+        "value": "gallery:menu"
+      },
+      "last_transition": null,
+      "tabs": [
+        {
+          "id": {
+            "value": "gallery:menu"
+          },
+          "navigation": {
+            "active_stack": [
+              {
+                "kind": "menu"
+              }
+            ],
+            "current_route": {
+              "kind": "menu"
+            },
+            "last_transition": null,
+            "modals": [],
+            "serialized_current": {
+              "params": [],
+              "path": "/gallery"
+            }
+          },
+          "outstanding_effects": [],
+          "pinned": true,
+          "title": "Gallery"
+        }
+      ]
+    }
+  },
+  "name": "gallery_actions_sequence",
+  "schema_version": 1,
+  "steps": [
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "open_gallery"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": null,
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": true,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": null,
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "open_gallery"
+      },
+      "label": "open_gallery"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "close_gallery"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": null,
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": null,
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "close_gallery"
+      },
+      "label": "close_gallery"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "push"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "id": "detail-1",
+              "kind": "detail"
+            }
+          ],
+          "current_route": {
+            "id": "detail-1",
+            "kind": "detail"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 1,
+            "transition": {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "id",
+                "value": "detail-1"
+              }
+            ],
+            "path": "/gallery/detail"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 1,
+            "transition": {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "push",
+        "route": {
+          "id": "detail-1",
+          "kind": "detail"
+        }
+      },
+      "label": "push_detail"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "pop"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop"
+            },
+            "modal_presentation": null,
+            "sequence_id": 2,
+            "transition": {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop"
+            },
+            "modal_presentation": null,
+            "sequence_id": 2,
+            "transition": {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "pop"
+      },
+      "label": "pop"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "push"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "fade_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "fade_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 3,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/fade"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 3,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "push",
+        "route": {
+          "kind": "fade_demo"
+        }
+      },
+      "label": "push_fade_demo"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "back"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop"
+            },
+            "modal_presentation": null,
+            "sequence_id": 4,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop"
+            },
+            "modal_presentation": null,
+            "sequence_id": 4,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "back"
+      },
+      "label": "back"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "push"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "fade_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "fade_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 5,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/fade"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 5,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "push",
+        "route": {
+          "kind": "fade_demo"
+        }
+      },
+      "label": "push_fade_demo_again"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "push"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 6,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 6,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "push",
+        "route": {
+          "kind": "scale_demo"
+        }
+      },
+      "label": "push_scale_demo"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "pop_to_root"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop_to_root"
+            },
+            "modal_presentation": null,
+            "sequence_id": 7,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "pop_to_root"
+            },
+            "modal_presentation": null,
+            "sequence_id": 7,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "pop_to_root"
+      },
+      "label": "pop_to_root"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "slide_leading"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            }
+          ],
+          "current_route": {
+            "direction": {
+              "kind": "leading"
+            },
+            "kind": "slide_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 8,
+            "transition": {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "direction",
+                "value": "leading"
+              }
+            ],
+            "path": "/gallery/slide"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 8,
+            "transition": {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "slide_leading"
+      },
+      "label": "slide_leading"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "slide_trailing"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            }
+          ],
+          "current_route": {
+            "direction": {
+              "kind": "trailing"
+            },
+            "kind": "slide_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 9,
+            "transition": {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "direction",
+                "value": "trailing"
+              }
+            ],
+            "path": "/gallery/slide"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 9,
+            "transition": {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "slide_trailing"
+      },
+      "label": "slide_trailing"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "slide_up"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            }
+          ],
+          "current_route": {
+            "direction": {
+              "kind": "up"
+            },
+            "kind": "slide_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 10,
+            "transition": {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "direction",
+                "value": "up"
+              }
+            ],
+            "path": "/gallery/slide"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 10,
+            "transition": {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "slide_up"
+      },
+      "label": "slide_up"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "slide_down"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            }
+          ],
+          "current_route": {
+            "direction": {
+              "kind": "down"
+            },
+            "kind": "slide_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 11,
+            "transition": {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "direction",
+                "value": "down"
+              }
+            ],
+            "path": "/gallery/slide"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 11,
+            "transition": {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "slide_down"
+      },
+      "label": "slide_down"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "fade"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "fade_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 12,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/fade"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 12,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "fade"
+      },
+      "label": "fade"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "scale"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 13,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 13,
+            "transition": {
+              "kind": "scale",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "scale"
+      },
+      "label": "scale"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "sheet"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "sheet_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "detents": [
+                {
+                  "kind": "medium"
+                },
+                {
+                  "kind": "large"
+                }
+              ],
+              "interactive_dismiss": true,
+              "kind": "configured_sheet"
+            },
+            "sequence_id": 14,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [
+            {
+              "presentation": {
+                "detents": [
+                  {
+                    "kind": "medium"
+                  },
+                  {
+                    "kind": "large"
+                  }
+                ],
+                "interactive_dismiss": true,
+                "kind": "configured_sheet"
+              },
+              "stack": [
+                {
+                  "kind": "sheet_demo"
+                }
+              ]
+            }
+          ],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/sheet"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "detents": [
+                {
+                  "kind": "medium"
+                },
+                {
+                  "kind": "large"
+                }
+              ],
+              "interactive_dismiss": true,
+              "kind": "configured_sheet"
+            },
+            "sequence_id": 14,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "sheet"
+      },
+      "label": "sheet"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "full_screen"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "full_screen_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "kind": "full_screen"
+            },
+            "sequence_id": 15,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [
+            {
+              "presentation": {
+                "detents": [
+                  {
+                    "kind": "medium"
+                  },
+                  {
+                    "kind": "large"
+                  }
+                ],
+                "interactive_dismiss": true,
+                "kind": "configured_sheet"
+              },
+              "stack": [
+                {
+                  "kind": "sheet_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "kind": "full_screen"
+              },
+              "stack": [
+                {
+                  "kind": "full_screen_demo"
+                }
+              ]
+            }
+          ],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/full-screen"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "kind": "full_screen"
+            },
+            "sequence_id": 15,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "full_screen"
+      },
+      "label": "full_screen"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "popover"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "popover_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "adaptive_fallback": {
+                "kind": "sheet"
+              },
+              "anchor_key": "gallery-anchor",
+              "kind": "popover"
+            },
+            "sequence_id": 16,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [
+            {
+              "presentation": {
+                "detents": [
+                  {
+                    "kind": "medium"
+                  },
+                  {
+                    "kind": "large"
+                  }
+                ],
+                "interactive_dismiss": true,
+                "kind": "configured_sheet"
+              },
+              "stack": [
+                {
+                  "kind": "sheet_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "kind": "full_screen"
+              },
+              "stack": [
+                {
+                  "kind": "full_screen_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "adaptive_fallback": {
+                  "kind": "sheet"
+                },
+                "anchor_key": "gallery-anchor",
+                "kind": "popover"
+              },
+              "stack": [
+                {
+                  "kind": "popover_demo"
+                }
+              ]
+            }
+          ],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/popover"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "adaptive_fallback": {
+                "kind": "sheet"
+              },
+              "anchor_key": "gallery-anchor",
+              "kind": "popover"
+            },
+            "sequence_id": 16,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "popover"
+      },
+      "label": "popover"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "alert"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "alert_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "kind": "alert"
+            },
+            "sequence_id": 17,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [
+            {
+              "presentation": {
+                "detents": [
+                  {
+                    "kind": "medium"
+                  },
+                  {
+                    "kind": "large"
+                  }
+                ],
+                "interactive_dismiss": true,
+                "kind": "configured_sheet"
+              },
+              "stack": [
+                {
+                  "kind": "sheet_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "kind": "full_screen"
+              },
+              "stack": [
+                {
+                  "kind": "full_screen_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "adaptive_fallback": {
+                  "kind": "sheet"
+                },
+                "anchor_key": "gallery-anchor",
+                "kind": "popover"
+              },
+              "stack": [
+                {
+                  "kind": "popover_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "kind": "alert"
+              },
+              "stack": [
+                {
+                  "kind": "alert_demo"
+                }
+              ]
+            }
+          ],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/alert"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "present_modal"
+            },
+            "modal_presentation": {
+              "kind": "alert"
+            },
+            "sequence_id": 17,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "alert"
+      },
+      "label": "alert"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "dismiss_modal"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "popover_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "dismiss_modal"
+            },
+            "modal_presentation": {
+              "kind": "alert"
+            },
+            "sequence_id": 18,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [
+            {
+              "presentation": {
+                "detents": [
+                  {
+                    "kind": "medium"
+                  },
+                  {
+                    "kind": "large"
+                  }
+                ],
+                "interactive_dismiss": true,
+                "kind": "configured_sheet"
+              },
+              "stack": [
+                {
+                  "kind": "sheet_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "kind": "full_screen"
+              },
+              "stack": [
+                {
+                  "kind": "full_screen_demo"
+                }
+              ]
+            },
+            {
+              "presentation": {
+                "adaptive_fallback": {
+                  "kind": "sheet"
+                },
+                "anchor_key": "gallery-anchor",
+                "kind": "popover"
+              },
+              "stack": [
+                {
+                  "kind": "popover_demo"
+                }
+              ]
+            }
+          ],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/popover"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "dismiss_modal"
+            },
+            "modal_presentation": {
+              "kind": "alert"
+            },
+            "sequence_id": 18,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "dismiss_modal"
+      },
+      "label": "dismiss_modal"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "dismiss_all_modals"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "dismiss_all_modals"
+            },
+            "modal_presentation": {
+              "adaptive_fallback": {
+                "kind": "sheet"
+              },
+              "anchor_key": "gallery-anchor",
+              "kind": "popover"
+            },
+            "sequence_id": 19,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "dismiss_all_modals"
+            },
+            "modal_presentation": {
+              "adaptive_fallback": {
+                "kind": "sheet"
+              },
+              "anchor_key": "gallery-anchor",
+              "kind": "popover"
+            },
+            "sequence_id": 19,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "dismiss_all_modals"
+      },
+      "label": "dismiss_all_modals"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "open_document_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "modal_presentation": null,
+            "sequence_id": 20,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:1"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "modal_presentation": null,
+            "sequence_id": 20,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:1"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 20,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "open_document_tab"
+      },
+      "label": "open_document_tab_1"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "open_document_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "modal_presentation": null,
+            "sequence_id": 21,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "document_tab_open"
+            },
+            "modal_presentation": null,
+            "sequence_id": 21,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": null,
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:1"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 20,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 21,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "open_document_tab"
+      },
+      "label": "open_document_tab_2"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "switch_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "modal_presentation": null,
+            "sequence_id": 22,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "modal_presentation": null,
+            "sequence_id": 22,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:1"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 20,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 21,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "switch_tab",
+        "tab_id": {
+          "value": "gallery:menu"
+        }
+      },
+      "label": "switch_tab_home"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "select_document_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "modal_presentation": null,
+            "sequence_id": 23,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:1"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_select"
+            },
+            "modal_presentation": null,
+            "sequence_id": 23,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:1"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 23,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 21,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "select_document_tab",
+        "tab_id": {
+          "value": "gallery:doc:1"
+        }
+      },
+      "label": "select_document_tab_1"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "reorder_document_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_reorder"
+            },
+            "modal_presentation": null,
+            "sequence_id": 24,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:1"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "document_tab_reorder"
+            },
+            "modal_presentation": null,
+            "sequence_id": 24,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "forward"
+                },
+                "kind": {
+                  "kind": "document_tab_open"
+                },
+                "modal_presentation": null,
+                "sequence_id": 21,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:1"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_reorder"
+                },
+                "modal_presentation": null,
+                "sequence_id": 24,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "reorder_document_tab",
+        "tab_id": {
+          "value": "gallery:doc:2"
+        },
+        "to_index": 1
+      },
+      "label": "reorder_document_tab_2_to_1"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "close_document_tab"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "scale_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "scale_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "document_tab_close"
+            },
+            "modal_presentation": null,
+            "sequence_id": 25,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/scale"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "reverse"
+            },
+            "kind": {
+              "kind": "document_tab_close"
+            },
+            "modal_presentation": null,
+            "sequence_id": 25,
+            "transition": {
+              "kind": "platform_default"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "close_document_tab",
+        "tab_id": {
+          "value": "gallery:doc:1"
+        }
+      },
+      "label": "close_document_tab_1"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "replace"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "direction": {
+                "kind": "leading"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "trailing"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "up"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "direction": {
+                "kind": "down"
+              },
+              "kind": "slide_demo"
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "kind": "tabs_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "tabs_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "replace"
+            },
+            "modal_presentation": null,
+            "sequence_id": 26,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/tabs"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "replace"
+            },
+            "modal_presentation": null,
+            "sequence_id": 26,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "replace",
+        "route": {
+          "kind": "tabs_demo"
+        }
+      },
+      "label": "replace_tabs_demo"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "reset"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "reset"
+            },
+            "modal_presentation": null,
+            "sequence_id": 27,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "reset"
+            },
+            "modal_presentation": null,
+            "sequence_id": 27,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "reset",
+        "root": {
+          "kind": "menu"
+        }
+      },
+      "label": "reset_menu"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "zoom_with_source"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "zoom_demo",
+              "with_source": true
+            }
+          ],
+          "current_route": {
+            "kind": "zoom_demo",
+            "with_source": true
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 28,
+            "transition": {
+              "element_key": "hero",
+              "kind": "zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "with_source",
+                "value": "true"
+              }
+            ],
+            "path": "/gallery/zoom"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 28,
+            "transition": {
+              "element_key": "hero",
+              "kind": "zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "zoom_with_source"
+      },
+      "label": "zoom_with_source"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "zoom_without_source"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "zoom_demo",
+              "with_source": true
+            },
+            {
+              "kind": "zoom_demo",
+              "with_source": false
+            }
+          ],
+          "current_route": {
+            "kind": "zoom_demo",
+            "with_source": false
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 29,
+            "transition": {
+              "element_key": "missing-hero",
+              "kind": "zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "with_source",
+                "value": "false"
+              }
+            ],
+            "path": "/gallery/zoom"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 29,
+            "transition": {
+              "element_key": "missing-hero",
+              "kind": "zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "zoom_without_source"
+      },
+      "label": "zoom_without_source"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "deep_link"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "id": "deep-1",
+              "kind": "detail"
+            }
+          ],
+          "current_route": {
+            "id": "deep-1",
+            "kind": "detail"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "deep_link"
+            },
+            "modal_presentation": null,
+            "sequence_id": 30,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "id",
+                "value": "deep-1"
+              }
+            ],
+            "path": "/gallery/detail"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "deep_link"
+            },
+            "modal_presentation": null,
+            "sequence_id": 30,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "deep_link",
+        "url": "/gallery/detail?id=deep-1"
+      },
+      "label": "deep_link_detail"
+    },
+    {
+      "expected": {
+        "custom_registered": null,
+        "last_action": {
+          "kind": "restore"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "restore"
+            },
+            "modal_presentation": null,
+            "sequence_id": 31,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "restore"
+            },
+            "modal_presentation": null,
+            "sequence_id": 31,
+            "transition": {
+              "kind": "none"
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "json": "{\"active_stack\":[{\"kind\":\"menu\"}],\"modals\":[],\"current_route\":{\"kind\":\"menu\"},\"serialized_current\":{\"path\":\"/gallery\",\"params\":[]},\"last_transition\":null}",
+        "kind": "restore"
+      },
+      "label": "restore_initial_navigation"
+    },
+    {
+      "expected": {
+        "custom_registered": true,
+        "last_action": {
+          "kind": "custom_registered"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "custom_demo",
+              "registered": true
+            }
+          ],
+          "current_route": {
+            "kind": "custom_demo",
+            "registered": true
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 32,
+            "transition": {
+              "fallback": {
+                "kind": "fade"
+              },
+              "kind": "custom",
+              "name": "hero_zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "registered",
+                "value": "true"
+              }
+            ],
+            "path": "/gallery/custom"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 32,
+            "transition": {
+              "fallback": {
+                "kind": "fade"
+              },
+              "kind": "custom",
+              "name": "hero_zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "custom_registered"
+      },
+      "label": "custom_registered"
+    },
+    {
+      "expected": {
+        "custom_registered": false,
+        "last_action": {
+          "kind": "custom_unregistered"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "custom_demo",
+              "registered": true
+            },
+            {
+              "kind": "custom_demo",
+              "registered": false
+            }
+          ],
+          "current_route": {
+            "kind": "custom_demo",
+            "registered": false
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 33,
+            "transition": {
+              "fallback": {
+                "kind": "fade"
+              },
+              "kind": "custom",
+              "name": "hero_zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "registered",
+                "value": "false"
+              }
+            ],
+            "path": "/gallery/custom"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 33,
+            "transition": {
+              "fallback": {
+                "kind": "fade"
+              },
+              "kind": "custom",
+              "name": "hero_zoom",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "custom_unregistered"
+      },
+      "label": "custom_unregistered"
+    },
+    {
+      "expected": {
+        "custom_registered": false,
+        "last_action": {
+          "kind": "per_route_override"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "custom_demo",
+              "registered": true
+            },
+            {
+              "kind": "custom_demo",
+              "registered": false
+            },
+            {
+              "kind": "fade_demo"
+            }
+          ],
+          "current_route": {
+            "kind": "fade_demo"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 34,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery/fade"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 34,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "per_route_override"
+      },
+      "label": "per_route_override"
+    },
+    {
+      "expected": {
+        "custom_registered": false,
+        "last_action": {
+          "kind": "per_command_override"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            },
+            {
+              "kind": "custom_demo",
+              "registered": true
+            },
+            {
+              "kind": "custom_demo",
+              "registered": false
+            },
+            {
+              "kind": "fade_demo"
+            },
+            {
+              "id": "override",
+              "kind": "detail"
+            }
+          ],
+          "current_route": {
+            "id": "override",
+            "kind": "detail"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 35,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [
+              {
+                "key": "id",
+                "value": "override"
+              }
+            ],
+            "path": "/gallery/detail"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "forward"
+            },
+            "kind": {
+              "kind": "push"
+            },
+            "modal_presentation": null,
+            "sequence_id": 35,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "per_command_override"
+      },
+      "label": "per_command_override"
+    },
+    {
+      "expected": {
+        "custom_registered": false,
+        "last_action": {
+          "kind": "return_to_menu"
+        },
+        "navigation": {
+          "active_stack": [
+            {
+              "kind": "menu"
+            }
+          ],
+          "current_route": {
+            "kind": "menu"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "reset"
+            },
+            "modal_presentation": null,
+            "sequence_id": 36,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "modals": [],
+          "serialized_current": {
+            "params": [],
+            "path": "/gallery"
+          }
+        },
+        "open": false,
+        "tabs": {
+          "active_tab": {
+            "value": "gallery:doc:2"
+          },
+          "last_transition": {
+            "direction": {
+              "kind": "neutral"
+            },
+            "kind": {
+              "kind": "reset"
+            },
+            "modal_presentation": null,
+            "sequence_id": 36,
+            "transition": {
+              "kind": "fade",
+              "timing": {
+                "kind": "platform_default"
+              }
+            }
+          },
+          "tabs": [
+            {
+              "current_route": {
+                "kind": "menu"
+              },
+              "id": {
+                "value": "gallery:menu"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "neutral"
+                },
+                "kind": {
+                  "kind": "document_tab_select"
+                },
+                "modal_presentation": null,
+                "sequence_id": 22,
+                "transition": {
+                  "kind": "none"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": true,
+              "title": "Gallery"
+            },
+            {
+              "current_route": {
+                "kind": "document_tabs_demo"
+              },
+              "id": {
+                "value": "gallery:doc:2"
+              },
+              "last_transition": {
+                "direction": {
+                  "kind": "reverse"
+                },
+                "kind": {
+                  "kind": "document_tab_close"
+                },
+                "modal_presentation": null,
+                "sequence_id": 25,
+                "transition": {
+                  "kind": "platform_default"
+                }
+              },
+              "outstanding_effects": [],
+              "pinned": false,
+              "title": "Gallery document"
+            }
+          ]
+        }
+      },
+      "input": {
+        "kind": "return_to_menu"
+      },
+      "label": "return_to_menu"
+    }
+  ]
+}
