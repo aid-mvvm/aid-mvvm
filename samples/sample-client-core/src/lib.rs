@@ -4,6 +4,7 @@ uniffi::setup_scaffolding!();
 pub mod bindings;
 pub mod config;
 pub mod conformance;
+pub mod demo_tour;
 pub mod engine;
 pub mod features;
 pub mod items_conformance;
