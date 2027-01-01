@@ -41,6 +41,7 @@ export interface AppNavigationState {
     modals: AppModalEntry[];
     current_route: SampleRoute;
     serialized_current: SerializedRoute;
+    last_transition?: ResolvedNavigationTransition | undefined;
 }
 
 export interface AppSnapshot {
@@ -124,6 +125,7 @@ export interface ItemsNavigationState {
     modals: ItemsModalEntry[];
     current_route: ItemsRoute;
     serialized_current: SerializedRoute;
+    last_transition?: ResolvedNavigationTransition | undefined;
 }
 
 export interface ItemsSnapshot {
@@ -144,10 +146,36 @@ export interface ItemsState {
 export interface ItemsTabWorkspace {
     tabs: ItemsDocumentTab[];
     active_tab: TabId | undefined;
+    last_transition?: ResolvedNavigationTransition | undefined;
+}
+
+export interface NavigationTransitionDefaults {
+    push?: NavigationTransition | undefined;
+    pop?: NavigationTransition | undefined;
+    pop_to_root?: NavigationTransition | undefined;
+    pop_to_depth?: NavigationTransition | undefined;
+    replace?: NavigationTransition | undefined;
+    reset?: NavigationTransition | undefined;
+    present_modal?: NavigationTransition | undefined;
+    dismiss_modal?: NavigationTransition | undefined;
+    dismiss_all_modals?: NavigationTransition | undefined;
+    switch_tab?: NavigationTransition | undefined;
+    document_tab_open?: NavigationTransition | undefined;
+    document_tab_close?: NavigationTransition | undefined;
+    document_tab_reorder?: NavigationTransition | undefined;
+    document_tab_select?: NavigationTransition | undefined;
 }
 
 export interface ObserverId {
     value: number;
+}
+
+export interface ResolvedNavigationTransition {
+    sequence_id: number;
+    kind: NavigationTransitionKind;
+    transition: NavigationTransition;
+    direction: TransitionDirection;
+    modal_presentation?: ModalPresentation | undefined;
 }
 
 export interface RouteParam {
@@ -183,6 +211,11 @@ export interface SerializedModalEntry {
     presentation?: ModalPresentation;
 }
 
+export interface SerializedNavigationCommandOutcome {
+    state: SerializedNavigationState;
+    transition: ResolvedNavigationTransition | undefined;
+}
+
 export interface SerializedNavigationStack {
     routes: SerializedRoute[];
 }
@@ -207,6 +240,12 @@ export interface SerializedTabWorkspace {
     active_tab: TabId | undefined;
 }
 
+export interface SerializedTabWorkspaceCommandOutcome {
+    state: SerializedTabWorkspace;
+    effects: TabWorkspaceEffect[];
+    transition: ResolvedNavigationTransition | undefined;
+}
+
 export interface SerializedTabWorkspaceTransition {
     state: SerializedTabWorkspace;
     effects: TabWorkspaceEffect[];
@@ -219,6 +258,8 @@ export interface TabId {
 export type ApiMethod = { kind: "get" } | { kind: "post" } | { kind: "put" } | { kind: "patch" } | { kind: "delete" };
 
 export type AppNavigationAction = { kind: "push"; route: SampleRoute } | { kind: "pop" } | { kind: "back" } | { kind: "pop_to_root" } | { kind: "present_modal"; route: SampleRoute; presentation: ModalPresentation } | { kind: "dismiss_modal" } | { kind: "reset"; root: SampleRoute };
+
+export type BuiltInTransition = { kind: "platform_default" } | { kind: "none" } | { kind: "slide"; direction: SlideDirection } | { kind: "fade" } | { kind: "scale" } | { kind: "zoom"; element_key: string };
 
 export type CoordinatorError = { kind: "empty_coordinator_id" } | { kind: "duplicate_coordinator_id"; coordinator_id: string } | { kind: "unknown_coordinator"; coordinator_id: string } | { kind: "reserved_finish_reason" } | { kind: "invalid_coordinator_tree"; message: string } | { kind: "cannot_finish_root"; coordinator_id: string } | { kind: "unhandled_route"; coordinator_id: string } | { kind: "router"; error: RouterError } | { kind: "guard"; error: GuardError } | { kind: "deep_link"; error: DeepLinkError };
 
@@ -250,9 +291,15 @@ export type ItemsNavigationAction = { kind: "push"; route: ItemsRoute } | { kind
 
 export type ItemsRoute = { kind: "list" } | { kind: "detail"; item_id: string };
 
-export type ModalPresentation = { kind: "sheet" } | { kind: "full_screen" };
+export type ModalPresentation = { kind: "sheet" } | { kind: "full_screen" } | { kind: "configured_sheet"; detents: SheetDetent[]; interactive_dismiss: boolean } | { kind: "popover"; anchor_key: string; adaptive_fallback?: PopoverFallback } | { kind: "alert" };
 
-export type RouterError = { kind: "empty_stack" } | { kind: "empty_tab_id" } | { kind: "duplicate_tab_id"; tab_id: string } | { kind: "empty_tabs" } | { kind: "tabs_not_configured" } | { kind: "unknown_tab"; tab_id: string } | { kind: "cannot_pop_root" } | { kind: "invalid_depth"; depth: number; current_depth: number } | { kind: "no_modal_to_dismiss" } | { kind: "invalid_route_path"; path: string } | { kind: "empty_route_param_key" } | { kind: "route_deserialization_failed"; message: string } | { kind: "unknown_route"; path: string } | { kind: "cannot_close_pinned_tab" } | { kind: "no_active_tab" } | { kind: "invalid_tab_index"; index: number; tab_count: number } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "empty_effect_id" } | { kind: "cannot_reorder_pinned_tab" } | { kind: "tab_workspace_json"; message: string };
+export type NavigationTransition = { kind: "platform_default" } | { kind: "none" } | { kind: "slide"; direction: SlideDirection; timing?: TransitionTiming } | { kind: "fade"; timing?: TransitionTiming } | { kind: "scale"; timing?: TransitionTiming } | { kind: "zoom"; element_key: string; timing?: TransitionTiming } | { kind: "custom"; name: string; fallback: BuiltInTransition; timing?: TransitionTiming };
+
+export type NavigationTransitionKind = { kind: "push" } | { kind: "pop" } | { kind: "pop_to_root" } | { kind: "pop_to_depth" } | { kind: "replace" } | { kind: "reset" } | { kind: "present_modal" } | { kind: "dismiss_modal" } | { kind: "dismiss_all_modals" } | { kind: "switch_tab" } | { kind: "document_tab_open" } | { kind: "document_tab_close" } | { kind: "document_tab_reorder" } | { kind: "document_tab_select" } | { kind: "deep_link" } | { kind: "restore" };
+
+export type PopoverFallback = { kind: "sheet" } | { kind: "full_screen" } | { kind: "alert" };
+
+export type RouterError = { kind: "empty_stack" } | { kind: "empty_tab_id" } | { kind: "duplicate_tab_id"; tab_id: string } | { kind: "empty_tabs" } | { kind: "tabs_not_configured" } | { kind: "unknown_tab"; tab_id: string } | { kind: "cannot_pop_root" } | { kind: "invalid_depth"; depth: number; current_depth: number } | { kind: "no_modal_to_dismiss" } | { kind: "invalid_route_path"; path: string } | { kind: "empty_route_param_key" } | { kind: "route_deserialization_failed"; message: string } | { kind: "unknown_route"; path: string } | { kind: "cannot_close_pinned_tab" } | { kind: "no_active_tab" } | { kind: "invalid_tab_index"; index: number; tab_count: number } | { kind: "duplicate_effect_id"; effect_id: string } | { kind: "empty_effect_id" } | { kind: "cannot_reorder_pinned_tab" } | { kind: "tab_workspace_json"; message: string } | { kind: "empty_transition_element_key" } | { kind: "empty_custom_transition_name" } | { kind: "invalid_transition_timing"; message: string } | { kind: "empty_sheet_detents" } | { kind: "invalid_sheet_detent"; message: string } | { kind: "empty_popover_anchor_key" };
 
 export type SampleEffect = { kind: "fetch_items"; effect_id: EffectId; request: ApiRequest } | { kind: "track_selection"; effect_id: EffectId; item_id: string };
 
@@ -268,9 +315,19 @@ export type SerializedNavigationRoot = { kind: "stack"; stack: SerializedNavigat
 
 export type SerializedTabWorkspaceEvent = { kind: "open"; tab_id: TabId; title: string; root: SerializedRoute; placement: TabPlacement } | { kind: "select"; tab_id: TabId } | { kind: "close"; tab_id: TabId } | { kind: "close_others"; tab_id: TabId } | { kind: "reorder"; tab_id: TabId; to_index: number } | { kind: "select_next" } | { kind: "select_previous" } | { kind: "navigate"; event: SerializedNavigationEvent } | { kind: "open_deep_link"; tab_id: TabId; title: string; route: SerializedRoute; policy: DeepLinkTabPolicy; placement: TabPlacement } | { kind: "track_effect"; tab_id: TabId; effect_id: EffectId } | { kind: "complete_effect"; effect_id: EffectId } | { kind: "restore"; workspace: SerializedTabWorkspace };
 
+export type SheetDetent = { kind: "medium" } | { kind: "large" } | { kind: "fraction"; basis_points: number } | { kind: "fixed_height"; points: number };
+
+export type SlideDirection = { kind: "leading" } | { kind: "trailing" } | { kind: "up" } | { kind: "down" };
+
 export type TabPlacement = { kind: "end" } | { kind: "after_active" };
 
 export type TabWorkspaceEffect = { kind: "cancel"; effect_id: EffectId };
+
+export type TransitionDirection = { kind: "forward" } | { kind: "reverse" } | { kind: "neutral" };
+
+export type TransitionEasing = { kind: "linear" } | { kind: "ease_in" } | { kind: "ease_out" } | { kind: "ease_in_out" };
+
+export type TransitionTiming = { kind: "platform_default" } | { kind: "duration"; duration_ms: number; easing: TransitionEasing } | { kind: "spring"; response_ms: number; damping_ratio_bps: number };
 
 
 export class ItemsApp {
@@ -308,4 +365,14 @@ export class SampleApp {
     submitEffectResult(effect_id: EffectId, event: SampleEvent): AppDispatchOutcome;
 }
 
+export function reduce_serialized_navigation_command_json(state_json: string, command_json: string, defaults_json: string, next_sequence_id: bigint): string;
+
+export function reduce_serialized_tab_workspace_command_json(state_json: string, command_json: string, defaults_json: string, next_sequence_id: bigint): string;
+
 export function reduce_serialized_tab_workspace_json(state_json: string, event_json: string): string;
+
+export function resolveNavigationTransitionReducedMotion(resolved: ResolvedNavigationTransition, reduced_motion: boolean): ResolvedNavigationTransition;
+
+export function resolve_reduced_motion_json(transition_json: string, reduced_motion: boolean): string;
+
+export function resolve_transition_for_reduced_motion_json(resolved_json: string, reduced_motion: boolean): string;

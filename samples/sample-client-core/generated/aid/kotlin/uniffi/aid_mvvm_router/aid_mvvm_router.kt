@@ -738,6 +738,10 @@ internal object IntegrityCheckingUniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_aid_mvvm_router_checksum_func_reduce_serialized_tab_workspace(
     ): Int
+    external fun uniffi_aid_mvvm_router_checksum_func_resolve_reduced_motion(
+    ): Int
+    external fun uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion(
+    ): Int
     external fun ffi_aid_mvvm_router_uniffi_contract_version(
     ): Int
 
@@ -756,6 +760,10 @@ internal object UniffiLib {
 
     internal fun ensureInitialized() = Unit
     external fun uniffi_aid_mvvm_router_fn_func_reduce_serialized_tab_workspace(`state`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_aid_mvvm_router_fn_func_resolve_reduced_motion(`transition`: RustBuffer.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_aid_mvvm_router_fn_func_resolve_transition_for_reduced_motion(`resolved`: RustBuffer.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_aid_mvvm_router_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
@@ -879,6 +887,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_aid_mvvm_router_checksum_func_reduce_serialized_tab_workspace() and 0xFFFF) != 65029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_aid_mvvm_router_checksum_func_resolve_reduced_motion() and 0xFFFF) != 41358) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion() and 0xFFFF) != 49275) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
 }
 
 /**
@@ -975,6 +989,33 @@ object NoHandle
 /**
  * @suppress
  */
+public object FfiConverterUShort: FfiConverter<UShort, Short> {
+    override fun lift(value: Short): UShort {
+        return value.toUShort()
+    }
+
+    fun lift(value: Int): UShort {
+        return value.toUShort()
+    }
+
+    override fun read(buf: ByteBuffer): UShort {
+        return lift(buf.getShort())
+    }
+
+    override fun lower(value: UShort): Short {
+        return value.toShort()
+    }
+
+    override fun allocationSize(value: UShort) = 2UL
+
+    override fun write(value: UShort, buf: ByteBuffer) {
+        buf.putShort(value.toShort())
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterUInt: FfiConverter<UInt, Int> {
     override fun lift(value: Int): UInt {
         return value.toUInt()
@@ -992,6 +1033,29 @@ public object FfiConverterUInt: FfiConverter<UInt, Int> {
 
     override fun write(value: UInt, buf: ByteBuffer) {
         buf.putInt(value.toInt())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong) = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
     }
 }
 
@@ -1148,6 +1212,157 @@ public object FfiConverterTypeCoordinatorInfo: FfiConverterRustBuffer<Coordinato
 
 
 
+data class NavigationTransitionDefaults (
+    var `push`: NavigationTransition?
+    , 
+    var `pop`: NavigationTransition?
+    , 
+    var `popToRoot`: NavigationTransition?
+    , 
+    var `popToDepth`: NavigationTransition?
+    , 
+    var `replace`: NavigationTransition?
+    , 
+    var `reset`: NavigationTransition?
+    , 
+    var `presentModal`: NavigationTransition?
+    , 
+    var `dismissModal`: NavigationTransition?
+    , 
+    var `dismissAllModals`: NavigationTransition?
+    , 
+    var `switchTab`: NavigationTransition?
+    , 
+    var `documentTabOpen`: NavigationTransition?
+    , 
+    var `documentTabClose`: NavigationTransition?
+    , 
+    var `documentTabReorder`: NavigationTransition?
+    , 
+    var `documentTabSelect`: NavigationTransition?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNavigationTransitionDefaults: FfiConverterRustBuffer<NavigationTransitionDefaults> {
+    override fun read(buf: ByteBuffer): NavigationTransitionDefaults {
+        return NavigationTransitionDefaults(
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+            FfiConverterOptionalTypeNavigationTransition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NavigationTransitionDefaults) = (
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`push`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`pop`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`popToRoot`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`popToDepth`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`replace`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`reset`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`presentModal`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`dismissModal`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`dismissAllModals`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`switchTab`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`documentTabOpen`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`documentTabClose`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`documentTabReorder`) +
+            FfiConverterOptionalTypeNavigationTransition.allocationSize(value.`documentTabSelect`)
+    )
+
+    override fun write(value: NavigationTransitionDefaults, buf: ByteBuffer) {
+            FfiConverterOptionalTypeNavigationTransition.write(value.`push`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`pop`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`popToRoot`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`popToDepth`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`replace`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`reset`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`presentModal`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`dismissModal`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`dismissAllModals`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`switchTab`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`documentTabOpen`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`documentTabClose`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`documentTabReorder`, buf)
+            FfiConverterOptionalTypeNavigationTransition.write(value.`documentTabSelect`, buf)
+    }
+}
+
+
+
+data class ResolvedNavigationTransition (
+    var `sequenceId`: kotlin.ULong
+    , 
+    var `kind`: NavigationTransitionKind
+    , 
+    var `transition`: NavigationTransition
+    , 
+    var `direction`: TransitionDirection
+    , 
+    var `modalPresentation`: ModalPresentation?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeResolvedNavigationTransition: FfiConverterRustBuffer<ResolvedNavigationTransition> {
+    override fun read(buf: ByteBuffer): ResolvedNavigationTransition {
+        return ResolvedNavigationTransition(
+            FfiConverterULong.read(buf),
+            FfiConverterTypeNavigationTransitionKind.read(buf),
+            FfiConverterTypeNavigationTransition.read(buf),
+            FfiConverterTypeTransitionDirection.read(buf),
+            FfiConverterOptionalTypeModalPresentation.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ResolvedNavigationTransition) = (
+            FfiConverterULong.allocationSize(value.`sequenceId`) +
+            FfiConverterTypeNavigationTransitionKind.allocationSize(value.`kind`) +
+            FfiConverterTypeNavigationTransition.allocationSize(value.`transition`) +
+            FfiConverterTypeTransitionDirection.allocationSize(value.`direction`) +
+            FfiConverterOptionalTypeModalPresentation.allocationSize(value.`modalPresentation`)
+    )
+
+    override fun write(value: ResolvedNavigationTransition, buf: ByteBuffer) {
+            FfiConverterULong.write(value.`sequenceId`, buf)
+            FfiConverterTypeNavigationTransitionKind.write(value.`kind`, buf)
+            FfiConverterTypeNavigationTransition.write(value.`transition`, buf)
+            FfiConverterTypeTransitionDirection.write(value.`direction`, buf)
+            FfiConverterOptionalTypeModalPresentation.write(value.`modalPresentation`, buf)
+    }
+}
+
+
+
 data class RouteParam (
     var `key`: kotlin.String
     , 
@@ -1272,6 +1487,44 @@ public object FfiConverterTypeSerializedModalEntry: FfiConverterRustBuffer<Seria
     override fun write(value: SerializedModalEntry, buf: ByteBuffer) {
             FfiConverterTypeSerializedNavigationStack.write(value.`stack`, buf)
             FfiConverterTypeModalPresentation.write(value.`presentation`, buf)
+    }
+}
+
+
+
+data class SerializedNavigationCommandOutcome (
+    var `state`: SerializedNavigationState
+    , 
+    var `transition`: ResolvedNavigationTransition?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSerializedNavigationCommandOutcome: FfiConverterRustBuffer<SerializedNavigationCommandOutcome> {
+    override fun read(buf: ByteBuffer): SerializedNavigationCommandOutcome {
+        return SerializedNavigationCommandOutcome(
+            FfiConverterTypeSerializedNavigationState.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SerializedNavigationCommandOutcome) = (
+            FfiConverterTypeSerializedNavigationState.allocationSize(value.`state`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`transition`)
+    )
+
+    override fun write(value: SerializedNavigationCommandOutcome, buf: ByteBuffer) {
+            FfiConverterTypeSerializedNavigationState.write(value.`state`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`transition`, buf)
     }
 }
 
@@ -1462,6 +1715,49 @@ public object FfiConverterTypeSerializedTabWorkspace: FfiConverterRustBuffer<Ser
 
 
 
+data class SerializedTabWorkspaceCommandOutcome (
+    var `state`: SerializedTabWorkspace
+    , 
+    var `effects`: List<TabWorkspaceEffect>
+    , 
+    var `transition`: ResolvedNavigationTransition?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSerializedTabWorkspaceCommandOutcome: FfiConverterRustBuffer<SerializedTabWorkspaceCommandOutcome> {
+    override fun read(buf: ByteBuffer): SerializedTabWorkspaceCommandOutcome {
+        return SerializedTabWorkspaceCommandOutcome(
+            FfiConverterTypeSerializedTabWorkspace.read(buf),
+            FfiConverterSequenceTypeTabWorkspaceEffect.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SerializedTabWorkspaceCommandOutcome) = (
+            FfiConverterTypeSerializedTabWorkspace.allocationSize(value.`state`) +
+            FfiConverterSequenceTypeTabWorkspaceEffect.allocationSize(value.`effects`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`transition`)
+    )
+
+    override fun write(value: SerializedTabWorkspaceCommandOutcome, buf: ByteBuffer) {
+            FfiConverterTypeSerializedTabWorkspace.write(value.`state`, buf)
+            FfiConverterSequenceTypeTabWorkspaceEffect.write(value.`effects`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`transition`, buf)
+    }
+}
+
+
+
 data class SerializedTabWorkspaceTransition (
     var `state`: SerializedTabWorkspace
     , 
@@ -1530,6 +1826,145 @@ public object FfiConverterTypeTabId: FfiConverterRustBuffer<TabId> {
             FfiConverterString.write(value.`value`, buf)
     }
 }
+
+
+
+sealed class BuiltInTransition {
+    
+    object PlatformDefault : BuiltInTransition()
+    
+    
+    object None : BuiltInTransition()
+    
+    
+    data class Slide(
+        val `direction`: uniffi.aid_mvvm_router.SlideDirection) : BuiltInTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Fade : BuiltInTransition()
+    
+    
+    object Scale : BuiltInTransition()
+    
+    
+    data class Zoom(
+        val `elementKey`: kotlin.String) : BuiltInTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBuiltInTransition : FfiConverterRustBuffer<BuiltInTransition>{
+    override fun read(buf: ByteBuffer): BuiltInTransition {
+        return when(buf.getInt()) {
+            1 -> BuiltInTransition.PlatformDefault
+            2 -> BuiltInTransition.None
+            3 -> BuiltInTransition.Slide(
+                FfiConverterTypeSlideDirection.read(buf),
+                )
+            4 -> BuiltInTransition.Fade
+            5 -> BuiltInTransition.Scale
+            6 -> BuiltInTransition.Zoom(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: BuiltInTransition): ULong = when(value) {
+        is BuiltInTransition.PlatformDefault -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BuiltInTransition.None -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BuiltInTransition.Slide -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSlideDirection.allocationSize(value.`direction`)
+            )
+        }
+        is BuiltInTransition.Fade -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BuiltInTransition.Scale -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is BuiltInTransition.Zoom -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`elementKey`)
+            )
+        }
+    }
+
+    override fun write(value: BuiltInTransition, buf: ByteBuffer) {
+        when(value) {
+            is BuiltInTransition.PlatformDefault -> {
+                buf.putInt(1)
+                Unit
+            }
+            is BuiltInTransition.None -> {
+                buf.putInt(2)
+                Unit
+            }
+            is BuiltInTransition.Slide -> {
+                buf.putInt(3)
+                FfiConverterTypeSlideDirection.write(value.`direction`, buf)
+                Unit
+            }
+            is BuiltInTransition.Fade -> {
+                buf.putInt(4)
+                Unit
+            }
+            is BuiltInTransition.Scale -> {
+                buf.putInt(5)
+                Unit
+            }
+            is BuiltInTransition.Zoom -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`elementKey`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
 
 
 
@@ -2236,11 +2671,357 @@ public object FfiConverterTypeGuardError : FfiConverterRustBuffer<GuardException
 
 
 
-
-enum class ModalPresentation {
+sealed class ModalPresentation {
     
-    SHEET,
-    FULL_SCREEN;
+    object Sheet : ModalPresentation()
+    
+    
+    object FullScreen : ModalPresentation()
+    
+    
+    data class ConfiguredSheet(
+        val `detents`: List<uniffi.aid_mvvm_router.SheetDetent>, 
+        val `interactiveDismiss`: kotlin.Boolean) : ModalPresentation()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Popover(
+        val `anchorKey`: kotlin.String, 
+        val `adaptiveFallback`: uniffi.aid_mvvm_router.PopoverFallback) : ModalPresentation()
+        
+    {
+        
+
+        companion object
+    }
+    
+    object Alert : ModalPresentation()
+    
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeModalPresentation : FfiConverterRustBuffer<ModalPresentation>{
+    override fun read(buf: ByteBuffer): ModalPresentation {
+        return when(buf.getInt()) {
+            1 -> ModalPresentation.Sheet
+            2 -> ModalPresentation.FullScreen
+            3 -> ModalPresentation.ConfiguredSheet(
+                FfiConverterSequenceTypeSheetDetent.read(buf),
+                FfiConverterBoolean.read(buf),
+                )
+            4 -> ModalPresentation.Popover(
+                FfiConverterString.read(buf),
+                FfiConverterTypePopoverFallback.read(buf),
+                )
+            5 -> ModalPresentation.Alert
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: ModalPresentation): ULong = when(value) {
+        is ModalPresentation.Sheet -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ModalPresentation.FullScreen -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ModalPresentation.ConfiguredSheet -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceTypeSheetDetent.allocationSize(value.`detents`)
+                + FfiConverterBoolean.allocationSize(value.`interactiveDismiss`)
+            )
+        }
+        is ModalPresentation.Popover -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`anchorKey`)
+                + FfiConverterTypePopoverFallback.allocationSize(value.`adaptiveFallback`)
+            )
+        }
+        is ModalPresentation.Alert -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+    }
+
+    override fun write(value: ModalPresentation, buf: ByteBuffer) {
+        when(value) {
+            is ModalPresentation.Sheet -> {
+                buf.putInt(1)
+                Unit
+            }
+            is ModalPresentation.FullScreen -> {
+                buf.putInt(2)
+                Unit
+            }
+            is ModalPresentation.ConfiguredSheet -> {
+                buf.putInt(3)
+                FfiConverterSequenceTypeSheetDetent.write(value.`detents`, buf)
+                FfiConverterBoolean.write(value.`interactiveDismiss`, buf)
+                Unit
+            }
+            is ModalPresentation.Popover -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`anchorKey`, buf)
+                FfiConverterTypePopoverFallback.write(value.`adaptiveFallback`, buf)
+                Unit
+            }
+            is ModalPresentation.Alert -> {
+                buf.putInt(5)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+sealed class NavigationTransition {
+    
+    object PlatformDefault : NavigationTransition()
+    
+    
+    object None : NavigationTransition()
+    
+    
+    data class Slide(
+        val `direction`: uniffi.aid_mvvm_router.SlideDirection, 
+        val `timing`: uniffi.aid_mvvm_router.TransitionTiming) : NavigationTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Fade(
+        val `timing`: uniffi.aid_mvvm_router.TransitionTiming) : NavigationTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Scale(
+        val `timing`: uniffi.aid_mvvm_router.TransitionTiming) : NavigationTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Zoom(
+        val `elementKey`: kotlin.String, 
+        val `timing`: uniffi.aid_mvvm_router.TransitionTiming) : NavigationTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Custom(
+        val `name`: kotlin.String, 
+        val `fallback`: uniffi.aid_mvvm_router.BuiltInTransition, 
+        val `timing`: uniffi.aid_mvvm_router.TransitionTiming) : NavigationTransition()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNavigationTransition : FfiConverterRustBuffer<NavigationTransition>{
+    override fun read(buf: ByteBuffer): NavigationTransition {
+        return when(buf.getInt()) {
+            1 -> NavigationTransition.PlatformDefault
+            2 -> NavigationTransition.None
+            3 -> NavigationTransition.Slide(
+                FfiConverterTypeSlideDirection.read(buf),
+                FfiConverterTypeTransitionTiming.read(buf),
+                )
+            4 -> NavigationTransition.Fade(
+                FfiConverterTypeTransitionTiming.read(buf),
+                )
+            5 -> NavigationTransition.Scale(
+                FfiConverterTypeTransitionTiming.read(buf),
+                )
+            6 -> NavigationTransition.Zoom(
+                FfiConverterString.read(buf),
+                FfiConverterTypeTransitionTiming.read(buf),
+                )
+            7 -> NavigationTransition.Custom(
+                FfiConverterString.read(buf),
+                FfiConverterTypeBuiltInTransition.read(buf),
+                FfiConverterTypeTransitionTiming.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: NavigationTransition): ULong = when(value) {
+        is NavigationTransition.PlatformDefault -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is NavigationTransition.None -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is NavigationTransition.Slide -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeSlideDirection.allocationSize(value.`direction`)
+                + FfiConverterTypeTransitionTiming.allocationSize(value.`timing`)
+            )
+        }
+        is NavigationTransition.Fade -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTransitionTiming.allocationSize(value.`timing`)
+            )
+        }
+        is NavigationTransition.Scale -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeTransitionTiming.allocationSize(value.`timing`)
+            )
+        }
+        is NavigationTransition.Zoom -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`elementKey`)
+                + FfiConverterTypeTransitionTiming.allocationSize(value.`timing`)
+            )
+        }
+        is NavigationTransition.Custom -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`name`)
+                + FfiConverterTypeBuiltInTransition.allocationSize(value.`fallback`)
+                + FfiConverterTypeTransitionTiming.allocationSize(value.`timing`)
+            )
+        }
+    }
+
+    override fun write(value: NavigationTransition, buf: ByteBuffer) {
+        when(value) {
+            is NavigationTransition.PlatformDefault -> {
+                buf.putInt(1)
+                Unit
+            }
+            is NavigationTransition.None -> {
+                buf.putInt(2)
+                Unit
+            }
+            is NavigationTransition.Slide -> {
+                buf.putInt(3)
+                FfiConverterTypeSlideDirection.write(value.`direction`, buf)
+                FfiConverterTypeTransitionTiming.write(value.`timing`, buf)
+                Unit
+            }
+            is NavigationTransition.Fade -> {
+                buf.putInt(4)
+                FfiConverterTypeTransitionTiming.write(value.`timing`, buf)
+                Unit
+            }
+            is NavigationTransition.Scale -> {
+                buf.putInt(5)
+                FfiConverterTypeTransitionTiming.write(value.`timing`, buf)
+                Unit
+            }
+            is NavigationTransition.Zoom -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`elementKey`, buf)
+                FfiConverterTypeTransitionTiming.write(value.`timing`, buf)
+                Unit
+            }
+            is NavigationTransition.Custom -> {
+                buf.putInt(7)
+                FfiConverterString.write(value.`name`, buf)
+                FfiConverterTypeBuiltInTransition.write(value.`fallback`, buf)
+                FfiConverterTypeTransitionTiming.write(value.`timing`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class NavigationTransitionKind {
+    
+    PUSH,
+    POP,
+    POP_TO_ROOT,
+    POP_TO_DEPTH,
+    REPLACE,
+    RESET,
+    PRESENT_MODAL,
+    DISMISS_MODAL,
+    DISMISS_ALL_MODALS,
+    SWITCH_TAB,
+    DOCUMENT_TAB_OPEN,
+    DOCUMENT_TAB_CLOSE,
+    DOCUMENT_TAB_REORDER,
+    DOCUMENT_TAB_SELECT,
+    DEEP_LINK,
+    RESTORE;
 
     
 
@@ -2252,16 +3033,51 @@ enum class ModalPresentation {
 /**
  * @suppress
  */
-public object FfiConverterTypeModalPresentation: FfiConverterRustBuffer<ModalPresentation> {
+public object FfiConverterTypeNavigationTransitionKind: FfiConverterRustBuffer<NavigationTransitionKind> {
     override fun read(buf: ByteBuffer) = try {
-        ModalPresentation.values()[buf.getInt() - 1]
+        NavigationTransitionKind.values()[buf.getInt() - 1]
     } catch (e: IndexOutOfBoundsException) {
         throw RuntimeException("invalid enum value, something is very wrong!!", e)
     }
 
-    override fun allocationSize(value: ModalPresentation) = 4UL
+    override fun allocationSize(value: NavigationTransitionKind) = 4UL
 
-    override fun write(value: ModalPresentation, buf: ByteBuffer) {
+    override fun write(value: NavigationTransitionKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class PopoverFallback {
+    
+    SHEET,
+    FULL_SCREEN,
+    ALERT;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePopoverFallback: FfiConverterRustBuffer<PopoverFallback> {
+    override fun read(buf: ByteBuffer) = try {
+        PopoverFallback.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PopoverFallback) = 4UL
+
+    override fun write(value: PopoverFallback, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -2416,6 +3232,46 @@ sealed class RouterException: kotlin.Exception() {
             get() = "detail=${ `detail` }"
     }
     
+    class EmptyTransitionElementKey(
+        ) : RouterException() {
+        override val message
+            get() = ""
+    }
+    
+    class EmptyCustomTransitionName(
+        ) : RouterException() {
+        override val message
+            get() = ""
+    }
+    
+    class InvalidTransitionTiming(
+        
+        val `detail`: kotlin.String
+        ) : RouterException() {
+        override val message
+            get() = "detail=${ `detail` }"
+    }
+    
+    class EmptySheetDetents(
+        ) : RouterException() {
+        override val message
+            get() = ""
+    }
+    
+    class InvalidSheetDetent(
+        
+        val `detail`: kotlin.String
+        ) : RouterException() {
+        override val message
+            get() = "detail=${ `detail` }"
+    }
+    
+    class EmptyPopoverAnchorKey(
+        ) : RouterException() {
+        override val message
+            get() = ""
+    }
+    
 
     
 
@@ -2475,6 +3331,16 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
             20 -> RouterException.TabWorkspaceJson(
                 FfiConverterString.read(buf),
                 )
+            21 -> RouterException.EmptyTransitionElementKey()
+            22 -> RouterException.EmptyCustomTransitionName()
+            23 -> RouterException.InvalidTransitionTiming(
+                FfiConverterString.read(buf),
+                )
+            24 -> RouterException.EmptySheetDetents()
+            25 -> RouterException.InvalidSheetDetent(
+                FfiConverterString.read(buf),
+                )
+            26 -> RouterException.EmptyPopoverAnchorKey()
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -2572,6 +3438,32 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
                 4UL
                 + FfiConverterString.allocationSize(value.`detail`)
             )
+            is RouterException.EmptyTransitionElementKey -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is RouterException.EmptyCustomTransitionName -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is RouterException.InvalidTransitionTiming -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
+            is RouterException.EmptySheetDetents -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is RouterException.InvalidSheetDetent -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`detail`)
+            )
+            is RouterException.EmptyPopoverAnchorKey -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
         }
     }
 
@@ -2666,6 +3558,32 @@ public object FfiConverterTypeRouterError : FfiConverterRustBuffer<RouterExcepti
             is RouterException.TabWorkspaceJson -> {
                 buf.putInt(20)
                 FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is RouterException.EmptyTransitionElementKey -> {
+                buf.putInt(21)
+                Unit
+            }
+            is RouterException.EmptyCustomTransitionName -> {
+                buf.putInt(22)
+                Unit
+            }
+            is RouterException.InvalidTransitionTiming -> {
+                buf.putInt(23)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is RouterException.EmptySheetDetents -> {
+                buf.putInt(24)
+                Unit
+            }
+            is RouterException.InvalidSheetDetent -> {
+                buf.putInt(25)
+                FfiConverterString.write(value.`detail`, buf)
+                Unit
+            }
+            is RouterException.EmptyPopoverAnchorKey -> {
+                buf.putInt(26)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -3354,6 +4272,153 @@ public object FfiConverterTypeSerializedTabWorkspaceEvent : FfiConverterRustBuff
 
 
 
+sealed class SheetDetent {
+    
+    object Medium : SheetDetent()
+    
+    
+    object Large : SheetDetent()
+    
+    
+    data class Fraction(
+        val `basisPoints`: kotlin.UShort) : SheetDetent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class FixedHeight(
+        val `points`: kotlin.UInt) : SheetDetent()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSheetDetent : FfiConverterRustBuffer<SheetDetent>{
+    override fun read(buf: ByteBuffer): SheetDetent {
+        return when(buf.getInt()) {
+            1 -> SheetDetent.Medium
+            2 -> SheetDetent.Large
+            3 -> SheetDetent.Fraction(
+                FfiConverterUShort.read(buf),
+                )
+            4 -> SheetDetent.FixedHeight(
+                FfiConverterUInt.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: SheetDetent): ULong = when(value) {
+        is SheetDetent.Medium -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is SheetDetent.Large -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is SheetDetent.Fraction -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUShort.allocationSize(value.`basisPoints`)
+            )
+        }
+        is SheetDetent.FixedHeight -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`points`)
+            )
+        }
+    }
+
+    override fun write(value: SheetDetent, buf: ByteBuffer) {
+        when(value) {
+            is SheetDetent.Medium -> {
+                buf.putInt(1)
+                Unit
+            }
+            is SheetDetent.Large -> {
+                buf.putInt(2)
+                Unit
+            }
+            is SheetDetent.Fraction -> {
+                buf.putInt(3)
+                FfiConverterUShort.write(value.`basisPoints`, buf)
+                Unit
+            }
+            is SheetDetent.FixedHeight -> {
+                buf.putInt(4)
+                FfiConverterUInt.write(value.`points`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
+enum class SlideDirection {
+    
+    LEADING,
+    TRAILING,
+    UP,
+    DOWN;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSlideDirection: FfiConverterRustBuffer<SlideDirection> {
+    override fun read(buf: ByteBuffer) = try {
+        SlideDirection.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: SlideDirection) = 4UL
+
+    override fun write(value: SlideDirection, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 enum class TabPlacement {
     
@@ -3448,6 +4513,182 @@ public object FfiConverterTypeTabWorkspaceEffect : FfiConverterRustBuffer<TabWor
 
 
 
+enum class TransitionDirection {
+    
+    FORWARD,
+    REVERSE,
+    NEUTRAL;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTransitionDirection: FfiConverterRustBuffer<TransitionDirection> {
+    override fun read(buf: ByteBuffer) = try {
+        TransitionDirection.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: TransitionDirection) = 4UL
+
+    override fun write(value: TransitionDirection, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class TransitionEasing {
+    
+    LINEAR,
+    EASE_IN,
+    EASE_OUT,
+    EASE_IN_OUT;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTransitionEasing: FfiConverterRustBuffer<TransitionEasing> {
+    override fun read(buf: ByteBuffer) = try {
+        TransitionEasing.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: TransitionEasing) = 4UL
+
+    override fun write(value: TransitionEasing, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+sealed class TransitionTiming {
+    
+    object PlatformDefault : TransitionTiming()
+    
+    
+    data class Duration(
+        val `durationMs`: kotlin.UInt, 
+        val `easing`: uniffi.aid_mvvm_router.TransitionEasing) : TransitionTiming()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Spring(
+        val `responseMs`: kotlin.UInt, 
+        val `dampingRatioBps`: kotlin.UShort) : TransitionTiming()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTransitionTiming : FfiConverterRustBuffer<TransitionTiming>{
+    override fun read(buf: ByteBuffer): TransitionTiming {
+        return when(buf.getInt()) {
+            1 -> TransitionTiming.PlatformDefault
+            2 -> TransitionTiming.Duration(
+                FfiConverterUInt.read(buf),
+                FfiConverterTypeTransitionEasing.read(buf),
+                )
+            3 -> TransitionTiming.Spring(
+                FfiConverterUInt.read(buf),
+                FfiConverterUShort.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: TransitionTiming): ULong = when(value) {
+        is TransitionTiming.PlatformDefault -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is TransitionTiming.Duration -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`durationMs`)
+                + FfiConverterTypeTransitionEasing.allocationSize(value.`easing`)
+            )
+        }
+        is TransitionTiming.Spring -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterUInt.allocationSize(value.`responseMs`)
+                + FfiConverterUShort.allocationSize(value.`dampingRatioBps`)
+            )
+        }
+    }
+
+    override fun write(value: TransitionTiming, buf: ByteBuffer) {
+        when(value) {
+            is TransitionTiming.PlatformDefault -> {
+                buf.putInt(1)
+                Unit
+            }
+            is TransitionTiming.Duration -> {
+                buf.putInt(2)
+                FfiConverterUInt.write(value.`durationMs`, buf)
+                FfiConverterTypeTransitionEasing.write(value.`easing`, buf)
+                Unit
+            }
+            is TransitionTiming.Spring -> {
+                buf.putInt(3)
+                FfiConverterUInt.write(value.`responseMs`, buf)
+                FfiConverterUShort.write(value.`dampingRatioBps`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+
 /**
  * @suppress
  */
@@ -3483,6 +4724,38 @@ public object FfiConverterOptionalTypeCoordinatorId: FfiConverterRustBuffer<Coor
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeResolvedNavigationTransition: FfiConverterRustBuffer<ResolvedNavigationTransition?> {
+    override fun read(buf: ByteBuffer): ResolvedNavigationTransition? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeResolvedNavigationTransition.read(buf)
+    }
+
+    override fun allocationSize(value: ResolvedNavigationTransition?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeResolvedNavigationTransition.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ResolvedNavigationTransition?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeResolvedNavigationTransition.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeTabId: FfiConverterRustBuffer<TabId?> {
     override fun read(buf: ByteBuffer): TabId? {
         if (buf.get().toInt() == 0) {
@@ -3505,6 +4778,70 @@ public object FfiConverterOptionalTypeTabId: FfiConverterRustBuffer<TabId?> {
         } else {
             buf.put(1)
             FfiConverterTypeTabId.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeModalPresentation: FfiConverterRustBuffer<ModalPresentation?> {
+    override fun read(buf: ByteBuffer): ModalPresentation? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeModalPresentation.read(buf)
+    }
+
+    override fun allocationSize(value: ModalPresentation?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeModalPresentation.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ModalPresentation?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeModalPresentation.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeNavigationTransition: FfiConverterRustBuffer<NavigationTransition?> {
+    override fun read(buf: ByteBuffer): NavigationTransition? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeNavigationTransition.read(buf)
+    }
+
+    override fun allocationSize(value: NavigationTransition?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeNavigationTransition.allocationSize(value)
+        }
+    }
+
+    override fun write(value: NavigationTransition?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeNavigationTransition.write(value, buf)
         }
     }
 }
@@ -3711,6 +5048,34 @@ public object FfiConverterSequenceTypeSerializedTabStack: FfiConverterRustBuffer
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeSheetDetent: FfiConverterRustBuffer<List<SheetDetent>> {
+    override fun read(buf: ByteBuffer): List<SheetDetent> {
+        val len = buf.getInt()
+        return List<SheetDetent>(len) {
+            FfiConverterTypeSheetDetent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SheetDetent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSheetDetent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SheetDetent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSheetDetent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeTabWorkspaceEffect: FfiConverterRustBuffer<List<TabWorkspaceEffect>> {
     override fun read(buf: ByteBuffer): List<TabWorkspaceEffect> {
         val len = buf.getInt()
@@ -3742,6 +5107,32 @@ public object FfiConverterSequenceTypeTabWorkspaceEffect: FfiConverterRustBuffer
         
         FfiConverterTypeSerializedTabWorkspace.lower(`state`),
         FfiConverterTypeSerializedTabWorkspaceEvent.lower(`event`),_status)
+}
+    )
+    }
+    
+
+    @Throws(RouterException::class) fun `resolveReducedMotion`(`transition`: NavigationTransition, `reducedMotion`: kotlin.Boolean): NavigationTransition {
+            return FfiConverterTypeNavigationTransition.lift(
+    uniffiRustCallWithError(RouterException) { _status ->
+    UniffiLib.uniffi_aid_mvvm_router_fn_func_resolve_reduced_motion(
+    
+        
+        FfiConverterTypeNavigationTransition.lower(`transition`),
+        FfiConverterBoolean.lower(`reducedMotion`),_status)
+}
+    )
+    }
+    
+
+    @Throws(RouterException::class) fun `resolveTransitionForReducedMotion`(`resolved`: ResolvedNavigationTransition, `reducedMotion`: kotlin.Boolean): ResolvedNavigationTransition {
+            return FfiConverterTypeResolvedNavigationTransition.lift(
+    uniffiRustCallWithError(RouterException) { _status ->
+    UniffiLib.uniffi_aid_mvvm_router_fn_func_resolve_transition_for_reduced_motion(
+    
+        
+        FfiConverterTypeResolvedNavigationTransition.lower(`resolved`),
+        FfiConverterBoolean.lower(`reducedMotion`),_status)
 }
     )
     }

@@ -47,10 +47,12 @@ import uniffi.aid_mvvm_core.ObserverId
 import uniffi.aid_mvvm_router.DeepLinkException
 import uniffi.aid_mvvm_router.FfiConverterTypeDeepLinkError
 import uniffi.aid_mvvm_router.FfiConverterTypeModalPresentation
+import uniffi.aid_mvvm_router.FfiConverterTypeResolvedNavigationTransition
 import uniffi.aid_mvvm_router.FfiConverterTypeRouterError
 import uniffi.aid_mvvm_router.FfiConverterTypeSerializedRoute
 import uniffi.aid_mvvm_router.FfiConverterTypeTabId
 import uniffi.aid_mvvm_router.ModalPresentation
+import uniffi.aid_mvvm_router.ResolvedNavigationTransition
 import uniffi.aid_mvvm_router.RouterException
 import uniffi.aid_mvvm_router.SerializedRoute
 import uniffi.aid_mvvm_router.TabId
@@ -62,6 +64,7 @@ import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectId
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferObserverId
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferDeepLinkError
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferModalPresentation
+import uniffi.aid_mvvm_router.RustBuffer as RustBufferResolvedNavigationTransition
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferRouterError
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferSerializedRoute
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferTabId
@@ -811,6 +814,8 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion(
+    ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids(
     ): Int
     external fun uniffi_sample_client_core_checksum_method_itemsapp_add_observer(
@@ -948,6 +953,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_sample_client_core_fn_init_callback_vtable_itemsstateobserver(`vtable`: UniffiVTableCallbackInterfaceItemsStateObserver,
     ): Unit
+    external fun uniffi_sample_client_core_fn_func_resolve_navigation_transition_reduced_motion(`resolved`: RustBufferResolvedNavigationTransition.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
+    ): RustBufferResolvedNavigationTransition.ByValue
     external fun ffi_sample_client_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_sample_client_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
@@ -1067,6 +1074,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() and 0xFFFF) != 2581) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids() and 0xFFFF) != 56391) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2410,6 +2420,8 @@ data class AppNavigationState (
     var `currentRoute`: SampleRoute
     , 
     var `serializedCurrent`: SerializedRoute
+    , 
+    var `lastTransition`: ResolvedNavigationTransition?
     
 ){
     
@@ -2431,6 +2443,7 @@ public object FfiConverterTypeAppNavigationState: FfiConverterRustBuffer<AppNavi
             FfiConverterSequenceTypeAppModalEntry.read(buf),
             FfiConverterTypeSampleRoute.read(buf),
             FfiConverterTypeSerializedRoute.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
         )
     }
 
@@ -2439,7 +2452,8 @@ public object FfiConverterTypeAppNavigationState: FfiConverterRustBuffer<AppNavi
             FfiConverterSequenceTypeSampleRoute.allocationSize(value.`activeStack`) +
             FfiConverterSequenceTypeAppModalEntry.allocationSize(value.`modals`) +
             FfiConverterTypeSampleRoute.allocationSize(value.`currentRoute`) +
-            FfiConverterTypeSerializedRoute.allocationSize(value.`serializedCurrent`)
+            FfiConverterTypeSerializedRoute.allocationSize(value.`serializedCurrent`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`lastTransition`)
     )
 
     override fun write(value: AppNavigationState, buf: ByteBuffer) {
@@ -2448,6 +2462,7 @@ public object FfiConverterTypeAppNavigationState: FfiConverterRustBuffer<AppNavi
             FfiConverterSequenceTypeAppModalEntry.write(value.`modals`, buf)
             FfiConverterTypeSampleRoute.write(value.`currentRoute`, buf)
             FfiConverterTypeSerializedRoute.write(value.`serializedCurrent`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`lastTransition`, buf)
     }
 }
 
@@ -2794,6 +2809,8 @@ data class ItemsNavigationState (
     var `currentRoute`: ItemsRoute
     , 
     var `serializedCurrent`: SerializedRoute
+    , 
+    var `lastTransition`: ResolvedNavigationTransition?
     
 ){
     
@@ -2815,6 +2832,7 @@ public object FfiConverterTypeItemsNavigationState: FfiConverterRustBuffer<Items
             FfiConverterSequenceTypeItemsModalEntry.read(buf),
             FfiConverterTypeItemsRoute.read(buf),
             FfiConverterTypeSerializedRoute.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
         )
     }
 
@@ -2823,7 +2841,8 @@ public object FfiConverterTypeItemsNavigationState: FfiConverterRustBuffer<Items
             FfiConverterSequenceTypeItemsRoute.allocationSize(value.`activeStack`) +
             FfiConverterSequenceTypeItemsModalEntry.allocationSize(value.`modals`) +
             FfiConverterTypeItemsRoute.allocationSize(value.`currentRoute`) +
-            FfiConverterTypeSerializedRoute.allocationSize(value.`serializedCurrent`)
+            FfiConverterTypeSerializedRoute.allocationSize(value.`serializedCurrent`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`lastTransition`)
     )
 
     override fun write(value: ItemsNavigationState, buf: ByteBuffer) {
@@ -2832,6 +2851,7 @@ public object FfiConverterTypeItemsNavigationState: FfiConverterRustBuffer<Items
             FfiConverterSequenceTypeItemsModalEntry.write(value.`modals`, buf)
             FfiConverterTypeItemsRoute.write(value.`currentRoute`, buf)
             FfiConverterTypeSerializedRoute.write(value.`serializedCurrent`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`lastTransition`, buf)
     }
 }
 
@@ -2942,6 +2962,8 @@ data class ItemsTabWorkspace (
     var `tabs`: List<ItemsDocumentTab>
     , 
     var `activeTab`: TabId?
+    , 
+    var `lastTransition`: ResolvedNavigationTransition?
     
 ){
     
@@ -2960,17 +2982,20 @@ public object FfiConverterTypeItemsTabWorkspace: FfiConverterRustBuffer<ItemsTab
         return ItemsTabWorkspace(
             FfiConverterSequenceTypeItemsDocumentTab.read(buf),
             FfiConverterOptionalTypeTabId.read(buf),
+            FfiConverterOptionalTypeResolvedNavigationTransition.read(buf),
         )
     }
 
     override fun allocationSize(value: ItemsTabWorkspace) = (
             FfiConverterSequenceTypeItemsDocumentTab.allocationSize(value.`tabs`) +
-            FfiConverterOptionalTypeTabId.allocationSize(value.`activeTab`)
+            FfiConverterOptionalTypeTabId.allocationSize(value.`activeTab`) +
+            FfiConverterOptionalTypeResolvedNavigationTransition.allocationSize(value.`lastTransition`)
     )
 
     override fun write(value: ItemsTabWorkspace, buf: ByteBuffer) {
             FfiConverterSequenceTypeItemsDocumentTab.write(value.`tabs`, buf)
             FfiConverterOptionalTypeTabId.write(value.`activeTab`, buf)
+            FfiConverterOptionalTypeResolvedNavigationTransition.write(value.`lastTransition`, buf)
     }
 }
 
@@ -5111,6 +5136,38 @@ public object FfiConverterOptionalTypeEffectId: FfiConverterRustBuffer<EffectId?
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeResolvedNavigationTransition: FfiConverterRustBuffer<ResolvedNavigationTransition?> {
+    override fun read(buf: ByteBuffer): ResolvedNavigationTransition? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeResolvedNavigationTransition.read(buf)
+    }
+
+    override fun allocationSize(value: ResolvedNavigationTransition?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeResolvedNavigationTransition.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ResolvedNavigationTransition?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeResolvedNavigationTransition.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeTabId: FfiConverterRustBuffer<TabId?> {
     override fun read(buf: ByteBuffer): TabId? {
         if (buf.get().toInt() == 0) {
@@ -5517,6 +5574,8 @@ public object FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer<List<S
 
 
 
+
+
 object CoreExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<CoreException> {
     override fun lift(error_buf: RustBuffer.ByValue): CoreException =
         uniffi.aid_mvvm_core.CoreException.ErrorHandler.lift(
@@ -5555,4 +5614,17 @@ object RouterExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<Ro
             }
         )
 }
+    @Throws(SampleException::class) fun `resolveNavigationTransitionReducedMotion`(`resolved`: ResolvedNavigationTransition, `reducedMotion`: kotlin.Boolean): ResolvedNavigationTransition {
+            return FfiConverterTypeResolvedNavigationTransition.lift(
+    uniffiRustCallWithError(SampleException) { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_func_resolve_navigation_transition_reduced_motion(
+    
+        
+        FfiConverterTypeResolvedNavigationTransition.lower(`resolved`),
+        FfiConverterBoolean.lower(`reducedMotion`),_status)
+}
+    )
+    }
+    
+
 

@@ -1205,15 +1205,17 @@ public struct AppNavigationState: Equatable, Hashable {
     public var modals: [AppModalEntry]
     public var currentRoute: SampleRoute
     public var serializedCurrent: SerializedRoute
+    public var lastTransition: ResolvedNavigationTransition?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(activeTab: TabId?, activeStack: [SampleRoute], modals: [AppModalEntry], currentRoute: SampleRoute, serializedCurrent: SerializedRoute) {
+    public init(activeTab: TabId?, activeStack: [SampleRoute], modals: [AppModalEntry], currentRoute: SampleRoute, serializedCurrent: SerializedRoute, lastTransition: ResolvedNavigationTransition?) {
         self.activeTab = activeTab
         self.activeStack = activeStack
         self.modals = modals
         self.currentRoute = currentRoute
         self.serializedCurrent = serializedCurrent
+        self.lastTransition = lastTransition
     }
 
     
@@ -1236,7 +1238,8 @@ public struct FfiConverterTypeAppNavigationState: FfiConverterRustBuffer {
                 activeStack: FfiConverterSequenceTypeSampleRoute.read(from: &buf), 
                 modals: FfiConverterSequenceTypeAppModalEntry.read(from: &buf), 
                 currentRoute: FfiConverterTypeSampleRoute.read(from: &buf), 
-                serializedCurrent: FfiConverterTypeSerializedRoute.read(from: &buf)
+                serializedCurrent: FfiConverterTypeSerializedRoute.read(from: &buf), 
+                lastTransition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
         )
     }
 
@@ -1246,6 +1249,7 @@ public struct FfiConverterTypeAppNavigationState: FfiConverterRustBuffer {
         FfiConverterSequenceTypeAppModalEntry.write(value.modals, into: &buf)
         FfiConverterTypeSampleRoute.write(value.currentRoute, into: &buf)
         FfiConverterTypeSerializedRoute.write(value.serializedCurrent, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.lastTransition, into: &buf)
     }
 }
 
@@ -1701,15 +1705,17 @@ public struct ItemsNavigationState: Equatable, Hashable {
     public var modals: [ItemsModalEntry]
     public var currentRoute: ItemsRoute
     public var serializedCurrent: SerializedRoute
+    public var lastTransition: ResolvedNavigationTransition?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(activeTab: TabId?, activeStack: [ItemsRoute], modals: [ItemsModalEntry], currentRoute: ItemsRoute, serializedCurrent: SerializedRoute) {
+    public init(activeTab: TabId?, activeStack: [ItemsRoute], modals: [ItemsModalEntry], currentRoute: ItemsRoute, serializedCurrent: SerializedRoute, lastTransition: ResolvedNavigationTransition?) {
         self.activeTab = activeTab
         self.activeStack = activeStack
         self.modals = modals
         self.currentRoute = currentRoute
         self.serializedCurrent = serializedCurrent
+        self.lastTransition = lastTransition
     }
 
     
@@ -1732,7 +1738,8 @@ public struct FfiConverterTypeItemsNavigationState: FfiConverterRustBuffer {
                 activeStack: FfiConverterSequenceTypeItemsRoute.read(from: &buf), 
                 modals: FfiConverterSequenceTypeItemsModalEntry.read(from: &buf), 
                 currentRoute: FfiConverterTypeItemsRoute.read(from: &buf), 
-                serializedCurrent: FfiConverterTypeSerializedRoute.read(from: &buf)
+                serializedCurrent: FfiConverterTypeSerializedRoute.read(from: &buf), 
+                lastTransition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
         )
     }
 
@@ -1742,6 +1749,7 @@ public struct FfiConverterTypeItemsNavigationState: FfiConverterRustBuffer {
         FfiConverterSequenceTypeItemsModalEntry.write(value.modals, into: &buf)
         FfiConverterTypeItemsRoute.write(value.currentRoute, into: &buf)
         FfiConverterTypeSerializedRoute.write(value.serializedCurrent, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.lastTransition, into: &buf)
     }
 }
 
@@ -1892,12 +1900,14 @@ public func FfiConverterTypeItemsState_lift(_ buf: RustBuffer) throws -> ItemsSt
 public struct ItemsTabWorkspace: Equatable, Hashable {
     public var tabs: [ItemsDocumentTab]
     public var activeTab: TabId?
+    public var lastTransition: ResolvedNavigationTransition?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(tabs: [ItemsDocumentTab], activeTab: TabId?) {
+    public init(tabs: [ItemsDocumentTab], activeTab: TabId?, lastTransition: ResolvedNavigationTransition?) {
         self.tabs = tabs
         self.activeTab = activeTab
+        self.lastTransition = lastTransition
     }
 
     
@@ -1917,13 +1927,15 @@ public struct FfiConverterTypeItemsTabWorkspace: FfiConverterRustBuffer {
         return
             try ItemsTabWorkspace(
                 tabs: FfiConverterSequenceTypeItemsDocumentTab.read(from: &buf), 
-                activeTab: FfiConverterOptionTypeTabId.read(from: &buf)
+                activeTab: FfiConverterOptionTypeTabId.read(from: &buf), 
+                lastTransition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
         )
     }
 
     public static func write(_ value: ItemsTabWorkspace, into buf: inout [UInt8]) {
         FfiConverterSequenceTypeItemsDocumentTab.write(value.tabs, into: &buf)
         FfiConverterOptionTypeTabId.write(value.activeTab, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.lastTransition, into: &buf)
     }
 }
 
@@ -3664,6 +3676,30 @@ fileprivate struct FfiConverterOptionTypeEffectId: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeResolvedNavigationTransition: FfiConverterRustBuffer {
+    typealias SwiftType = ResolvedNavigationTransition?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeResolvedNavigationTransition.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeResolvedNavigationTransition.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeTabId: FfiConverterRustBuffer {
     typealias SwiftType = TabId?
 
@@ -4009,6 +4045,15 @@ fileprivate struct FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer {
         return seq
     }
 }
+public func resolveNavigationTransitionReducedMotion(resolved: ResolvedNavigationTransition, reducedMotion: Bool)throws  -> ResolvedNavigationTransition  {
+    return try  FfiConverterTypeResolvedNavigationTransition_lift(try rustCallWithError(FfiConverterTypeSampleError_lift) {
+        uniffiCallStatus in
+    uniffi_sample_client_core_fn_func_resolve_navigation_transition_reduced_motion(
+        FfiConverterTypeResolvedNavigationTransition_lower(resolved),
+        FfiConverterBool.lower(reducedMotion),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -4024,6 +4069,9 @@ private let initializationResult: InitializationResult = {
     let scaffolding_contract_version = ffi_sample_client_core_uniffi_contract_version()
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
+    }
+    if (uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() != 2581) {
+        return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_sample_client_core_checksum_method_itemsapp_active_effect_ids() != 56391) {
         return InitializationResult.apiChecksumMismatch

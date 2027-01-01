@@ -488,11 +488,43 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt16: FfiConverterPrimitive {
+    typealias FfiType = UInt16
+    typealias SwiftType = UInt16
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt16 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     typealias FfiType = UInt32
     typealias SwiftType = UInt32
 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
+    typealias FfiType = UInt64
+    typealias SwiftType = UInt64
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt64 {
         return try lift(readInt(&buf))
     }
 
@@ -676,6 +708,174 @@ public func FfiConverterTypeCoordinatorInfo_lift(_ buf: RustBuffer) throws -> Co
 }
 
 
+public struct NavigationTransitionDefaults: Equatable, Hashable {
+    public var push: NavigationTransition?
+    public var pop: NavigationTransition?
+    public var popToRoot: NavigationTransition?
+    public var popToDepth: NavigationTransition?
+    public var replace: NavigationTransition?
+    public var reset: NavigationTransition?
+    public var presentModal: NavigationTransition?
+    public var dismissModal: NavigationTransition?
+    public var dismissAllModals: NavigationTransition?
+    public var switchTab: NavigationTransition?
+    public var documentTabOpen: NavigationTransition?
+    public var documentTabClose: NavigationTransition?
+    public var documentTabReorder: NavigationTransition?
+    public var documentTabSelect: NavigationTransition?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(push: NavigationTransition?, pop: NavigationTransition?, popToRoot: NavigationTransition?, popToDepth: NavigationTransition?, replace: NavigationTransition?, reset: NavigationTransition?, presentModal: NavigationTransition?, dismissModal: NavigationTransition?, dismissAllModals: NavigationTransition?, switchTab: NavigationTransition?, documentTabOpen: NavigationTransition?, documentTabClose: NavigationTransition?, documentTabReorder: NavigationTransition?, documentTabSelect: NavigationTransition?) {
+        self.push = push
+        self.pop = pop
+        self.popToRoot = popToRoot
+        self.popToDepth = popToDepth
+        self.replace = replace
+        self.reset = reset
+        self.presentModal = presentModal
+        self.dismissModal = dismissModal
+        self.dismissAllModals = dismissAllModals
+        self.switchTab = switchTab
+        self.documentTabOpen = documentTabOpen
+        self.documentTabClose = documentTabClose
+        self.documentTabReorder = documentTabReorder
+        self.documentTabSelect = documentTabSelect
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NavigationTransitionDefaults: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNavigationTransitionDefaults: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NavigationTransitionDefaults {
+        return
+            try NavigationTransitionDefaults(
+                push: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                pop: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                popToRoot: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                popToDepth: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                replace: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                reset: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                presentModal: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                dismissModal: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                dismissAllModals: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                switchTab: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                documentTabOpen: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                documentTabClose: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                documentTabReorder: FfiConverterOptionTypeNavigationTransition.read(from: &buf), 
+                documentTabSelect: FfiConverterOptionTypeNavigationTransition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NavigationTransitionDefaults, into buf: inout [UInt8]) {
+        FfiConverterOptionTypeNavigationTransition.write(value.push, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.pop, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.popToRoot, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.popToDepth, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.replace, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.reset, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.presentModal, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.dismissModal, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.dismissAllModals, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.switchTab, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.documentTabOpen, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.documentTabClose, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.documentTabReorder, into: &buf)
+        FfiConverterOptionTypeNavigationTransition.write(value.documentTabSelect, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNavigationTransitionDefaults_lift(_ buf: RustBuffer) throws -> NavigationTransitionDefaults {
+    return try FfiConverterTypeNavigationTransitionDefaults.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeNavigationTransitionDefaults_lower(_ value: NavigationTransitionDefaults) -> RustBuffer {
+    return FfiConverterTypeNavigationTransitionDefaults.lower(value)
+}
+
+
+public struct ResolvedNavigationTransition: Equatable, Hashable {
+    public var sequenceId: UInt64
+    public var kind: NavigationTransitionKind
+    public var transition: NavigationTransition
+    public var direction: TransitionDirection
+    public var modalPresentation: ModalPresentation?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(sequenceId: UInt64, kind: NavigationTransitionKind, transition: NavigationTransition, direction: TransitionDirection, modalPresentation: ModalPresentation?) {
+        self.sequenceId = sequenceId
+        self.kind = kind
+        self.transition = transition
+        self.direction = direction
+        self.modalPresentation = modalPresentation
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ResolvedNavigationTransition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeResolvedNavigationTransition: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ResolvedNavigationTransition {
+        return
+            try ResolvedNavigationTransition(
+                sequenceId: FfiConverterUInt64.read(from: &buf), 
+                kind: FfiConverterTypeNavigationTransitionKind.read(from: &buf), 
+                transition: FfiConverterTypeNavigationTransition.read(from: &buf), 
+                direction: FfiConverterTypeTransitionDirection.read(from: &buf), 
+                modalPresentation: FfiConverterOptionTypeModalPresentation.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ResolvedNavigationTransition, into buf: inout [UInt8]) {
+        FfiConverterUInt64.write(value.sequenceId, into: &buf)
+        FfiConverterTypeNavigationTransitionKind.write(value.kind, into: &buf)
+        FfiConverterTypeNavigationTransition.write(value.transition, into: &buf)
+        FfiConverterTypeTransitionDirection.write(value.direction, into: &buf)
+        FfiConverterOptionTypeModalPresentation.write(value.modalPresentation, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeResolvedNavigationTransition_lift(_ buf: RustBuffer) throws -> ResolvedNavigationTransition {
+    return try FfiConverterTypeResolvedNavigationTransition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeResolvedNavigationTransition_lower(_ value: ResolvedNavigationTransition) -> RustBuffer {
+    return FfiConverterTypeResolvedNavigationTransition.lower(value)
+}
+
+
 public struct RouteParam: Equatable, Hashable {
     public var key: String
     public var value: String
@@ -847,6 +1047,60 @@ public func FfiConverterTypeSerializedModalEntry_lift(_ buf: RustBuffer) throws 
 #endif
 @Sendable public func FfiConverterTypeSerializedModalEntry_lower(_ value: SerializedModalEntry) -> RustBuffer {
     return FfiConverterTypeSerializedModalEntry.lower(value)
+}
+
+
+public struct SerializedNavigationCommandOutcome: Equatable, Hashable {
+    public var state: SerializedNavigationState
+    public var transition: ResolvedNavigationTransition?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(state: SerializedNavigationState, transition: ResolvedNavigationTransition?) {
+        self.state = state
+        self.transition = transition
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SerializedNavigationCommandOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSerializedNavigationCommandOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SerializedNavigationCommandOutcome {
+        return
+            try SerializedNavigationCommandOutcome(
+                state: FfiConverterTypeSerializedNavigationState.read(from: &buf), 
+                transition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SerializedNavigationCommandOutcome, into buf: inout [UInt8]) {
+        FfiConverterTypeSerializedNavigationState.write(value.state, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.transition, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSerializedNavigationCommandOutcome_lift(_ buf: RustBuffer) throws -> SerializedNavigationCommandOutcome {
+    return try FfiConverterTypeSerializedNavigationCommandOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSerializedNavigationCommandOutcome_lower(_ value: SerializedNavigationCommandOutcome) -> RustBuffer {
+    return FfiConverterTypeSerializedNavigationCommandOutcome.lower(value)
 }
 
 
@@ -1116,6 +1370,64 @@ public func FfiConverterTypeSerializedTabWorkspace_lift(_ buf: RustBuffer) throw
 }
 
 
+public struct SerializedTabWorkspaceCommandOutcome: Equatable, Hashable {
+    public var state: SerializedTabWorkspace
+    public var effects: [TabWorkspaceEffect]
+    public var transition: ResolvedNavigationTransition?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(state: SerializedTabWorkspace, effects: [TabWorkspaceEffect], transition: ResolvedNavigationTransition?) {
+        self.state = state
+        self.effects = effects
+        self.transition = transition
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SerializedTabWorkspaceCommandOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSerializedTabWorkspaceCommandOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SerializedTabWorkspaceCommandOutcome {
+        return
+            try SerializedTabWorkspaceCommandOutcome(
+                state: FfiConverterTypeSerializedTabWorkspace.read(from: &buf), 
+                effects: FfiConverterSequenceTypeTabWorkspaceEffect.read(from: &buf), 
+                transition: FfiConverterOptionTypeResolvedNavigationTransition.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SerializedTabWorkspaceCommandOutcome, into buf: inout [UInt8]) {
+        FfiConverterTypeSerializedTabWorkspace.write(value.state, into: &buf)
+        FfiConverterSequenceTypeTabWorkspaceEffect.write(value.effects, into: &buf)
+        FfiConverterOptionTypeResolvedNavigationTransition.write(value.transition, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSerializedTabWorkspaceCommandOutcome_lift(_ buf: RustBuffer) throws -> SerializedTabWorkspaceCommandOutcome {
+    return try FfiConverterTypeSerializedTabWorkspaceCommandOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSerializedTabWorkspaceCommandOutcome_lower(_ value: SerializedTabWorkspaceCommandOutcome) -> RustBuffer {
+    return FfiConverterTypeSerializedTabWorkspaceCommandOutcome.lower(value)
+}
+
+
 public struct SerializedTabWorkspaceTransition: Equatable, Hashable {
     public var state: SerializedTabWorkspace
     public var effects: [TabWorkspaceEffect]
@@ -1218,6 +1530,106 @@ public func FfiConverterTypeTabId_lift(_ buf: RustBuffer) throws -> TabId {
 @Sendable public func FfiConverterTypeTabId_lower(_ value: TabId) -> RustBuffer {
     return FfiConverterTypeTabId.lower(value)
 }
+
+
+
+public enum BuiltInTransition: Equatable, Hashable {
+    
+    case platformDefault
+    case none
+    case slide(direction: SlideDirection
+    )
+    case fade
+    case scale
+    case zoom(elementKey: String
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension BuiltInTransition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBuiltInTransition: FfiConverterRustBuffer {
+    typealias SwiftType = BuiltInTransition
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BuiltInTransition {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .platformDefault
+        
+        case 2: return .none
+        
+        case 3: return .slide(direction: try FfiConverterTypeSlideDirection.read(from: &buf)
+        )
+        
+        case 4: return .fade
+        
+        case 5: return .scale
+        
+        case 6: return .zoom(elementKey: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: BuiltInTransition, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .platformDefault:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .none:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .slide(direction):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeSlideDirection.write(direction, into: &buf)
+            
+        
+        case .fade:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .scale:
+            writeInt(&buf, Int32(5))
+        
+        
+        case let .zoom(elementKey):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(elementKey, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBuiltInTransition_lift(_ buf: RustBuffer) throws -> BuiltInTransition {
+    return try FfiConverterTypeBuiltInTransition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeBuiltInTransition_lower(_ value: BuiltInTransition) -> RustBuffer {
+    return FfiConverterTypeBuiltInTransition.lower(value)
+}
+
 
 
 public 
@@ -1862,6 +2274,11 @@ public enum ModalPresentation: Equatable, Hashable {
     
     case sheet
     case fullScreen
+    case configuredSheet(detents: [SheetDetent], interactiveDismiss: Bool
+    )
+    case popover(anchorKey: String, adaptiveFallback: PopoverFallback
+    )
+    case alert
 
 
 
@@ -1887,6 +2304,14 @@ public struct FfiConverterTypeModalPresentation: FfiConverterRustBuffer {
         
         case 2: return .fullScreen
         
+        case 3: return .configuredSheet(detents: try FfiConverterSequenceTypeSheetDetent.read(from: &buf), interactiveDismiss: try FfiConverterBool.read(from: &buf)
+        )
+        
+        case 4: return .popover(anchorKey: try FfiConverterString.read(from: &buf), adaptiveFallback: try FfiConverterTypePopoverFallback.read(from: &buf)
+        )
+        
+        case 5: return .alert
+        
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
@@ -1901,6 +2326,22 @@ public struct FfiConverterTypeModalPresentation: FfiConverterRustBuffer {
         
         case .fullScreen:
             writeInt(&buf, Int32(2))
+        
+        
+        case let .configuredSheet(detents,interactiveDismiss):
+            writeInt(&buf, Int32(3))
+            FfiConverterSequenceTypeSheetDetent.write(detents, into: &buf)
+            FfiConverterBool.write(interactiveDismiss, into: &buf)
+            
+        
+        case let .popover(anchorKey,adaptiveFallback):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(anchorKey, into: &buf)
+            FfiConverterTypePopoverFallback.write(adaptiveFallback, into: &buf)
+            
+        
+        case .alert:
+            writeInt(&buf, Int32(5))
         
         }
     }
@@ -1919,6 +2360,363 @@ public func FfiConverterTypeModalPresentation_lift(_ buf: RustBuffer) throws -> 
 #endif
 @Sendable public func FfiConverterTypeModalPresentation_lower(_ value: ModalPresentation) -> RustBuffer {
     return FfiConverterTypeModalPresentation.lower(value)
+}
+
+
+
+
+public enum NavigationTransition: Equatable, Hashable {
+    
+    case platformDefault
+    case none
+    case slide(direction: SlideDirection, timing: TransitionTiming
+    )
+    case fade(timing: TransitionTiming
+    )
+    case scale(timing: TransitionTiming
+    )
+    case zoom(elementKey: String, timing: TransitionTiming
+    )
+    case custom(name: String, fallback: BuiltInTransition, timing: TransitionTiming
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension NavigationTransition: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNavigationTransition: FfiConverterRustBuffer {
+    typealias SwiftType = NavigationTransition
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NavigationTransition {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .platformDefault
+        
+        case 2: return .none
+        
+        case 3: return .slide(direction: try FfiConverterTypeSlideDirection.read(from: &buf), timing: try FfiConverterTypeTransitionTiming.read(from: &buf)
+        )
+        
+        case 4: return .fade(timing: try FfiConverterTypeTransitionTiming.read(from: &buf)
+        )
+        
+        case 5: return .scale(timing: try FfiConverterTypeTransitionTiming.read(from: &buf)
+        )
+        
+        case 6: return .zoom(elementKey: try FfiConverterString.read(from: &buf), timing: try FfiConverterTypeTransitionTiming.read(from: &buf)
+        )
+        
+        case 7: return .custom(name: try FfiConverterString.read(from: &buf), fallback: try FfiConverterTypeBuiltInTransition.read(from: &buf), timing: try FfiConverterTypeTransitionTiming.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: NavigationTransition, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .platformDefault:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .none:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .slide(direction,timing):
+            writeInt(&buf, Int32(3))
+            FfiConverterTypeSlideDirection.write(direction, into: &buf)
+            FfiConverterTypeTransitionTiming.write(timing, into: &buf)
+            
+        
+        case let .fade(timing):
+            writeInt(&buf, Int32(4))
+            FfiConverterTypeTransitionTiming.write(timing, into: &buf)
+            
+        
+        case let .scale(timing):
+            writeInt(&buf, Int32(5))
+            FfiConverterTypeTransitionTiming.write(timing, into: &buf)
+            
+        
+        case let .zoom(elementKey,timing):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(elementKey, into: &buf)
+            FfiConverterTypeTransitionTiming.write(timing, into: &buf)
+            
+        
+        case let .custom(name,fallback,timing):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(name, into: &buf)
+            FfiConverterTypeBuiltInTransition.write(fallback, into: &buf)
+            FfiConverterTypeTransitionTiming.write(timing, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNavigationTransition_lift(_ buf: RustBuffer) throws -> NavigationTransition {
+    return try FfiConverterTypeNavigationTransition.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeNavigationTransition_lower(_ value: NavigationTransition) -> RustBuffer {
+    return FfiConverterTypeNavigationTransition.lower(value)
+}
+
+
+
+
+public enum NavigationTransitionKind: Equatable, Hashable {
+    
+    case push
+    case pop
+    case popToRoot
+    case popToDepth
+    case replace
+    case reset
+    case presentModal
+    case dismissModal
+    case dismissAllModals
+    case switchTab
+    case documentTabOpen
+    case documentTabClose
+    case documentTabReorder
+    case documentTabSelect
+    case deepLink
+    case restore
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension NavigationTransitionKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNavigationTransitionKind: FfiConverterRustBuffer {
+    typealias SwiftType = NavigationTransitionKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NavigationTransitionKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .push
+        
+        case 2: return .pop
+        
+        case 3: return .popToRoot
+        
+        case 4: return .popToDepth
+        
+        case 5: return .replace
+        
+        case 6: return .reset
+        
+        case 7: return .presentModal
+        
+        case 8: return .dismissModal
+        
+        case 9: return .dismissAllModals
+        
+        case 10: return .switchTab
+        
+        case 11: return .documentTabOpen
+        
+        case 12: return .documentTabClose
+        
+        case 13: return .documentTabReorder
+        
+        case 14: return .documentTabSelect
+        
+        case 15: return .deepLink
+        
+        case 16: return .restore
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: NavigationTransitionKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .push:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .pop:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .popToRoot:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .popToDepth:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .replace:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .reset:
+            writeInt(&buf, Int32(6))
+        
+        
+        case .presentModal:
+            writeInt(&buf, Int32(7))
+        
+        
+        case .dismissModal:
+            writeInt(&buf, Int32(8))
+        
+        
+        case .dismissAllModals:
+            writeInt(&buf, Int32(9))
+        
+        
+        case .switchTab:
+            writeInt(&buf, Int32(10))
+        
+        
+        case .documentTabOpen:
+            writeInt(&buf, Int32(11))
+        
+        
+        case .documentTabClose:
+            writeInt(&buf, Int32(12))
+        
+        
+        case .documentTabReorder:
+            writeInt(&buf, Int32(13))
+        
+        
+        case .documentTabSelect:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .deepLink:
+            writeInt(&buf, Int32(15))
+        
+        
+        case .restore:
+            writeInt(&buf, Int32(16))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNavigationTransitionKind_lift(_ buf: RustBuffer) throws -> NavigationTransitionKind {
+    return try FfiConverterTypeNavigationTransitionKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeNavigationTransitionKind_lower(_ value: NavigationTransitionKind) -> RustBuffer {
+    return FfiConverterTypeNavigationTransitionKind.lower(value)
+}
+
+
+
+
+public enum PopoverFallback: Equatable, Hashable {
+    
+    case sheet
+    case fullScreen
+    case alert
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension PopoverFallback: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePopoverFallback: FfiConverterRustBuffer {
+    typealias SwiftType = PopoverFallback
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PopoverFallback {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .sheet
+        
+        case 2: return .fullScreen
+        
+        case 3: return .alert
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: PopoverFallback, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .sheet:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .fullScreen:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .alert:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePopoverFallback_lift(_ buf: RustBuffer) throws -> PopoverFallback {
+    return try FfiConverterTypePopoverFallback.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypePopoverFallback_lower(_ value: PopoverFallback) -> RustBuffer {
+    return FfiConverterTypePopoverFallback.lower(value)
 }
 
 
@@ -1957,6 +2755,14 @@ enum RouterError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case CannotReorderPinnedTab
     case TabWorkspaceJson(message: String
     )
+    case EmptyTransitionElementKey
+    case EmptyCustomTransitionName
+    case InvalidTransitionTiming(message: String
+    )
+    case EmptySheetDetents
+    case InvalidSheetDetent(message: String
+    )
+    case EmptyPopoverAnchorKey
 
     
 
@@ -2026,6 +2832,16 @@ public struct FfiConverterTypeRouterError: FfiConverterRustBuffer {
         case 20: return .TabWorkspaceJson(
             message: try FfiConverterString.read(from: &buf)
             )
+        case 21: return .EmptyTransitionElementKey
+        case 22: return .EmptyCustomTransitionName
+        case 23: return .InvalidTransitionTiming(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 24: return .EmptySheetDetents
+        case 25: return .InvalidSheetDetent(
+            message: try FfiConverterString.read(from: &buf)
+            )
+        case 26: return .EmptyPopoverAnchorKey
 
          default: throw UniffiInternalError.unexpectedEnumCase
         }
@@ -2128,6 +2944,32 @@ public struct FfiConverterTypeRouterError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(20))
             FfiConverterString.write(message, into: &buf)
             
+        
+        case .EmptyTransitionElementKey:
+            writeInt(&buf, Int32(21))
+        
+        
+        case .EmptyCustomTransitionName:
+            writeInt(&buf, Int32(22))
+        
+        
+        case let .InvalidTransitionTiming(message):
+            writeInt(&buf, Int32(23))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case .EmptySheetDetents:
+            writeInt(&buf, Int32(24))
+        
+        
+        case let .InvalidSheetDetent(message):
+            writeInt(&buf, Int32(25))
+            FfiConverterString.write(message, into: &buf)
+            
+        
+        case .EmptyPopoverAnchorKey:
+            writeInt(&buf, Int32(26))
+        
         }
     }
 }
@@ -2545,6 +3387,172 @@ public func FfiConverterTypeSerializedTabWorkspaceEvent_lift(_ buf: RustBuffer) 
 
 
 
+public enum SheetDetent: Equatable, Hashable {
+    
+    case medium
+    case large
+    case fraction(basisPoints: UInt16
+    )
+    case fixedHeight(points: UInt32
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SheetDetent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSheetDetent: FfiConverterRustBuffer {
+    typealias SwiftType = SheetDetent
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SheetDetent {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .medium
+        
+        case 2: return .large
+        
+        case 3: return .fraction(basisPoints: try FfiConverterUInt16.read(from: &buf)
+        )
+        
+        case 4: return .fixedHeight(points: try FfiConverterUInt32.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SheetDetent, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .medium:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .large:
+            writeInt(&buf, Int32(2))
+        
+        
+        case let .fraction(basisPoints):
+            writeInt(&buf, Int32(3))
+            FfiConverterUInt16.write(basisPoints, into: &buf)
+            
+        
+        case let .fixedHeight(points):
+            writeInt(&buf, Int32(4))
+            FfiConverterUInt32.write(points, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSheetDetent_lift(_ buf: RustBuffer) throws -> SheetDetent {
+    return try FfiConverterTypeSheetDetent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSheetDetent_lower(_ value: SheetDetent) -> RustBuffer {
+    return FfiConverterTypeSheetDetent.lower(value)
+}
+
+
+
+
+public enum SlideDirection: Equatable, Hashable {
+    
+    case leading
+    case trailing
+    case up
+    case down
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SlideDirection: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSlideDirection: FfiConverterRustBuffer {
+    typealias SwiftType = SlideDirection
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SlideDirection {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .leading
+        
+        case 2: return .trailing
+        
+        case 3: return .up
+        
+        case 4: return .down
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SlideDirection, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .leading:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .trailing:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .up:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .down:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSlideDirection_lift(_ buf: RustBuffer) throws -> SlideDirection {
+    return try FfiConverterTypeSlideDirection.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeSlideDirection_lower(_ value: SlideDirection) -> RustBuffer {
+    return FfiConverterTypeSlideDirection.lower(value)
+}
+
+
+
+
 public enum TabPlacement: Equatable, Hashable {
     
     case end
@@ -2671,6 +3679,240 @@ public func FfiConverterTypeTabWorkspaceEffect_lift(_ buf: RustBuffer) throws ->
 }
 
 
+
+
+public enum TransitionDirection: Equatable, Hashable {
+    
+    case forward
+    case reverse
+    case neutral
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TransitionDirection: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTransitionDirection: FfiConverterRustBuffer {
+    typealias SwiftType = TransitionDirection
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TransitionDirection {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .forward
+        
+        case 2: return .reverse
+        
+        case 3: return .neutral
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TransitionDirection, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .forward:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .reverse:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .neutral:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransitionDirection_lift(_ buf: RustBuffer) throws -> TransitionDirection {
+    return try FfiConverterTypeTransitionDirection.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTransitionDirection_lower(_ value: TransitionDirection) -> RustBuffer {
+    return FfiConverterTypeTransitionDirection.lower(value)
+}
+
+
+
+
+public enum TransitionEasing: Equatable, Hashable {
+    
+    case linear
+    case easeIn
+    case easeOut
+    case easeInOut
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TransitionEasing: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTransitionEasing: FfiConverterRustBuffer {
+    typealias SwiftType = TransitionEasing
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TransitionEasing {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .linear
+        
+        case 2: return .easeIn
+        
+        case 3: return .easeOut
+        
+        case 4: return .easeInOut
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TransitionEasing, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .linear:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .easeIn:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .easeOut:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .easeInOut:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransitionEasing_lift(_ buf: RustBuffer) throws -> TransitionEasing {
+    return try FfiConverterTypeTransitionEasing.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTransitionEasing_lower(_ value: TransitionEasing) -> RustBuffer {
+    return FfiConverterTypeTransitionEasing.lower(value)
+}
+
+
+
+
+public enum TransitionTiming: Equatable, Hashable {
+    
+    case platformDefault
+    case duration(durationMs: UInt32, easing: TransitionEasing
+    )
+    case spring(responseMs: UInt32, dampingRatioBps: UInt16
+    )
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension TransitionTiming: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTransitionTiming: FfiConverterRustBuffer {
+    typealias SwiftType = TransitionTiming
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TransitionTiming {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .platformDefault
+        
+        case 2: return .duration(durationMs: try FfiConverterUInt32.read(from: &buf), easing: try FfiConverterTypeTransitionEasing.read(from: &buf)
+        )
+        
+        case 3: return .spring(responseMs: try FfiConverterUInt32.read(from: &buf), dampingRatioBps: try FfiConverterUInt16.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: TransitionTiming, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .platformDefault:
+            writeInt(&buf, Int32(1))
+        
+        
+        case let .duration(durationMs,easing):
+            writeInt(&buf, Int32(2))
+            FfiConverterUInt32.write(durationMs, into: &buf)
+            FfiConverterTypeTransitionEasing.write(easing, into: &buf)
+            
+        
+        case let .spring(responseMs,dampingRatioBps):
+            writeInt(&buf, Int32(3))
+            FfiConverterUInt32.write(responseMs, into: &buf)
+            FfiConverterUInt16.write(dampingRatioBps, into: &buf)
+            
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTransitionTiming_lift(_ buf: RustBuffer) throws -> TransitionTiming {
+    return try FfiConverterTypeTransitionTiming.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+@Sendable public func FfiConverterTypeTransitionTiming_lower(_ value: TransitionTiming) -> RustBuffer {
+    return FfiConverterTypeTransitionTiming.lower(value)
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -2698,6 +3940,30 @@ fileprivate struct FfiConverterOptionTypeCoordinatorId: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeResolvedNavigationTransition: FfiConverterRustBuffer {
+    typealias SwiftType = ResolvedNavigationTransition?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeResolvedNavigationTransition.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeResolvedNavigationTransition.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeTabId: FfiConverterRustBuffer {
     typealias SwiftType = TabId?
 
@@ -2714,6 +3980,54 @@ fileprivate struct FfiConverterOptionTypeTabId: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeTabId.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeModalPresentation: FfiConverterRustBuffer {
+    typealias SwiftType = ModalPresentation?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeModalPresentation.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeModalPresentation.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeNavigationTransition: FfiConverterRustBuffer {
+    typealias SwiftType = NavigationTransition?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeNavigationTransition.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeNavigationTransition.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -2897,6 +4211,31 @@ fileprivate struct FfiConverterSequenceTypeSerializedTabStack: FfiConverterRustB
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeSheetDetent: FfiConverterRustBuffer {
+    typealias SwiftType = [SheetDetent]
+
+    public static func write(_ value: [SheetDetent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSheetDetent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SheetDetent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SheetDetent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSheetDetent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeTabWorkspaceEffect: FfiConverterRustBuffer {
     typealias SwiftType = [TabWorkspaceEffect]
 
@@ -2927,6 +4266,24 @@ public func reduceSerializedTabWorkspace(state: SerializedTabWorkspace, event: S
     )
 })
 }
+public func resolveReducedMotion(transition: NavigationTransition, reducedMotion: Bool)throws  -> NavigationTransition  {
+    return try  FfiConverterTypeNavigationTransition_lift(try rustCallWithError(FfiConverterTypeRouterError_lift) {
+        uniffiCallStatus in
+    uniffi_aid_mvvm_router_fn_func_resolve_reduced_motion(
+        FfiConverterTypeNavigationTransition_lower(transition),
+        FfiConverterBool.lower(reducedMotion),uniffiCallStatus
+    )
+})
+}
+public func resolveTransitionForReducedMotion(resolved: ResolvedNavigationTransition, reducedMotion: Bool)throws  -> ResolvedNavigationTransition  {
+    return try  FfiConverterTypeResolvedNavigationTransition_lift(try rustCallWithError(FfiConverterTypeRouterError_lift) {
+        uniffiCallStatus in
+    uniffi_aid_mvvm_router_fn_func_resolve_transition_for_reduced_motion(
+        FfiConverterTypeResolvedNavigationTransition_lower(resolved),
+        FfiConverterBool.lower(reducedMotion),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -2944,6 +4301,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.contractVersionMismatch
     }
     if (uniffi_aid_mvvm_router_checksum_func_reduce_serialized_tab_workspace() != 65029) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_aid_mvvm_router_checksum_func_resolve_reduced_motion() != 41358) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_aid_mvvm_router_checksum_func_resolve_transition_for_reduced_motion() != 49275) {
         return InitializationResult.apiChecksumMismatch
     }
 
