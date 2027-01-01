@@ -82,6 +82,18 @@ function assertThrowsKind(fn, kind, check) {
   });
 }
 
+function assertDocumentTabs(snapshot, expectedTabIds, expectedActiveTabId) {
+  const tabs = snapshot.state.tabs;
+  assert.ok(tabs, "expected snapshot state to include document tabs");
+  assert.deepEqual(
+    tabs.tabs.map((tab) => tab.id.value),
+    expectedTabIds,
+  );
+  assert.equal(tabs.active_tab.value, expectedActiveTabId);
+  assert.equal(tabs.tabs[0].pinned, true);
+  assert.equal(tabs.tabs[0].id.value, "home");
+}
+
 test("creates an app with a valid config and reports initial state", () => {
   const config = validConfig();
   const app = new ItemsApp(config);
@@ -91,6 +103,7 @@ test("creates an app with a valid config and reports initial state", () => {
   assert.equal(snapshot.state.list.kind, "idle");
   assert.equal(snapshot.state.detail.kind, "idle");
   assert.equal(snapshot.state.navigation.current_route.kind, "list");
+  assertDocumentTabs(snapshot, ["home"], "home");
 });
 
 test("rejects an invalid config with an invalid_config error", () => {
@@ -135,6 +148,7 @@ test("loads list and detail through API responses", () => {
   assert.equal(opening.snapshot.state.navigation.current_route.item_id, "item-1");
   assert.equal(opening.snapshot.state.detail.kind, "loading");
   assert.equal(opening.snapshot.state.detail.item_id, "item-1");
+  assertDocumentTabs(opening.snapshot, ["home", "item:item-1"], "item:item-1");
   const detailEffect = findEffect(opening, "fetch_detail");
   assertRequest(detailEffect, "GET", "/items/item-1");
   const detailEffectId = detailEffect.effect_id;
@@ -146,10 +160,14 @@ test("loads list and detail through API responses", () => {
   assert.equal(detailLoaded.snapshot.state.detail.item.id, detail.id);
   assert.equal(detailLoaded.snapshot.state.detail.item.title, detail.title);
   assert.equal(detailLoaded.snapshot.state.detail.item.body, detail.body);
+  assertDocumentTabs(detailLoaded.snapshot, ["home", "item:item-1"], "item:item-1");
 
-  const back = app.dispatch({ kind: "back" });
-  assert.equal(back.snapshot.state.navigation.current_route.kind, "list");
-  assert.equal(app.navigationState().current_route.kind, "list");
+  // Back acts only on the active detail tab, whose root is the detail
+  // route, so it is rejected instead of returning to the list.
+  assert.throws(() => app.dispatch({ kind: "back" }));
+  assert.equal(app.snapshot().state.navigation.current_route.kind, "detail");
+  assert.equal(app.snapshot().state.navigation.current_route.item_id, "item-1");
+  assert.equal(app.navigationState().current_route.kind, "detail");
 });
 
 test("reports list and detail error states from effect results", () => {
@@ -182,7 +200,7 @@ test("rejects an empty item id with an empty_item_id error", () => {
   );
 });
 
-test("opens a deep link to a detail route and navigates back", () => {
+test("opens a deep link to a detail route and focuses the item tab", () => {
   const app = new ItemsApp(validConfig());
   const outcome = app.dispatch({
     kind: "open_deep_link",
@@ -191,12 +209,21 @@ test("opens a deep link to a detail route and navigates back", () => {
   assert.equal(outcome.snapshot.state.navigation.current_route.kind, "detail");
   assert.equal(outcome.snapshot.state.navigation.current_route.item_id, "item-2");
   assert.equal(outcome.snapshot.state.detail.kind, "loading");
+  assertDocumentTabs(outcome.snapshot, ["home", "item:item-2"], "item:item-2");
   const detailEffect = findEffect(outcome, "fetch_detail");
   assertRequest(detailEffect, "GET", "/items/item-2");
 
-  const back = app.dispatch({ kind: "back" });
-  assert.equal(back.snapshot.state.navigation.current_route.kind, "list");
-  assert.equal(app.navigationState().current_route.kind, "list");
+  // Opening the same deep link again focuses the existing tab.
+  const again = app.dispatch({
+    kind: "open_deep_link",
+    url: "https://example.com/items/detail?id=item-2",
+  });
+  assertDocumentTabs(again.snapshot, ["home", "item:item-2"], "item:item-2");
+
+  // Back on the detail tab is rejected instead of returning to the list.
+  assert.throws(() => app.dispatch({ kind: "back" }));
+  assert.equal(app.snapshot().state.navigation.current_route.kind, "detail");
+  assert.equal(app.navigationState().current_route.kind, "detail");
 });
 
 test("ignores stale effect results and close cancels active effects", () => {

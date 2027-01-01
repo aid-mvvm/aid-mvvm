@@ -14,9 +14,12 @@ pub mod types;
 pub use config::SampleConfig;
 pub use engine::SampleClientCore;
 pub use features::items::{
-    ItemDetail, ItemDetailStatus, ItemSummary, ItemsClientCore, ItemsDispatchOutcome, ItemsEffect,
-    ItemsError, ItemsEvent, ItemsListStatus, ItemsModalEntry, ItemsNavigationAction,
-    ItemsNavigationState, ItemsReducer, ItemsRoute, ItemsSnapshot, ItemsState,
+    HOME_TAB_ID, ItemDetail, ItemDetailStatus, ItemSummary, ItemsClientCore, ItemsDispatchOutcome,
+    ItemsDocumentTab, ItemsEffect, ItemsError, ItemsEvent, ItemsListStatus, ItemsModalEntry,
+    ItemsNavigationAction, ItemsNavigationState, ItemsReducer, ItemsRoute, ItemsSnapshot,
+    ItemsState, ItemsTabWorkspace, detail_map, from_router_workspace, home_tab_id,
+    initial_tab_workspace, item_tab_id, projection_from_workspace, sync_active_navigation,
+    to_router_workspace, workspace_from_projection,
 };
 pub use reducer::SampleReducer;
 pub use types::{

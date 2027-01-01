@@ -6,15 +6,21 @@ use std::sync::{
 use aid_mvvm_core::{
     ApiMethod, ApiRequest, ApiResponse, CoreError, EffectId, Reducer, ResponseParser, Transition,
 };
-use aid_mvvm_router::NavigationEvent;
+use aid_mvvm_router::{
+    DeepLinkTabPolicy, NavigationEvent, RouterError, TabPlacement, TabWorkspaceEvent,
+    reduce_navigation,
+};
 
 use super::effect::ItemsEffect;
 use super::event::ItemsEvent;
 use super::routes::{
-    ItemsRoute, action_to_event, apply_navigation, initial_navigation, parse_items_deep_link,
-    project_navigation,
+    ItemsRoute, action_to_event, initial_navigation, navigation_from_projection,
+    parse_items_deep_link, project_navigation,
 };
 use super::state::{ItemDetail, ItemDetailStatus, ItemsError, ItemsListStatus, ItemsState};
+use super::tabs::{
+    apply_workspace_event, home_tab_id, initial_tab_workspace, item_tab_id, sync_active_tab,
+};
 use crate::config::SampleConfig;
 
 #[derive(Debug, Clone)]
@@ -38,6 +44,7 @@ impl ItemsReducer {
             active_list_effect_id: None,
             active_detail_effect_id: None,
             navigation: project_navigation(&initial_navigation()),
+            tabs: initial_tab_workspace(),
         }
     }
 
@@ -57,9 +64,25 @@ impl ItemsReducer {
         let path = format!("/items/{item_id}");
         let request = ApiRequest::new(effect_id.clone(), ApiMethod::Get, path)?
             .with_header("accept", "application/json")?;
-        next.detail = ItemDetailStatus::Loading {
-            item_id: item_id.to_owned(),
-        };
+        if let Ok(tab_id) = item_tab_id(item_id) {
+            if let Some(tab) = next.tabs.tab(&tab_id)
+                && !tab.outstanding_effects.contains(&effect_id)
+            {
+                next.tabs = apply_workspace_event(
+                    &next.tabs,
+                    TabWorkspaceEvent::TrackEffect {
+                        tab_id: tab_id.clone(),
+                        effect_id: effect_id.clone(),
+                    },
+                )?;
+            }
+            if let Some(index) = next.tabs.tabs.iter().position(|tab| tab.id == tab_id) {
+                next.tabs.tabs[index].detail = ItemDetailStatus::Loading {
+                    item_id: item_id.to_owned(),
+                };
+            }
+        }
+        sync_active_tab(&mut next);
         next.active_detail_effect_id = Some(effect_id.clone());
         Ok(Transition::new(
             next,
@@ -69,6 +92,49 @@ impl ItemsReducer {
                 request,
             }],
         ))
+    }
+
+    fn apply_navigation_to_active_tab(
+        &self,
+        next: &mut ItemsState,
+        event: NavigationEvent<ItemsRoute>,
+    ) -> Result<(), ItemsError> {
+        let active_id = next
+            .tabs
+            .active_tab
+            .clone()
+            .ok_or(RouterError::NoActiveTab)?;
+        let index = next
+            .tabs
+            .tabs
+            .iter()
+            .position(|tab| tab.id == active_id)
+            .ok_or_else(|| RouterError::UnknownTab {
+                tab_id: active_id.value.clone(),
+            })?;
+        let navigation = navigation_from_projection(&next.tabs.tabs[index].navigation)?;
+        let next_navigation = reduce_navigation(&navigation, event)?;
+        next.tabs.tabs[index].navigation = project_navigation(&next_navigation);
+        sync_active_tab(next);
+        Ok(())
+    }
+
+    fn complete_previous_detail_effect(&self, next: &mut ItemsState) {
+        if let Some(effect_id) = next.active_detail_effect_id.take()
+            && let Ok(workspace) =
+                apply_workspace_event(&next.tabs, TabWorkspaceEvent::CompleteEffect { effect_id })
+        {
+            next.tabs = workspace;
+        }
+    }
+
+    fn title_for_item(&self, state: &ItemsState, item_id: &str) -> String {
+        if let ItemsListStatus::Loaded { items } = &state.list
+            && let Some(item) = items.iter().find(|item| item.id == item_id)
+        {
+            return item.title.clone();
+        }
+        item_id.to_owned()
     }
 }
 
@@ -116,14 +182,29 @@ impl Reducer for ItemsReducer {
                 if item_id.trim().is_empty() {
                     return Err(ItemsError::EmptyItemId);
                 }
-                next.navigation = apply_navigation(
-                    &next.navigation,
-                    NavigationEvent::Push {
-                        route: ItemsRoute::Detail {
-                            item_id: item_id.clone(),
+                let tab_id = item_tab_id(&item_id)?;
+                let title = self.title_for_item(&next, &item_id);
+                if next.tabs.tab(&tab_id).is_some() {
+                    next.tabs = apply_workspace_event(
+                        &next.tabs,
+                        TabWorkspaceEvent::Select {
+                            tab_id: tab_id.clone(),
                         },
-                    },
-                )?;
+                    )?;
+                } else {
+                    next.tabs = apply_workspace_event(
+                        &next.tabs,
+                        TabWorkspaceEvent::Open {
+                            tab_id: tab_id.clone(),
+                            title,
+                            root: ItemsRoute::Detail {
+                                item_id: item_id.clone(),
+                            },
+                            placement: TabPlacement::End,
+                        },
+                    )?;
+                }
+                sync_active_tab(&mut next);
                 self.fetch_detail(next, &item_id)
             }
             ItemsEvent::LoadDetail { item_id } => {
@@ -133,43 +214,116 @@ impl Reducer for ItemsReducer {
                 self.fetch_detail(next, &item_id)
             }
             ItemsEvent::DetailLoaded { item } => {
-                next.detail = ItemDetailStatus::Loaded { item };
-                next.active_detail_effect_id = None;
+                let Some(index) = super::tabs::find_detail_tab_index(&next.tabs, &item.id) else {
+                    return Ok(Transition::state_only(next));
+                };
+                let is_active = next.tabs.active_tab.as_ref() == Some(&next.tabs.tabs[index].id);
+                next.tabs.tabs[index].detail = ItemDetailStatus::Loaded { item: item.clone() };
+                if is_active {
+                    next.detail = ItemDetailStatus::Loaded { item };
+                }
+                self.complete_previous_detail_effect(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::DetailLoadFailed { item_id, message } => {
-                next.detail = ItemDetailStatus::Error { item_id, message };
-                next.active_detail_effect_id = None;
+                let Some(index) = super::tabs::find_detail_tab_index(&next.tabs, &item_id) else {
+                    return Ok(Transition::state_only(next));
+                };
+                let is_active = next.tabs.active_tab.as_ref() == Some(&next.tabs.tabs[index].id);
+                next.tabs.tabs[index].detail = ItemDetailStatus::Error {
+                    item_id: item_id.clone(),
+                    message: message.clone(),
+                };
+                if is_active {
+                    next.detail = ItemDetailStatus::Error { item_id, message };
+                }
+                self.complete_previous_detail_effect(&mut next);
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::Navigate { action } => {
-                next.navigation = apply_navigation(&next.navigation, action_to_event(action))?;
+                self.apply_navigation_to_active_tab(&mut next, action_to_event(action))?;
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::Back => {
-                next.navigation = apply_navigation(&next.navigation, NavigationEvent::Back)?;
+                self.apply_navigation_to_active_tab(&mut next, NavigationEvent::Back)?;
                 Ok(Transition::state_only(next))
             }
             ItemsEvent::OpenDeepLink { url } => {
                 let route = parse_items_deep_link(&url)?;
                 match route {
                     ItemsRoute::List => {
-                        next.navigation =
-                            apply_navigation(&next.navigation, NavigationEvent::PopToRoot)?;
+                        next.tabs = apply_workspace_event(
+                            &next.tabs,
+                            TabWorkspaceEvent::Select {
+                                tab_id: home_tab_id(),
+                            },
+                        )?;
+                        sync_active_tab(&mut next);
                         Ok(Transition::state_only(next))
                     }
                     ItemsRoute::Detail { item_id } => {
-                        next.navigation = apply_navigation(
-                            &next.navigation,
-                            NavigationEvent::Push {
-                                route: ItemsRoute::Detail {
-                                    item_id: item_id.clone(),
+                        let tab_id = item_tab_id(&item_id)?;
+                        if next.tabs.tab(&tab_id).is_some() {
+                            next.tabs = apply_workspace_event(
+                                &next.tabs,
+                                TabWorkspaceEvent::Select {
+                                    tab_id: tab_id.clone(),
                                 },
-                            },
-                        )?;
+                            )?;
+                        } else {
+                            let title = self.title_for_item(&next, &item_id);
+                            next.tabs = apply_workspace_event(
+                                &next.tabs,
+                                TabWorkspaceEvent::OpenDeepLink {
+                                    tab_id: tab_id.clone(),
+                                    title,
+                                    route: ItemsRoute::Detail {
+                                        item_id: item_id.clone(),
+                                    },
+                                    policy: DeepLinkTabPolicy::FocusExisting,
+                                    placement: TabPlacement::End,
+                                },
+                            )?;
+                        }
+                        sync_active_tab(&mut next);
                         self.fetch_detail(next, &item_id)
                     }
                 }
+            }
+            ItemsEvent::SelectTab { tab_id } => {
+                next.tabs =
+                    apply_workspace_event(&next.tabs, TabWorkspaceEvent::Select { tab_id })?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::CloseTab { tab_id } => {
+                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::Close { tab_id })?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::CloseOtherTabs { tab_id } => {
+                next.tabs =
+                    apply_workspace_event(&next.tabs, TabWorkspaceEvent::CloseOthers { tab_id })?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::ReorderTab { tab_id, to_index } => {
+                next.tabs = apply_workspace_event(
+                    &next.tabs,
+                    TabWorkspaceEvent::Reorder { tab_id, to_index },
+                )?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::SelectNextTab => {
+                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::SelectNext)?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
+            }
+            ItemsEvent::SelectPreviousTab => {
+                next.tabs = apply_workspace_event(&next.tabs, TabWorkspaceEvent::SelectPrevious)?;
+                sync_active_tab(&mut next);
+                Ok(Transition::state_only(next))
             }
         }
     }

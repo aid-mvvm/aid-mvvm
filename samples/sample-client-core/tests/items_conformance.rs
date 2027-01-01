@@ -1,4 +1,5 @@
 use aid_mvvm_core::{ApiResponse, CoreError, EffectId};
+use aid_mvvm_router::{RouterError, TabId};
 
 use sample_client_core::config::SampleConfig;
 use sample_client_core::features::items::{
@@ -63,7 +64,8 @@ fn assert_list_loaded(
 }
 
 #[test]
-fn full_list_empty_reload_loaded_detail_back_flow() -> Result<(), Box<dyn std::error::Error>> {
+fn full_list_empty_reload_loaded_detail_then_select_home() -> Result<(), Box<dyn std::error::Error>>
+{
     let core = ItemsClientCore::new(test_config())?;
     let outcome = core.dispatch(ItemsEvent::LoadList)?;
     assert_eq!(outcome.effects.len(), 1);
@@ -113,7 +115,22 @@ fn full_list_empty_reload_loaded_detail_back_flow() -> Result<(), Box<dyn std::e
         }
     );
 
-    let outcome = core.dispatch(ItemsEvent::Back)?;
+    match core.dispatch(ItemsEvent::Back) {
+        Err(ItemsError::Router {
+            source: RouterError::CannotPopRoot,
+        }) => {}
+        other => {
+            return Err(
+                format!("expected CannotPopRoot on Back from detail tab, got {other:?}").into(),
+            );
+        }
+    }
+
+    let outcome = core.dispatch(ItemsEvent::SelectTab {
+        tab_id: TabId {
+            value: "home".to_owned(),
+        },
+    })?;
     assert_eq!(
         outcome.snapshot.state.navigation.current_route,
         ItemsRoute::List
@@ -231,7 +248,7 @@ fn api_style_load_parses_responses_and_rejects_bad_responses()
 }
 
 #[test]
-fn deep_link_and_back_navigation() -> Result<(), Box<dyn std::error::Error>> {
+fn deep_link_then_select_home_tab() -> Result<(), Box<dyn std::error::Error>> {
     let core = ItemsClientCore::new(test_config())?;
     let outcome = core.dispatch(ItemsEvent::OpenDeepLink {
         url: "aid://items/detail?id=item-2".to_owned(),
@@ -246,7 +263,22 @@ fn deep_link_and_back_navigation() -> Result<(), Box<dyn std::error::Error>> {
         &outcome.effects[0],
         ItemsEffect::FetchDetail { item_id, .. } if item_id == "item-2"
     ));
-    let outcome = core.dispatch(ItemsEvent::Back)?;
+    match core.dispatch(ItemsEvent::Back) {
+        Err(ItemsError::Router {
+            source: RouterError::CannotPopRoot,
+        }) => {}
+        other => {
+            return Err(
+                format!("expected CannotPopRoot on Back from detail tab, got {other:?}").into(),
+            );
+        }
+    }
+
+    let outcome = core.dispatch(ItemsEvent::SelectTab {
+        tab_id: TabId {
+            value: "home".to_owned(),
+        },
+    })?;
     assert_eq!(
         outcome.snapshot.state.navigation.current_route,
         ItemsRoute::List
@@ -374,6 +406,7 @@ mod uniffi_facade {
             active_list_effect_id: None,
             active_detail_effect_id: None,
             navigation: app.navigation_state(),
+            tabs: sample_client_core::features::items::initial_tab_workspace(),
         };
         let _ = EffectId {
             value: "unused".to_owned(),
