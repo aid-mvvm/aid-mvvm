@@ -28,7 +28,7 @@ fun main(args: Array<String>) {
 
         // Direct UniFFI check: deep-link into a nested hierarchy, verify the
         // scheduled effects, answer the first load, and close the app.
-        val app = ItemsApp(SampleConfig(baseUrl = "https://example.invalid", maxItems = 20u))
+        val app = ItemsApp(SampleConfig(apiBaseUrl = "https://example.invalid", environment = "test", maxItems = 20u))
         val outcome = app.dispatch(ItemsEvent.OpenDeepLink(url = "aid-sample://collections/col-1/items/item-1/details/det-1"))
         check(outcome.effectSchedules.size == 4) {
             "expected 4 effect schedules, got ${outcome.effectSchedules.size}"

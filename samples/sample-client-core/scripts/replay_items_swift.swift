@@ -33,8 +33,8 @@ do {
 
     // Direct UniFFI check: deep-link into a nested hierarchy, verify the
     // scheduled effects, answer the first load, and close the app.
-    let app = ItemsApp(config: SampleConfig(baseUrl: "https://example.invalid", maxItems: 20))
-    let outcome = app.dispatch(event: .openDeepLink(url: "aid-sample://collections/col-1/items/item-1/details/det-1"))
+    let app = try ItemsApp(config: SampleConfig(apiBaseUrl: "https://example.invalid", environment: "test", maxItems: 20))
+    let outcome = try app.dispatch(event: .openDeepLink(url: "aid-sample://collections/col-1/items/item-1/details/det-1"))
     guard outcome.effectSchedules.count == 4 else {
         throw NSError(domain: "replay_items_swift", code: 1, userInfo: [
             NSLocalizedDescriptionKey: "expected 4 effect schedules, got \(outcome.effectSchedules.count)"
@@ -55,7 +55,7 @@ do {
     }
 
     let response = bundledHierarchyResponse(request: firstLoad.request)
-    app.submitApiResponse(effectId: firstLoad.effectId, response: response)
+    _ = try app.submitApiResponse(effectId: firstLoad.effectId, response: response)
     _ = app.close()
 
     print("ok: replayed \(fixturePaths.count) items fixture(s) via Swift UniFFI")
