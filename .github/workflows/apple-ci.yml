@@ -83,11 +83,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # The conformance script skips when swiftc is missing; fail instead in CI.
           if ! command -v swiftc >/dev/null 2>&1; then
             echo "error: swiftc is required to replay Swift fixtures" >&2
             exit 1
           fi
-          log="$RUNNER_TEMP/swift-conformance.log"
-          bash samples/sample-client-core/scripts/check-swift-conformance.sh 2>&1 | tee "$log"
-          grep -Fx "ok: replayed 15 items fixture(s) via Swift UniFFI" "$log"
+          case "$(uname -m)" in
+            arm64) target=aarch64-apple-darwin ;;
+            x86_64) target=x86_64-apple-darwin ;;
+            *) echo "error: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+          esac
+          lib_dir="$PWD/samples/sample-client-core/target/$target/debug"
+          swift_dir="$RUNNER_TEMP/apple-bindings/$target/swift"
+          work="$RUNNER_TEMP/swift-items-replay"
+          mods="$work/mods"
+          mkdir -p "$mods"
+          cp "$swift_dir"/*.swift "$mods"/
+          cp "$swift_dir"/*.h "$mods"/
+          : > "$mods/module.modulemap"
+          for modulemap in "$swift_dir"/*.modulemap; do
+            cat "$modulemap" >> "$mods/module.modulemap"
+            printf '\n' >> "$mods/module.modulemap"
+          done
+          cp samples/sample-client-core/scripts/replay_items_swift.swift "$mods/main.swift"
+          swiftc -I "$mods" -L "$lib_dir" -lsample_client_core -Xlinker -rpath -Xlinker "$lib_dir" "$mods"/*.swift -o "$work/replay_items_swift"
+          "$work/replay_items_swift" samples/sample-client-core/fixtures/items 2>&1 | tee "$work/replay.log"
+          grep -Fx "ok: replayed 15 items fixture(s) via Swift UniFFI" "$work/replay.log"
