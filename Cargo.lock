@@ -27,11 +27,11 @@ dependencies = [
 
 [[package]]
 name = "aid-cli"
-version = "0.1.1"
+version = "0.1.2"
 
 [[package]]
 name = "aid-mvvm-bindings-spike"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aid-mvvm-core",
  "aid-mvvm-router",
@@ -50,7 +50,7 @@ dependencies = [
 
 [[package]]
 name = "aid-mvvm-core"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "serde",
  "serde_json",
@@ -62,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "aid-mvvm-generate"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "camino",
  "serde",
@@ -76,7 +76,7 @@ dependencies = [
 
 [[package]]
 name = "aid-mvvm-router"
-version = "0.1.1"
+version = "0.1.2"
 dependencies = [
  "aid-mvvm-core",
  "serde",

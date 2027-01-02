@@ -114,7 +114,7 @@ produces CommonJS.
 
 Install the tarball with:
 
-    npm install ./sample-client-core-v0.1.1-wasm.tgz
+    npm install ./sample-client-core-v0.1.2-wasm.tgz
 
 Then in CommonJS:
 
