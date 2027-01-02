@@ -656,7 +656,7 @@ function resolve_transition_for_reduced_motion_json(resolved_json, reduced_motio
     }
 }
 exports.resolve_transition_for_reduced_motion_json = resolve_transition_for_reduced_motion_json;
-const import1 = require("./snippets/sample-client-core-d9038df9e3ce4e55/inline0.js");
+const import1 = require("./snippets/sample-client-core-6b4e52ea1e588bcf/inline0.js");
 
 function __wbg_get_imports() {
     const import0 = {
@@ -891,7 +891,7 @@ function __wbg_get_imports() {
     return {
         __proto__: null,
         "./sample_client_core_bg.js": import0,
-        "./snippets/sample-client-core-d9038df9e3ce4e55/inline0.js": import1,
+        "./snippets/sample-client-core-6b4e52ea1e588bcf/inline0.js": import1,
     };
 }
 

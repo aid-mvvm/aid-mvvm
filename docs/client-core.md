@@ -969,7 +969,7 @@ lists every release asset. `workflow_dispatch` is a dry run.
   exact released version or commit, record it in the
   lockfile (`--locked` builds), and upgrade both crates
   together. The framework crates share the workspace
-  version, currently `0.1.1`. Framework source releases
+  version, currently `0.1.2`. Framework source releases
   follow [releasing](releasing.md). The sample depends
   on the framework crates by path, so the sample does
   not pin a released version yet.
