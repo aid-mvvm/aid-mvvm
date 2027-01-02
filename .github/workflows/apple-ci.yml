@@ -78,3 +78,16 @@ jobs:
             echo "Generated Swift files for $target:"
             find "$out/swift" -type f -name '*.swift' -print
           done
+
+      - name: Replay Swift conformance fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          # The conformance script skips when swiftc is missing; fail instead in CI.
+          if ! command -v swiftc >/dev/null 2>&1; then
+            echo "error: swiftc is required to replay Swift fixtures" >&2
+            exit 1
+          fi
+          log="$RUNNER_TEMP/swift-conformance.log"
+          bash samples/sample-client-core/scripts/check-swift-conformance.sh 2>&1 | tee "$log"
+          grep -Fx "ok: replayed 15 items fixture(s) via Swift UniFFI" "$log"
