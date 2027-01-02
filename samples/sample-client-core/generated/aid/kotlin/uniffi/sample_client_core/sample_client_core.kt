@@ -39,6 +39,7 @@ import uniffi.aid_mvvm_core.CoreException
 import uniffi.aid_mvvm_core.EffectId
 import uniffi.aid_mvvm_core.EffectMetadata
 import uniffi.aid_mvvm_core.EffectPriorityChange
+import uniffi.aid_mvvm_core.EffectSchedule
 import uniffi.aid_mvvm_core.FfiConverterTypeApiRequest
 import uniffi.aid_mvvm_core.FfiConverterTypeApiResponse
 import uniffi.aid_mvvm_core.FfiConverterTypeCancelEffect
@@ -46,8 +47,11 @@ import uniffi.aid_mvvm_core.FfiConverterTypeCoreError
 import uniffi.aid_mvvm_core.FfiConverterTypeEffectId
 import uniffi.aid_mvvm_core.FfiConverterTypeEffectMetadata
 import uniffi.aid_mvvm_core.FfiConverterTypeEffectPriorityChange
+import uniffi.aid_mvvm_core.FfiConverterTypeEffectSchedule
 import uniffi.aid_mvvm_core.FfiConverterTypeObserverId
+import uniffi.aid_mvvm_core.FfiConverterTypeScreenId
 import uniffi.aid_mvvm_core.ObserverId
+import uniffi.aid_mvvm_core.ScreenId
 import uniffi.aid_mvvm_router.DeepLinkException
 import uniffi.aid_mvvm_router.FfiConverterTypeDeepLinkError
 import uniffi.aid_mvvm_router.FfiConverterTypeModalPresentation
@@ -71,7 +75,9 @@ import uniffi.aid_mvvm_core.RustBuffer as RustBufferCoreError
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectId
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectMetadata
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectPriorityChange
+import uniffi.aid_mvvm_core.RustBuffer as RustBufferEffectSchedule
 import uniffi.aid_mvvm_core.RustBuffer as RustBufferObserverId
+import uniffi.aid_mvvm_core.RustBuffer as RustBufferScreenId
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferDeepLinkError
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferModalPresentation
 import uniffi.aid_mvvm_router.RustBuffer as RustBufferResolvedNavigationTransition
@@ -848,7 +854,11 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_sample_client_core_checksum_func_bundled_hierarchy_response(
+    ): Int
     external fun uniffi_sample_client_core_checksum_func_reconstructed_stack_routes(
+    ): Int
+    external fun uniffi_sample_client_core_checksum_func_replay_items_fixture_json(
     ): Int
     external fun uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion(
     ): Int
@@ -1030,7 +1040,11 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_sample_client_core_fn_init_callback_vtable_itemsstateobserver(`vtable`: UniffiVTableCallbackInterfaceItemsStateObserver,
     ): Unit
+    external fun uniffi_sample_client_core_fn_func_bundled_hierarchy_response(`request`: RustBufferApiRequest.ByValue,uniffi_out_err: Pointer, 
+    ): RustBufferApiResponse.ByValue
     external fun uniffi_sample_client_core_fn_func_reconstructed_stack_routes(`stack`: RustBufferSerializedReconstructedStack.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_sample_client_core_fn_func_replay_items_fixture_json(`json`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_sample_client_core_fn_func_resolve_navigation_transition_reduced_motion(`resolved`: RustBufferResolvedNavigationTransition.ByValue,`reducedMotion`: Byte,uniffi_out_err: Pointer, 
     ): RustBufferResolvedNavigationTransition.ByValue
@@ -1153,7 +1167,13 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_sample_client_core_checksum_func_bundled_hierarchy_response() and 0xFFFF) != 4464) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_sample_client_core_checksum_func_reconstructed_stack_routes() and 0xFFFF) != 15573) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_sample_client_core_checksum_func_replay_items_fixture_json() and 0xFFFF) != 53361) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_sample_client_core_checksum_func_resolve_navigation_transition_reduced_motion() and 0xFFFF) != 2581) {
@@ -3036,6 +3056,54 @@ public object FfiConverterTypeCatalogItem: FfiConverterRustBuffer<CatalogItem> {
 
 
 
+data class CollectionSummary (
+    var `id`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `subtitle`: kotlin.String
+    , 
+    var `itemCount`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCollectionSummary: FfiConverterRustBuffer<CollectionSummary> {
+    override fun read(buf: ByteBuffer): CollectionSummary {
+        return CollectionSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CollectionSummary) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`subtitle`) +
+            FfiConverterUInt.allocationSize(value.`itemCount`)
+    )
+
+    override fun write(value: CollectionSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`subtitle`, buf)
+            FfiConverterUInt.write(value.`itemCount`, buf)
+    }
+}
+
+
+
 data class GalleryDispatchOutcome (
     var `snapshot`: GallerySnapshot
     , 
@@ -3558,6 +3626,8 @@ data class ItemsDocumentTab (
     var `outstandingEffects`: List<EffectId>
     , 
     var `detail`: ItemDetailStatus
+    , 
+    var `screenEntries`: List<ScreenEntryState>
     
 ){
     
@@ -3580,6 +3650,7 @@ public object FfiConverterTypeItemsDocumentTab: FfiConverterRustBuffer<ItemsDocu
             FfiConverterTypeItemsNavigationState.read(buf),
             FfiConverterSequenceTypeEffectId.read(buf),
             FfiConverterTypeItemDetailStatus.read(buf),
+            FfiConverterSequenceTypeScreenEntryState.read(buf),
         )
     }
 
@@ -3589,7 +3660,8 @@ public object FfiConverterTypeItemsDocumentTab: FfiConverterRustBuffer<ItemsDocu
             FfiConverterBoolean.allocationSize(value.`pinned`) +
             FfiConverterTypeItemsNavigationState.allocationSize(value.`navigation`) +
             FfiConverterSequenceTypeEffectId.allocationSize(value.`outstandingEffects`) +
-            FfiConverterTypeItemDetailStatus.allocationSize(value.`detail`)
+            FfiConverterTypeItemDetailStatus.allocationSize(value.`detail`) +
+            FfiConverterSequenceTypeScreenEntryState.allocationSize(value.`screenEntries`)
     )
 
     override fun write(value: ItemsDocumentTab, buf: ByteBuffer) {
@@ -3599,6 +3671,7 @@ public object FfiConverterTypeItemsDocumentTab: FfiConverterRustBuffer<ItemsDocu
             FfiConverterTypeItemsNavigationState.write(value.`navigation`, buf)
             FfiConverterSequenceTypeEffectId.write(value.`outstandingEffects`, buf)
             FfiConverterTypeItemDetailStatus.write(value.`detail`, buf)
+            FfiConverterSequenceTypeScreenEntryState.write(value.`screenEntries`, buf)
     }
 }
 
@@ -3756,6 +3829,8 @@ data class ItemsState (
     , 
     var `tabs`: ItemsTabWorkspace
     , 
+    var `screenEntries`: List<ScreenEntryState>
+    , 
     var `transitionGalleryRequested`: kotlin.Boolean?
     
 ){
@@ -3779,6 +3854,7 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.read(buf),
             FfiConverterTypeItemsNavigationState.read(buf),
             FfiConverterTypeItemsTabWorkspace.read(buf),
+            FfiConverterSequenceTypeScreenEntryState.read(buf),
             FfiConverterOptionalBoolean.read(buf),
         )
     }
@@ -3790,6 +3866,7 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.allocationSize(value.`activeDetailEffectId`) +
             FfiConverterTypeItemsNavigationState.allocationSize(value.`navigation`) +
             FfiConverterTypeItemsTabWorkspace.allocationSize(value.`tabs`) +
+            FfiConverterSequenceTypeScreenEntryState.allocationSize(value.`screenEntries`) +
             FfiConverterOptionalBoolean.allocationSize(value.`transitionGalleryRequested`)
     )
 
@@ -3800,6 +3877,7 @@ public object FfiConverterTypeItemsState: FfiConverterRustBuffer<ItemsState> {
             FfiConverterOptionalTypeEffectId.write(value.`activeDetailEffectId`, buf)
             FfiConverterTypeItemsNavigationState.write(value.`navigation`, buf)
             FfiConverterTypeItemsTabWorkspace.write(value.`tabs`, buf)
+            FfiConverterSequenceTypeScreenEntryState.write(value.`screenEntries`, buf)
             FfiConverterOptionalBoolean.write(value.`transitionGalleryRequested`, buf)
     }
 }
@@ -3945,6 +4023,145 @@ public object FfiConverterTypeSampleState: FfiConverterRustBuffer<SampleState> {
             FfiConverterBoolean.write(value.`loading`, buf)
             FfiConverterOptionalString.write(value.`lastError`, buf)
             FfiConverterTypeAppNavigationState.write(value.`navigation`, buf)
+    }
+}
+
+
+
+data class ScreenEntryState (
+    var `screenId`: ScreenId
+    , 
+    var `route`: ItemsRoute
+    , 
+    var `status`: ScreenLoadStatus
+    , 
+    var `activeEffectId`: EffectId?
+    , 
+    var `activeSchedule`: EffectSchedule?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeScreenEntryState: FfiConverterRustBuffer<ScreenEntryState> {
+    override fun read(buf: ByteBuffer): ScreenEntryState {
+        return ScreenEntryState(
+            FfiConverterTypeScreenId.read(buf),
+            FfiConverterTypeItemsRoute.read(buf),
+            FfiConverterTypeScreenLoadStatus.read(buf),
+            FfiConverterOptionalTypeEffectId.read(buf),
+            FfiConverterOptionalTypeEffectSchedule.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ScreenEntryState) = (
+            FfiConverterTypeScreenId.allocationSize(value.`screenId`) +
+            FfiConverterTypeItemsRoute.allocationSize(value.`route`) +
+            FfiConverterTypeScreenLoadStatus.allocationSize(value.`status`) +
+            FfiConverterOptionalTypeEffectId.allocationSize(value.`activeEffectId`) +
+            FfiConverterOptionalTypeEffectSchedule.allocationSize(value.`activeSchedule`)
+    )
+
+    override fun write(value: ScreenEntryState, buf: ByteBuffer) {
+            FfiConverterTypeScreenId.write(value.`screenId`, buf)
+            FfiConverterTypeItemsRoute.write(value.`route`, buf)
+            FfiConverterTypeScreenLoadStatus.write(value.`status`, buf)
+            FfiConverterOptionalTypeEffectId.write(value.`activeEffectId`, buf)
+            FfiConverterOptionalTypeEffectSchedule.write(value.`activeSchedule`, buf)
+    }
+}
+
+
+
+data class SubDetail (
+    var `id`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSubDetail: FfiConverterRustBuffer<SubDetail> {
+    override fun read(buf: ByteBuffer): SubDetail {
+        return SubDetail(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SubDetail) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`body`)
+    )
+
+    override fun write(value: SubDetail, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`body`, buf)
+    }
+}
+
+
+
+data class SubDetailSummary (
+    var `id`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `summary`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSubDetailSummary: FfiConverterRustBuffer<SubDetailSummary> {
+    override fun read(buf: ByteBuffer): SubDetailSummary {
+        return SubDetailSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: SubDetailSummary) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`summary`)
+    )
+
+    override fun write(value: SubDetailSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`summary`, buf)
     }
 }
 
@@ -5413,6 +5630,19 @@ sealed class ItemsEffect {
         companion object
     }
     
+    data class LoadScreen(
+        val `effectId`: uniffi.aid_mvvm_core.EffectId, 
+        val `screenId`: uniffi.aid_mvvm_core.ScreenId, 
+        val `route`: uniffi.sample_client_core.ItemsRoute, 
+        val `request`: uniffi.aid_mvvm_core.ApiRequest, 
+        val `schedule`: uniffi.aid_mvvm_core.EffectSchedule) : ItemsEffect()
+        
+    {
+        
+
+        companion object
+    }
+    
 
     
 
@@ -5438,6 +5668,13 @@ public object FfiConverterTypeItemsEffect : FfiConverterRustBuffer<ItemsEffect>{
                 FfiConverterString.read(buf),
                 FfiConverterTypeApiRequest.read(buf),
                 )
+            3 -> ItemsEffect.LoadScreen(
+                FfiConverterTypeEffectId.read(buf),
+                FfiConverterTypeScreenId.read(buf),
+                FfiConverterTypeItemsRoute.read(buf),
+                FfiConverterTypeApiRequest.read(buf),
+                FfiConverterTypeEffectSchedule.read(buf),
+                )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
     }
@@ -5460,6 +5697,17 @@ public object FfiConverterTypeItemsEffect : FfiConverterRustBuffer<ItemsEffect>{
                 + FfiConverterTypeApiRequest.allocationSize(value.`request`)
             )
         }
+        is ItemsEffect.LoadScreen -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeEffectId.allocationSize(value.`effectId`)
+                + FfiConverterTypeScreenId.allocationSize(value.`screenId`)
+                + FfiConverterTypeItemsRoute.allocationSize(value.`route`)
+                + FfiConverterTypeApiRequest.allocationSize(value.`request`)
+                + FfiConverterTypeEffectSchedule.allocationSize(value.`schedule`)
+            )
+        }
     }
 
     override fun write(value: ItemsEffect, buf: ByteBuffer) {
@@ -5475,6 +5723,15 @@ public object FfiConverterTypeItemsEffect : FfiConverterRustBuffer<ItemsEffect>{
                 FfiConverterTypeEffectId.write(value.`effectId`, buf)
                 FfiConverterString.write(value.`itemId`, buf)
                 FfiConverterTypeApiRequest.write(value.`request`, buf)
+                Unit
+            }
+            is ItemsEffect.LoadScreen -> {
+                buf.putInt(3)
+                FfiConverterTypeEffectId.write(value.`effectId`, buf)
+                FfiConverterTypeScreenId.write(value.`screenId`, buf)
+                FfiConverterTypeItemsRoute.write(value.`route`, buf)
+                FfiConverterTypeApiRequest.write(value.`request`, buf)
+                FfiConverterTypeEffectSchedule.write(value.`schedule`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -5706,6 +5963,15 @@ sealed class ItemsEvent {
         companion object
     }
     
+    data class ReplaceDeepLink(
+        val `url`: kotlin.String) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
     data class SelectTab(
         val `tabId`: uniffi.aid_mvvm_router.TabId) : ItemsEvent()
         
@@ -5761,6 +6027,77 @@ sealed class ItemsEvent {
     object OpenTransitionGallery : ItemsEvent()
     
     
+    object OpenCollections : ItemsEvent()
+    
+    
+    data class OpenCollection(
+        val `collectionId`: kotlin.String) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class OpenCollectionItem(
+        val `collectionId`: kotlin.String, 
+        val `itemId`: kotlin.String) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class OpenCollectionItemDetail(
+        val `collectionId`: kotlin.String, 
+        val `itemId`: kotlin.String, 
+        val `detailId`: kotlin.String) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class ScreenLoaded(
+        val `screenId`: uniffi.aid_mvvm_core.ScreenId, 
+        val `content`: uniffi.sample_client_core.ScreenContent) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class ScreenEmpty(
+        val `screenId`: uniffi.aid_mvvm_core.ScreenId) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class ScreenLoadFailed(
+        val `screenId`: uniffi.aid_mvvm_core.ScreenId, 
+        val `message`: kotlin.String) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class RetryScreen(
+        val `screenId`: uniffi.aid_mvvm_core.ScreenId) : ItemsEvent()
+        
+    {
+        
+
+        companion object
+    }
+    
 
     
 
@@ -5804,25 +6141,55 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
             10 -> ItemsEvent.OpenDeepLink(
                 FfiConverterString.read(buf),
                 )
-            11 -> ItemsEvent.SelectTab(
+            11 -> ItemsEvent.ReplaceDeepLink(
+                FfiConverterString.read(buf),
+                )
+            12 -> ItemsEvent.SelectTab(
                 FfiConverterTypeTabId.read(buf),
                 )
-            12 -> ItemsEvent.CloseTab(
+            13 -> ItemsEvent.CloseTab(
                 FfiConverterTypeTabId.read(buf),
                 )
-            13 -> ItemsEvent.CloseOtherTabs(
+            14 -> ItemsEvent.CloseOtherTabs(
                 FfiConverterTypeTabId.read(buf),
                 )
-            14 -> ItemsEvent.ReorderTab(
+            15 -> ItemsEvent.ReorderTab(
                 FfiConverterTypeTabId.read(buf),
                 FfiConverterUInt.read(buf),
                 )
-            15 -> ItemsEvent.SelectNextTab
-            16 -> ItemsEvent.SelectPreviousTab
-            17 -> ItemsEvent.RestoreTabs(
+            16 -> ItemsEvent.SelectNextTab
+            17 -> ItemsEvent.SelectPreviousTab
+            18 -> ItemsEvent.RestoreTabs(
                 FfiConverterString.read(buf),
                 )
-            18 -> ItemsEvent.OpenTransitionGallery
+            19 -> ItemsEvent.OpenTransitionGallery
+            20 -> ItemsEvent.OpenCollections
+            21 -> ItemsEvent.OpenCollection(
+                FfiConverterString.read(buf),
+                )
+            22 -> ItemsEvent.OpenCollectionItem(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            23 -> ItemsEvent.OpenCollectionItemDetail(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            24 -> ItemsEvent.ScreenLoaded(
+                FfiConverterTypeScreenId.read(buf),
+                FfiConverterTypeScreenContent.read(buf),
+                )
+            25 -> ItemsEvent.ScreenEmpty(
+                FfiConverterTypeScreenId.read(buf),
+                )
+            26 -> ItemsEvent.ScreenLoadFailed(
+                FfiConverterTypeScreenId.read(buf),
+                FfiConverterString.read(buf),
+                )
+            27 -> ItemsEvent.RetryScreen(
+                FfiConverterTypeScreenId.read(buf),
+                )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
     }
@@ -5897,6 +6264,13 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
                 + FfiConverterString.allocationSize(value.`url`)
             )
         }
+        is ItemsEvent.ReplaceDeepLink -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`url`)
+            )
+        }
         is ItemsEvent.SelectTab -> {
             // Add the size for the Int that specifies the variant plus the size needed for all fields
             (
@@ -5949,6 +6323,66 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
             // Add the size for the Int that specifies the variant plus the size needed for all fields
             (
                 4UL
+            )
+        }
+        is ItemsEvent.OpenCollections -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ItemsEvent.OpenCollection -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+            )
+        }
+        is ItemsEvent.OpenCollectionItem -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`itemId`)
+            )
+        }
+        is ItemsEvent.OpenCollectionItemDetail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`itemId`)
+                + FfiConverterString.allocationSize(value.`detailId`)
+            )
+        }
+        is ItemsEvent.ScreenLoaded -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeScreenId.allocationSize(value.`screenId`)
+                + FfiConverterTypeScreenContent.allocationSize(value.`content`)
+            )
+        }
+        is ItemsEvent.ScreenEmpty -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeScreenId.allocationSize(value.`screenId`)
+            )
+        }
+        is ItemsEvent.ScreenLoadFailed -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeScreenId.allocationSize(value.`screenId`)
+                + FfiConverterString.allocationSize(value.`message`)
+            )
+        }
+        is ItemsEvent.RetryScreen -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeScreenId.allocationSize(value.`screenId`)
             )
         }
     }
@@ -6004,42 +6438,91 @@ public object FfiConverterTypeItemsEvent : FfiConverterRustBuffer<ItemsEvent>{
                 FfiConverterString.write(value.`url`, buf)
                 Unit
             }
-            is ItemsEvent.SelectTab -> {
+            is ItemsEvent.ReplaceDeepLink -> {
                 buf.putInt(11)
-                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                FfiConverterString.write(value.`url`, buf)
                 Unit
             }
-            is ItemsEvent.CloseTab -> {
+            is ItemsEvent.SelectTab -> {
                 buf.putInt(12)
                 FfiConverterTypeTabId.write(value.`tabId`, buf)
                 Unit
             }
-            is ItemsEvent.CloseOtherTabs -> {
+            is ItemsEvent.CloseTab -> {
                 buf.putInt(13)
                 FfiConverterTypeTabId.write(value.`tabId`, buf)
                 Unit
             }
-            is ItemsEvent.ReorderTab -> {
+            is ItemsEvent.CloseOtherTabs -> {
                 buf.putInt(14)
+                FfiConverterTypeTabId.write(value.`tabId`, buf)
+                Unit
+            }
+            is ItemsEvent.ReorderTab -> {
+                buf.putInt(15)
                 FfiConverterTypeTabId.write(value.`tabId`, buf)
                 FfiConverterUInt.write(value.`toIndex`, buf)
                 Unit
             }
             is ItemsEvent.SelectNextTab -> {
-                buf.putInt(15)
-                Unit
-            }
-            is ItemsEvent.SelectPreviousTab -> {
                 buf.putInt(16)
                 Unit
             }
-            is ItemsEvent.RestoreTabs -> {
+            is ItemsEvent.SelectPreviousTab -> {
                 buf.putInt(17)
+                Unit
+            }
+            is ItemsEvent.RestoreTabs -> {
+                buf.putInt(18)
                 FfiConverterString.write(value.`json`, buf)
                 Unit
             }
             is ItemsEvent.OpenTransitionGallery -> {
-                buf.putInt(18)
+                buf.putInt(19)
+                Unit
+            }
+            is ItemsEvent.OpenCollections -> {
+                buf.putInt(20)
+                Unit
+            }
+            is ItemsEvent.OpenCollection -> {
+                buf.putInt(21)
+                FfiConverterString.write(value.`collectionId`, buf)
+                Unit
+            }
+            is ItemsEvent.OpenCollectionItem -> {
+                buf.putInt(22)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`itemId`, buf)
+                Unit
+            }
+            is ItemsEvent.OpenCollectionItemDetail -> {
+                buf.putInt(23)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`itemId`, buf)
+                FfiConverterString.write(value.`detailId`, buf)
+                Unit
+            }
+            is ItemsEvent.ScreenLoaded -> {
+                buf.putInt(24)
+                FfiConverterTypeScreenId.write(value.`screenId`, buf)
+                FfiConverterTypeScreenContent.write(value.`content`, buf)
+                Unit
+            }
+            is ItemsEvent.ScreenEmpty -> {
+                buf.putInt(25)
+                FfiConverterTypeScreenId.write(value.`screenId`, buf)
+                Unit
+            }
+            is ItemsEvent.ScreenLoadFailed -> {
+                buf.putInt(26)
+                FfiConverterTypeScreenId.write(value.`screenId`, buf)
+                FfiConverterString.write(value.`message`, buf)
+                Unit
+            }
+            is ItemsEvent.RetryScreen -> {
+                buf.putInt(27)
+                FfiConverterTypeScreenId.write(value.`screenId`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -6356,6 +6839,39 @@ sealed class ItemsRoute {
         companion object
     }
     
+    object Collections : ItemsRoute()
+    
+    
+    data class CollectionItems(
+        val `collectionId`: kotlin.String) : ItemsRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class CollectionItemDetail(
+        val `collectionId`: kotlin.String, 
+        val `itemId`: kotlin.String) : ItemsRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class CollectionItemSubDetail(
+        val `collectionId`: kotlin.String, 
+        val `itemId`: kotlin.String, 
+        val `detailId`: kotlin.String) : ItemsRoute()
+        
+    {
+        
+
+        companion object
+    }
+    
 
     
 
@@ -6376,6 +6892,19 @@ public object FfiConverterTypeItemsRoute : FfiConverterRustBuffer<ItemsRoute>{
             2 -> ItemsRoute.Detail(
                 FfiConverterString.read(buf),
                 )
+            3 -> ItemsRoute.Collections
+            4 -> ItemsRoute.CollectionItems(
+                FfiConverterString.read(buf),
+                )
+            5 -> ItemsRoute.CollectionItemDetail(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            6 -> ItemsRoute.CollectionItemSubDetail(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
             else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
     }
@@ -6394,6 +6923,36 @@ public object FfiConverterTypeItemsRoute : FfiConverterRustBuffer<ItemsRoute>{
                 + FfiConverterString.allocationSize(value.`itemId`)
             )
         }
+        is ItemsRoute.Collections -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ItemsRoute.CollectionItems -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+            )
+        }
+        is ItemsRoute.CollectionItemDetail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`itemId`)
+            )
+        }
+        is ItemsRoute.CollectionItemSubDetail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`itemId`)
+                + FfiConverterString.allocationSize(value.`detailId`)
+            )
+        }
     }
 
     override fun write(value: ItemsRoute, buf: ByteBuffer) {
@@ -6405,6 +6964,28 @@ public object FfiConverterTypeItemsRoute : FfiConverterRustBuffer<ItemsRoute>{
             is ItemsRoute.Detail -> {
                 buf.putInt(2)
                 FfiConverterString.write(value.`itemId`, buf)
+                Unit
+            }
+            is ItemsRoute.Collections -> {
+                buf.putInt(3)
+                Unit
+            }
+            is ItemsRoute.CollectionItems -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`collectionId`, buf)
+                Unit
+            }
+            is ItemsRoute.CollectionItemDetail -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`itemId`, buf)
+                Unit
+            }
+            is ItemsRoute.CollectionItemSubDetail -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`itemId`, buf)
+                FfiConverterString.write(value.`detailId`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -6958,6 +7539,286 @@ public object FfiConverterTypeSampleRoute : FfiConverterRustBuffer<SampleRoute>{
 
 
 
+sealed class ScreenContent {
+    
+    data class Collections(
+        val `collections`: List<uniffi.sample_client_core.CollectionSummary>) : ScreenContent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class CollectionItems(
+        val `collectionId`: kotlin.String, 
+        val `title`: kotlin.String, 
+        val `items`: List<uniffi.sample_client_core.ItemSummary>) : ScreenContent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class CollectionItemDetail(
+        val `collectionId`: kotlin.String, 
+        val `item`: uniffi.sample_client_core.ItemDetail, 
+        val `subDetails`: List<uniffi.sample_client_core.SubDetailSummary>) : ScreenContent()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class CollectionItemSubDetail(
+        val `collectionId`: kotlin.String, 
+        val `itemId`: kotlin.String, 
+        val `detail`: uniffi.sample_client_core.SubDetail) : ScreenContent()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeScreenContent : FfiConverterRustBuffer<ScreenContent>{
+    override fun read(buf: ByteBuffer): ScreenContent {
+        return when(buf.getInt()) {
+            1 -> ScreenContent.Collections(
+                FfiConverterSequenceTypeCollectionSummary.read(buf),
+                )
+            2 -> ScreenContent.CollectionItems(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterSequenceTypeItemSummary.read(buf),
+                )
+            3 -> ScreenContent.CollectionItemDetail(
+                FfiConverterString.read(buf),
+                FfiConverterTypeItemDetail.read(buf),
+                FfiConverterSequenceTypeSubDetailSummary.read(buf),
+                )
+            4 -> ScreenContent.CollectionItemSubDetail(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                FfiConverterTypeSubDetail.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: ScreenContent): ULong = when(value) {
+        is ScreenContent.Collections -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterSequenceTypeCollectionSummary.allocationSize(value.`collections`)
+            )
+        }
+        is ScreenContent.CollectionItems -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`title`)
+                + FfiConverterSequenceTypeItemSummary.allocationSize(value.`items`)
+            )
+        }
+        is ScreenContent.CollectionItemDetail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterTypeItemDetail.allocationSize(value.`item`)
+                + FfiConverterSequenceTypeSubDetailSummary.allocationSize(value.`subDetails`)
+            )
+        }
+        is ScreenContent.CollectionItemSubDetail -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`collectionId`)
+                + FfiConverterString.allocationSize(value.`itemId`)
+                + FfiConverterTypeSubDetail.allocationSize(value.`detail`)
+            )
+        }
+    }
+
+    override fun write(value: ScreenContent, buf: ByteBuffer) {
+        when(value) {
+            is ScreenContent.Collections -> {
+                buf.putInt(1)
+                FfiConverterSequenceTypeCollectionSummary.write(value.`collections`, buf)
+                Unit
+            }
+            is ScreenContent.CollectionItems -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`title`, buf)
+                FfiConverterSequenceTypeItemSummary.write(value.`items`, buf)
+                Unit
+            }
+            is ScreenContent.CollectionItemDetail -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterTypeItemDetail.write(value.`item`, buf)
+                FfiConverterSequenceTypeSubDetailSummary.write(value.`subDetails`, buf)
+                Unit
+            }
+            is ScreenContent.CollectionItemSubDetail -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`collectionId`, buf)
+                FfiConverterString.write(value.`itemId`, buf)
+                FfiConverterTypeSubDetail.write(value.`detail`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
+sealed class ScreenLoadStatus {
+    
+    object Idle : ScreenLoadStatus()
+    
+    
+    object Loading : ScreenLoadStatus()
+    
+    
+    object Empty : ScreenLoadStatus()
+    
+    
+    data class Loaded(
+        val `content`: uniffi.sample_client_core.ScreenContent) : ScreenLoadStatus()
+        
+    {
+        
+
+        companion object
+    }
+    
+    data class Error(
+        val `message`: kotlin.String) : ScreenLoadStatus()
+        
+    {
+        
+
+        companion object
+    }
+    
+
+    
+
+    
+    
+
+
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeScreenLoadStatus : FfiConverterRustBuffer<ScreenLoadStatus>{
+    override fun read(buf: ByteBuffer): ScreenLoadStatus {
+        return when(buf.getInt()) {
+            1 -> ScreenLoadStatus.Idle
+            2 -> ScreenLoadStatus.Loading
+            3 -> ScreenLoadStatus.Empty
+            4 -> ScreenLoadStatus.Loaded(
+                FfiConverterTypeScreenContent.read(buf),
+                )
+            5 -> ScreenLoadStatus.Error(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: ScreenLoadStatus): ULong = when(value) {
+        is ScreenLoadStatus.Idle -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ScreenLoadStatus.Loading -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ScreenLoadStatus.Empty -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+            )
+        }
+        is ScreenLoadStatus.Loaded -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterTypeScreenContent.allocationSize(value.`content`)
+            )
+        }
+        is ScreenLoadStatus.Error -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`message`)
+            )
+        }
+    }
+
+    override fun write(value: ScreenLoadStatus, buf: ByteBuffer) {
+        when(value) {
+            is ScreenLoadStatus.Idle -> {
+                buf.putInt(1)
+                Unit
+            }
+            is ScreenLoadStatus.Loading -> {
+                buf.putInt(2)
+                Unit
+            }
+            is ScreenLoadStatus.Empty -> {
+                buf.putInt(3)
+                Unit
+            }
+            is ScreenLoadStatus.Loaded -> {
+                buf.putInt(4)
+                FfiConverterTypeScreenContent.write(value.`content`, buf)
+                Unit
+            }
+            is ScreenLoadStatus.Error -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.`message`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+}
+
+
+
+
+
 
 
 public interface AppStateObserver {
@@ -7228,6 +8089,38 @@ public object FfiConverterOptionalTypeEffectId: FfiConverterRustBuffer<EffectId?
         } else {
             buf.put(1)
             FfiConverterTypeEffectId.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeEffectSchedule: FfiConverterRustBuffer<EffectSchedule?> {
+    override fun read(buf: ByteBuffer): EffectSchedule? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeEffectSchedule.read(buf)
+    }
+
+    override fun allocationSize(value: EffectSchedule?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeEffectSchedule.allocationSize(value)
+        }
+    }
+
+    override fun write(value: EffectSchedule?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeEffectSchedule.write(value, buf)
         }
     }
 }
@@ -7530,6 +8423,34 @@ public object FfiConverterSequenceTypeCatalogItem: FfiConverterRustBuffer<List<C
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeCollectionSummary: FfiConverterRustBuffer<List<CollectionSummary>> {
+    override fun read(buf: ByteBuffer): List<CollectionSummary> {
+        val len = buf.getInt()
+        return List<CollectionSummary>(len) {
+            FfiConverterTypeCollectionSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CollectionSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCollectionSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CollectionSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCollectionSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeGalleryDocumentTab: FfiConverterRustBuffer<List<GalleryDocumentTab>> {
     override fun read(buf: ByteBuffer): List<GalleryDocumentTab> {
         val len = buf.getInt()
@@ -7660,6 +8581,62 @@ public object FfiConverterSequenceTypeItemsModalEntry: FfiConverterRustBuffer<Li
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeItemsModalEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeScreenEntryState: FfiConverterRustBuffer<List<ScreenEntryState>> {
+    override fun read(buf: ByteBuffer): List<ScreenEntryState> {
+        val len = buf.getInt()
+        return List<ScreenEntryState>(len) {
+            FfiConverterTypeScreenEntryState.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ScreenEntryState>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeScreenEntryState.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ScreenEntryState>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeScreenEntryState.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSubDetailSummary: FfiConverterRustBuffer<List<SubDetailSummary>> {
+    override fun read(buf: ByteBuffer): List<SubDetailSummary> {
+        val len = buf.getInt()
+        return List<SubDetailSummary>(len) {
+            FfiConverterTypeSubDetailSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<SubDetailSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSubDetailSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<SubDetailSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSubDetailSummary.write(it, buf)
         }
     }
 }
@@ -7940,6 +8917,10 @@ public object FfiConverterSequenceTypeSampleRoute: FfiConverterRustBuffer<List<S
 
 
 
+
+
+
+
 object CoreExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<CoreException> {
     override fun lift(error_buf: RustBuffer.ByValue): CoreException =
         uniffi.aid_mvvm_core.CoreException.ErrorHandler.lift(
@@ -7979,6 +8960,17 @@ object RouterExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<Ro
         )
 }
 
+ fun `bundledHierarchyResponse`(`request`: ApiRequest): ApiResponse {
+            return FfiConverterTypeApiResponse.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_func_bundled_hierarchy_response(
+    
+        
+        FfiConverterTypeApiRequest.lower(`request`),_status)
+}
+    )
+    }
+    
  fun `reconstructedStackRoutes`(`stack`: SerializedReconstructedStack): List<SerializedRoute> {
             return FfiConverterSequenceTypeSerializedRoute.lift(
     uniffiRustCall() { _status ->
@@ -7986,6 +8978,18 @@ object RouterExceptionExternalErrorHandler : UniffiRustCallStatusErrorHandler<Ro
     
         
         FfiConverterTypeSerializedReconstructedStack.lower(`stack`),_status)
+}
+    )
+    }
+    
+
+    @Throws(ItemsException::class) fun `replayItemsFixtureJson`(`json`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(ItemsException) { _status ->
+    UniffiLib.uniffi_sample_client_core_fn_func_replay_items_fixture_json(
+    
+        
+        FfiConverterString.lower(`json`),_status)
 }
     )
     }

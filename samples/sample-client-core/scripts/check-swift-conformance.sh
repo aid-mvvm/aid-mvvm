@@ -183,7 +183,28 @@ else
 fi
 "$WORK_DIR/replay_transition_swift" "$TRANSITION_FIXTURE"
 
+# Items conformance through Swift (swiftc is present, otherwise we skipped above).
+ITEMS_MODS_DIR="$WORK_DIR/items-mods"
+mkdir -p "$ITEMS_MODS_DIR"
+cp "${swift_files[@]}" "$ITEMS_MODS_DIR/"
+if [ "${#header_files[@]}" -gt 0 ]; then
+  cp "${header_files[@]}" "$ITEMS_MODS_DIR/"
+fi
+: > "$ITEMS_MODS_DIR/module.modulemap"
+for modulemap in "${modulemap_files[@]}"; do
+  cat "$modulemap" >> "$ITEMS_MODS_DIR/module.modulemap"
+  printf '\n' >> "$ITEMS_MODS_DIR/module.modulemap"
+done
+cp "$CRATE_DIR/scripts/replay_items_swift.swift" "$ITEMS_MODS_DIR/main.swift"
+if [ -n "${SWIFT_TARGET:-}" ]; then
+  swiftc -target "$SWIFT_TARGET" -I "$ITEMS_MODS_DIR" -L "$LIB_DIR" -lsample_client_core "$ITEMS_MODS_DIR"/*.swift -o "$WORK_DIR/replay_items_swift"
+else
+  swiftc -I "$ITEMS_MODS_DIR" -L "$LIB_DIR" -lsample_client_core "$ITEMS_MODS_DIR"/*.swift -o "$WORK_DIR/replay_items_swift"
+fi
+"$WORK_DIR/replay_items_swift" "$CRATE_DIR/fixtures/items"
+
 ls -l "$LIB" "$WORK_DIR/replay_swift"
 
 echo "ok: Swift conformance matches native Rust for $count fixture(s)"
 echo "ok: Swift transition conformance replay passed"
+echo "ok: Swift items conformance replay passed"

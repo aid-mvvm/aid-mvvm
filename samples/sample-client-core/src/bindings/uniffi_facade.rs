@@ -1,6 +1,8 @@
 use std::sync::Arc;
 
-use aid_mvvm_core::{ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_core::{
+    ApiRequest, ApiResponse, CancelEffect, EffectId, Observer, ObserverId, Snapshot,
+};
 use aid_mvvm_router::ResolvedNavigationTransition;
 
 use crate::config::SampleConfig;
@@ -35,6 +37,18 @@ pub fn reconstructed_stack_routes(
         .iter()
         .map(|entry| entry.route.clone())
         .collect()
+}
+
+#[uniffi::export]
+pub fn bundled_hierarchy_response(request: ApiRequest) -> ApiResponse {
+    crate::bundled_hierarchy_response(&request)
+}
+
+#[uniffi::export]
+pub fn replay_items_fixture_json(json: String) -> Result<String, ItemsError> {
+    crate::items_conformance::replay(&json, "uniffi-fixture")
+        .map_err(|message| ItemsError::InvalidConfig { message })?;
+    Ok("ok".to_owned())
 }
 
 #[uniffi::export(callback_interface)]

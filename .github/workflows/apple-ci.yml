@@ -78,3 +78,33 @@ jobs:
             echo "Generated Swift files for $target:"
             find "$out/swift" -type f -name '*.swift' -print
           done
+
+      - name: Replay Swift conformance fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v swiftc >/dev/null 2>&1; then
+            echo "error: swiftc is required to replay Swift fixtures" >&2
+            exit 1
+          fi
+          case "$(uname -m)" in
+            arm64) target=aarch64-apple-darwin ;;
+            x86_64) target=x86_64-apple-darwin ;;
+            *) echo "error: unsupported architecture $(uname -m)" >&2; exit 1 ;;
+          esac
+          lib_dir="$PWD/samples/sample-client-core/target/$target/debug"
+          swift_dir="$RUNNER_TEMP/apple-bindings/$target/swift"
+          work="$RUNNER_TEMP/swift-items-replay"
+          mods="$work/mods"
+          mkdir -p "$mods"
+          cp "$swift_dir"/*.swift "$mods"/
+          cp "$swift_dir"/*.h "$mods"/
+          : > "$mods/module.modulemap"
+          for modulemap in "$swift_dir"/*.modulemap; do
+            cat "$modulemap" >> "$mods/module.modulemap"
+            printf '\n' >> "$mods/module.modulemap"
+          done
+          cp samples/sample-client-core/scripts/replay_items_swift.swift "$mods/main.swift"
+          swiftc -I "$mods" -L "$lib_dir" -lsample_client_core -Xlinker -rpath -Xlinker "$lib_dir" "$mods"/*.swift -o "$work/replay_items_swift"
+          "$work/replay_items_swift" samples/sample-client-core/fixtures/items 2>&1 | tee "$work/replay.log"
+          grep -Fx "ok: replayed 15 items fixture(s) via Swift UniFFI" "$work/replay.log"

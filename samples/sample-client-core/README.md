@@ -295,6 +295,87 @@ Consumers pinned to an older commit keep the old snapshot. When they
 update, they must read `state.tabs`, and they must not expect Back on
 a detail tab to return to the list.
 
+## Multi-level deep links
+
+The items sample includes hierarchical deep links that reconstruct a
+full stack from the root to the destination, in addition to the
+existing `List` and `Detail` routes, which stay intact.
+
+### Routes and manual navigation
+
+The four hierarchical routes, with the `aid-sample://` scheme, are:
+
+- `/collections`
+- `/collections/{id}`
+- `/collections/{id}/items/{item}`
+- `/collections/{id}/items/{item}/details/{detail}`
+
+For example, `aid-sample://collections/c1/items/i1/details/d1`
+reconstructs the stack `Collections -> Collection -> Item ->
+ItemDetail`. The same screens can also be reached by manual downward
+navigation from the items sample with `OpenCollections`,
+`OpenCollection`, `OpenCollectionItem`, and `OpenCollectionItemDetail`.
+
+### Per-screen state and loading
+
+Each reconstructed screen entry carries its own `ScreenEntryState`
+with a `ScreenLoadStatus` of `Idle`, `Loading`, `Empty`, `Loaded`, or
+`Error`. `RetryScreen` reloads a single screen entry. Rust builds the
+request as a `LoadScreen` effect and parses responses through
+`ResponseParser`; platforms only transport the request and return the
+response.
+
+### Loading order
+
+The destination loads first at `High` priority. Ancestors load in
+the background at `Background` priority, nearest ancestor first, and
+only after the destination settles: each ancestor effect lists the
+destination load in its `prerequisite_effect_ids`. Startup does not
+emit duplicate loads for screens that are already loading or loaded.
+
+### Cancellation and promotion
+
+`ReplaceDeepLink` replaces the stack and cancels stale loads.
+`Back` cancels the removed screen's load and emits
+`priority_changes` promoting the revealed screen to `High` with
+`clear_prerequisites: true`. `CloseTab` cancels all loads in that
+tab. Late or stale results are ignored, and results land only in
+their owning screen entry.
+
+### Document tabs and restore
+
+`OpenDeepLink` focuses an existing tab showing the destination, or
+opens a new tab with the full reconstructed stack. `RestoreTabs`
+restores the full stack and reloads with the visible screen first.
+
+### Bundled dataset and fixtures
+
+The sample ships a deterministic bundled dataset,
+`bundled_hierarchy_response` (`bundledHierarchyResponse` in
+bindings), so the hierarchy can be exercised without a server. Ten
+golden fixtures cover the hierarchy; update them with
+`scripts/update-goldens.sh items` and they are replayed through Rust,
+UniFFI Swift and Kotlin, and WASM. The `multi-level-deep-link` demo
+tour scene exercises the same flow; update it with
+`scripts/update-goldens.sh demo`.
+
+### How platforms execute the scheduling metadata
+
+Outcomes carry `effect_schedules`, `priority_changes`, and
+`cancelled_effects`. Platforms must:
+
+- Hold any effect whose `prerequisite_effect_ids` are still in flight
+  until every prerequisite finishes or fails, or is cleared by a
+  priority change.
+- Map `High` vs `Background` priority to platform execution: Swift
+  `Task(priority: .userInitiated)` vs `.utility`/`.background` on
+  iOS/macOS, Kotlin coroutine dispatchers or priority queues on
+  Android, and `fetch` `priority: "high"` vs `"low"` or a deferred
+  queue on Web.
+- Cancel in-flight tasks or requests when their IDs appear in
+  `cancelled_effects`, and promote or unblock queued effects when
+  `priority_changes` arrives on `Back`.
+
 ## Transition gallery
 
 The gallery is an opt-in developer reference for triggering and

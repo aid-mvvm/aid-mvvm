@@ -13,6 +13,10 @@ pub mod sample_route {
 pub mod items_route {
     pub const LIST: &str = "list";
     pub const DETAIL: &str = "detail";
+    pub const COLLECTIONS: &str = "collections";
+    pub const COLLECTIONITEMS: &str = "collection_items";
+    pub const COLLECTIONITEMDETAIL: &str = "collection_item_detail";
+    pub const COLLECTIONITEMSUBDETAIL: &str = "collection_item_sub_detail";
 }
 
 pub mod gallery_route {
@@ -52,6 +56,7 @@ pub mod items_event {
     pub const NAVIGATE: &str = "navigate";
     pub const BACK: &str = "back";
     pub const OPENDEEPLINK: &str = "open_deep_link";
+    pub const REPLACEDEEPLINK: &str = "replace_deep_link";
     pub const SELECTTAB: &str = "select_tab";
     pub const CLOSETAB: &str = "close_tab";
     pub const CLOSEOTHERTABS: &str = "close_other_tabs";
@@ -60,6 +65,14 @@ pub mod items_event {
     pub const SELECTPREVIOUSTAB: &str = "select_previous_tab";
     pub const RESTORETABS: &str = "restore_tabs";
     pub const OPENTRANSITIONGALLERY: &str = "open_transition_gallery";
+    pub const OPENCOLLECTIONS: &str = "open_collections";
+    pub const OPENCOLLECTION: &str = "open_collection";
+    pub const OPENCOLLECTIONITEM: &str = "open_collection_item";
+    pub const OPENCOLLECTIONITEMDETAIL: &str = "open_collection_item_detail";
+    pub const SCREENLOADED: &str = "screen_loaded";
+    pub const SCREENEMPTY: &str = "screen_empty";
+    pub const SCREENLOADFAILED: &str = "screen_load_failed";
+    pub const RETRYSCREEN: &str = "retry_screen";
 }
 
 pub mod gallery_event {
@@ -99,6 +112,6 @@ pub mod gallery_event {
     pub const RETURNTOMENU: &str = "return_to_menu";
 }
 
-pub const ALL_ROUTES: &[&str] = &["home", "item_detail", "settings", "help_modal", "list", "detail", "menu", "slide_demo", "fade_demo", "scale_demo", "zoom_demo", "sheet_demo", "full_screen_demo", "popover_demo", "alert_demo", "tabs_demo", "document_tabs_demo", "custom_demo", "override_demo"];
+pub const ALL_ROUTES: &[&str] = &["home", "item_detail", "settings", "help_modal", "list", "detail", "collections", "collection_items", "collection_item_detail", "collection_item_sub_detail", "menu", "slide_demo", "fade_demo", "scale_demo", "zoom_demo", "sheet_demo", "full_screen_demo", "popover_demo", "alert_demo", "tabs_demo", "document_tabs_demo", "custom_demo", "override_demo"];
 
-pub const ALL_EVENTS: &[&str] = &["load_items", "items_loaded", "select_item", "navigate", "open_deep_link", "fail_with", "load_list", "list_loaded", "list_load_failed", "open_item", "load_detail", "detail_loaded", "detail_load_failed", "back", "select_tab", "close_tab", "close_other_tabs", "reorder_tab", "select_next_tab", "select_previous_tab", "restore_tabs", "open_transition_gallery", "open_gallery", "close_gallery", "push", "pop", "pop_to_root", "slide_leading", "slide_trailing", "slide_up", "slide_down", "fade", "scale", "sheet", "full_screen", "popover", "alert", "dismiss_modal", "dismiss_all_modals", "switch_tab", "open_document_tab", "close_document_tab", "reorder_document_tab", "select_document_tab", "replace", "reset", "zoom_with_source", "zoom_without_source", "deep_link", "restore", "custom_registered", "custom_unregistered", "per_route_override", "per_command_override", "return_to_menu"];
+pub const ALL_EVENTS: &[&str] = &["load_items", "items_loaded", "select_item", "navigate", "open_deep_link", "fail_with", "load_list", "list_loaded", "list_load_failed", "open_item", "load_detail", "detail_loaded", "detail_load_failed", "back", "replace_deep_link", "select_tab", "close_tab", "close_other_tabs", "reorder_tab", "select_next_tab", "select_previous_tab", "restore_tabs", "open_transition_gallery", "open_collections", "open_collection", "open_collection_item", "open_collection_item_detail", "screen_loaded", "screen_empty", "screen_load_failed", "retry_screen", "open_gallery", "close_gallery", "push", "pop", "pop_to_root", "slide_leading", "slide_trailing", "slide_up", "slide_down", "fade", "scale", "sheet", "full_screen", "popover", "alert", "dismiss_modal", "dismiss_all_modals", "switch_tab", "open_document_tab", "close_document_tab", "reorder_document_tab", "select_document_tab", "replace", "reset", "zoom_with_source", "zoom_without_source", "deep_link", "restore", "custom_registered", "custom_unregistered", "per_route_override", "per_command_override", "return_to_menu"];

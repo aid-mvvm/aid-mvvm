@@ -142,3 +142,18 @@ else
 fi
 
 echo "ok: Kotlin transition conformance replay passed"
+
+# Items conformance: compile the items replay script against the generated
+# bindings and run it against the items fixtures.
+"$KOTLINC_BIN" -cp "$JNA_JAR" -d "$OUT_DIR/items-classes" "${KT_FILES[@]}" "$SCRIPT_DIR/replay_items_kotlin.kt"
+
+if [ -n "$KOTLIN_STDLIB" ] && command -v java >/dev/null 2>&1; then
+  LD_LIBRARY_PATH="${LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" java -Djava.library.path="$LIB_DIR" -Djna.library.path="$LIB_DIR" -cp "$OUT_DIR/items-classes:$JNA_JAR:$KOTLIN_STDLIB" Replay_items_kotlinKt "$SAMPLE_DIR/fixtures/items"
+elif command -v kotlin >/dev/null 2>&1; then
+  LD_LIBRARY_PATH="${LIB_DIR}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" kotlin -J-Djna.library.path="$LIB_DIR" -cp "$OUT_DIR/items-classes:$JNA_JAR" Replay_items_kotlinKt "$SAMPLE_DIR/fixtures/items"
+else
+  echo "error: neither kotlin-stdlib.jar nor a kotlin launcher was found to run the Kotlin items replay" >&2
+  exit 1
+fi
+
+echo "ok: Kotlin items conformance replay passed"

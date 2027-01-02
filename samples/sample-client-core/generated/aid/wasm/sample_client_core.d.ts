@@ -71,6 +71,13 @@ export interface CatalogItem {
     completed: boolean;
 }
 
+export interface CollectionSummary {
+    id: string;
+    title: string;
+    subtitle: string;
+    item_count: number;
+}
+
 export interface CoordinatorId {
     value: string;
 }
@@ -196,6 +203,7 @@ export interface ItemsDocumentTab {
     navigation: ItemsNavigationState;
     outstanding_effects: EffectId[];
     detail: ItemDetailStatus;
+    screen_entries?: ScreenEntryState[];
 }
 
 export interface ItemsModalEntry {
@@ -225,6 +233,7 @@ export interface ItemsState {
     active_detail_effect_id: EffectId | undefined;
     navigation: ItemsNavigationState;
     tabs: ItemsTabWorkspace;
+    screen_entries?: ScreenEntryState[];
     transition_gallery_requested?: boolean;
 }
 
@@ -281,6 +290,14 @@ export interface SampleState {
     loading: boolean;
     last_error: string | undefined;
     navigation: AppNavigationState;
+}
+
+export interface ScreenEntryState {
+    screen_id: ScreenId;
+    route: ItemsRoute;
+    status: ScreenLoadStatus;
+    active_effect_id: EffectId | undefined;
+    active_schedule?: EffectSchedule;
 }
 
 export interface ScreenId {
@@ -349,6 +366,18 @@ export interface SerializedTabWorkspaceTransition {
     effects: TabWorkspaceEffect[];
 }
 
+export interface SubDetail {
+    id: string;
+    title: string;
+    body: string;
+}
+
+export interface SubDetailSummary {
+    id: string;
+    title: string;
+    summary: string;
+}
+
 export interface TabId {
     value: string;
 }
@@ -387,17 +416,17 @@ export type GuardError = { kind: "denied"; reason: string } | { kind: "redirect_
 
 export type ItemDetailStatus = { kind: "idle" } | { kind: "loading"; item_id: string } | { kind: "loaded"; item: ItemDetail } | { kind: "error"; item_id: string; message: string };
 
-export type ItemsEffect = { kind: "fetch_list"; effect_id: EffectId; request: ApiRequest } | { kind: "fetch_detail"; effect_id: EffectId; item_id: string; request: ApiRequest };
+export type ItemsEffect = { kind: "fetch_list"; effect_id: EffectId; request: ApiRequest } | { kind: "fetch_detail"; effect_id: EffectId; item_id: string; request: ApiRequest } | { kind: "load_screen"; effect_id: EffectId; screen_id: ScreenId; route: ItemsRoute; request: ApiRequest; schedule: EffectSchedule };
 
 export type ItemsError = { kind: "empty_item_id" } | { kind: "invalid_config"; message: string } | { kind: "core"; source: CoreError } | { kind: "router"; source: RouterError } | { kind: "deep_link"; source: DeepLinkError };
 
-export type ItemsEvent = { kind: "load_list" } | { kind: "list_loaded"; items: ItemSummary[] } | { kind: "list_load_failed"; message: string } | { kind: "open_item"; item_id: string } | { kind: "load_detail"; item_id: string } | { kind: "detail_loaded"; item: ItemDetail } | { kind: "detail_load_failed"; item_id: string; message: string } | { kind: "navigate"; action: ItemsNavigationAction } | { kind: "back" } | { kind: "open_deep_link"; url: string } | { kind: "select_tab"; tab_id: TabId } | { kind: "close_tab"; tab_id: TabId } | { kind: "close_other_tabs"; tab_id: TabId } | { kind: "reorder_tab"; tab_id: TabId; to_index: number } | { kind: "select_next_tab" } | { kind: "select_previous_tab" } | { kind: "restore_tabs"; json: string } | { kind: "open_transition_gallery" };
+export type ItemsEvent = { kind: "load_list" } | { kind: "list_loaded"; items: ItemSummary[] } | { kind: "list_load_failed"; message: string } | { kind: "open_item"; item_id: string } | { kind: "load_detail"; item_id: string } | { kind: "detail_loaded"; item: ItemDetail } | { kind: "detail_load_failed"; item_id: string; message: string } | { kind: "navigate"; action: ItemsNavigationAction } | { kind: "back" } | { kind: "open_deep_link"; url: string } | { kind: "replace_deep_link"; url: string } | { kind: "select_tab"; tab_id: TabId } | { kind: "close_tab"; tab_id: TabId } | { kind: "close_other_tabs"; tab_id: TabId } | { kind: "reorder_tab"; tab_id: TabId; to_index: number } | { kind: "select_next_tab" } | { kind: "select_previous_tab" } | { kind: "restore_tabs"; json: string } | { kind: "open_transition_gallery" } | { kind: "open_collections" } | { kind: "open_collection"; collection_id: string } | { kind: "open_collection_item"; collection_id: string; item_id: string } | { kind: "open_collection_item_detail"; collection_id: string; item_id: string; detail_id: string } | { kind: "screen_loaded"; screen_id: ScreenId; content: ScreenContent } | { kind: "screen_empty"; screen_id: ScreenId } | { kind: "screen_load_failed"; screen_id: ScreenId; message: string } | { kind: "retry_screen"; screen_id: ScreenId };
 
 export type ItemsListStatus = { kind: "idle" } | { kind: "loading" } | { kind: "empty" } | { kind: "loaded"; items: ItemSummary[] } | { kind: "error"; message: string };
 
 export type ItemsNavigationAction = { kind: "push"; route: ItemsRoute } | { kind: "pop" } | { kind: "back" } | { kind: "pop_to_root" } | { kind: "present_modal"; route: ItemsRoute; presentation: ModalPresentation } | { kind: "dismiss_modal" } | { kind: "reset"; root: ItemsRoute };
 
-export type ItemsRoute = { kind: "list" } | { kind: "detail"; item_id: string };
+export type ItemsRoute = { kind: "list" } | { kind: "detail"; item_id: string } | { kind: "collections" } | { kind: "collection_items"; collection_id: string } | { kind: "collection_item_detail"; collection_id: string; item_id: string } | { kind: "collection_item_sub_detail"; collection_id: string; item_id: string; detail_id: string };
 
 export type ModalPresentation = { kind: "sheet" } | { kind: "full_screen" } | { kind: "configured_sheet"; detents: SheetDetent[]; interactive_dismiss: boolean } | { kind: "popover"; anchor_key: string; adaptive_fallback?: PopoverFallback } | { kind: "alert" };
 
@@ -416,6 +445,10 @@ export type SampleError = { kind: "invalid_config"; message: string } | { kind: 
 export type SampleEvent = { kind: "load_items" } | { kind: "items_loaded"; items: CatalogItem[] } | { kind: "select_item"; item_id: string } | { kind: "navigate"; action: AppNavigationAction } | { kind: "open_deep_link"; url: string } | { kind: "fail_with"; message: string };
 
 export type SampleRoute = { kind: "home" } | { kind: "item_detail"; item_id: string } | { kind: "settings" } | { kind: "help_modal" };
+
+export type ScreenContent = { kind: "collections"; collections: CollectionSummary[] } | { kind: "collection_items"; collection_id: string; title: string; items: ItemSummary[] } | { kind: "collection_item_detail"; collection_id: string; item: ItemDetail; sub_details: SubDetailSummary[] } | { kind: "collection_item_sub_detail"; collection_id: string; item_id: string; detail: SubDetail };
+
+export type ScreenLoadStatus = { kind: "idle" } | { kind: "loading" } | { kind: "empty" } | { kind: "loaded"; content: ScreenContent } | { kind: "error"; message: string };
 
 export type SerializedNavigationEvent = { kind: "push"; route: SerializedRoute } | { kind: "back" } | { kind: "pop" } | { kind: "pop_to_root" } | { kind: "pop_to_depth"; depth: number } | { kind: "replace"; route: SerializedRoute } | { kind: "reset"; root: SerializedRoute } | { kind: "replace_stack"; routes: SerializedRoute[] } | { kind: "present_modal"; route: SerializedRoute; presentation?: ModalPresentation } | { kind: "dismiss_modal" } | { kind: "dismiss_all_modals" } | { kind: "switch_tab"; tab_id: TabId };
 
@@ -485,6 +518,8 @@ export class SampleApp {
     submitApiResponse(effect_id: EffectId, response: ApiResponse): AppDispatchOutcome;
     submitEffectResult(effect_id: EffectId, event: SampleEvent): AppDispatchOutcome;
 }
+
+export function bundledHierarchyResponse(request: ApiRequest): ApiResponse;
 
 export function reconstructedStackRoutes(stack: SerializedReconstructedStack): any;
 

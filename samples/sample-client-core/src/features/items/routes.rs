@@ -12,7 +12,34 @@ use super::state::ItemsError;
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub enum ItemsRoute {
     List,
-    Detail { item_id: String },
+    Detail {
+        item_id: String,
+    },
+    Collections,
+    CollectionItems {
+        collection_id: String,
+    },
+    CollectionItemDetail {
+        collection_id: String,
+        item_id: String,
+    },
+    CollectionItemSubDetail {
+        collection_id: String,
+        item_id: String,
+        detail_id: String,
+    },
+}
+
+impl ItemsRoute {
+    pub fn is_hierarchical(&self) -> bool {
+        matches!(
+            self,
+            Self::Collections
+                | Self::CollectionItems { .. }
+                | Self::CollectionItemDetail { .. }
+                | Self::CollectionItemSubDetail { .. }
+        )
+    }
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
@@ -58,6 +85,24 @@ pub enum ItemsNavigationAction {
 }
 
 impl Route for ItemsRoute {
+    fn parent_route(&self) -> Option<Self> {
+        match self {
+            Self::CollectionItemSubDetail {
+                collection_id,
+                item_id,
+                ..
+            } => Some(Self::CollectionItemDetail {
+                collection_id: collection_id.clone(),
+                item_id: item_id.clone(),
+            }),
+            Self::CollectionItemDetail { collection_id, .. } => Some(Self::CollectionItems {
+                collection_id: collection_id.clone(),
+            }),
+            Self::CollectionItems { .. } => Some(Self::Collections),
+            Self::Collections | Self::List | Self::Detail { .. } => None,
+        }
+    }
+
     fn to_serialized(&self) -> SerializedRoute {
         match self {
             Self::List => SerializedRoute {
@@ -70,6 +115,29 @@ impl Route for ItemsRoute {
                     key: "id".to_owned(),
                     value: item_id.clone(),
                 }],
+            },
+            Self::Collections => SerializedRoute {
+                path: "/collections".to_owned(),
+                params: Vec::new(),
+            },
+            Self::CollectionItems { collection_id } => SerializedRoute {
+                path: format!("/collections/{collection_id}"),
+                params: Vec::new(),
+            },
+            Self::CollectionItemDetail {
+                collection_id,
+                item_id,
+            } => SerializedRoute {
+                path: format!("/collections/{collection_id}/items/{item_id}"),
+                params: Vec::new(),
+            },
+            Self::CollectionItemSubDetail {
+                collection_id,
+                item_id,
+                detail_id,
+            } => SerializedRoute {
+                path: format!("/collections/{collection_id}/items/{item_id}/details/{detail_id}"),
+                params: Vec::new(),
             },
         }
     }
@@ -93,9 +161,49 @@ impl Route for ItemsRoute {
                     item_id: item_id.to_owned(),
                 })
             }
-            _ => Err(RouterError::UnknownRoute {
-                path: serialized.path.clone(),
-            }),
+            _ => {
+                let segments: Vec<&str> =
+                    serialized.path.trim_start_matches('/').split('/').collect();
+                if segments.iter().any(|segment| segment.trim().is_empty()) {
+                    return Err(RouterError::RouteDeserializationFailed {
+                        message: "hierarchical route segments must not be empty".to_owned(),
+                    });
+                }
+                let deserialization_failed =
+                    |message: &str| RouterError::RouteDeserializationFailed {
+                        message: message.to_owned(),
+                    };
+                match segments.as_slice() {
+                    ["collections"] => Ok(Self::Collections),
+                    ["collections", collection_id] => Ok(Self::CollectionItems {
+                        collection_id: (*collection_id).to_owned(),
+                    }),
+                    ["collections", collection_id, "items", item_id] => {
+                        Ok(Self::CollectionItemDetail {
+                            collection_id: (*collection_id).to_owned(),
+                            item_id: (*item_id).to_owned(),
+                        })
+                    }
+                    [
+                        "collections",
+                        collection_id,
+                        "items",
+                        item_id,
+                        "details",
+                        detail_id,
+                    ] => Ok(Self::CollectionItemSubDetail {
+                        collection_id: (*collection_id).to_owned(),
+                        item_id: (*item_id).to_owned(),
+                        detail_id: (*detail_id).to_owned(),
+                    }),
+                    ["collections", ..] => Err(deserialization_failed(
+                        "unexpected hierarchical route segment count",
+                    )),
+                    _ => Err(RouterError::UnknownRoute {
+                        path: serialized.path.clone(),
+                    }),
+                }
+            }
         }
     }
 }

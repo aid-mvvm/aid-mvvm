@@ -1,4 +1,4 @@
-use aid_mvvm_core::{ApiResponse, EffectId, Observer, ObserverId, Snapshot};
+use aid_mvvm_core::{ApiRequest, ApiResponse, EffectId, Observer, ObserverId, Snapshot};
 use aid_mvvm_router::ResolvedNavigationTransition;
 use js_sys::{Function, Object, Reflect};
 use serde::Serialize;
@@ -41,6 +41,15 @@ pub fn reconstructed_stack_routes(
         .map(|entry| entry.route.clone())
         .collect();
     serde_wasm_bindgen::to_value(&routes).map_err(|err| invalid_argument(err.to_string()))
+}
+
+#[wasm_bindgen(js_name = bundledHierarchyResponse)]
+pub fn bundled_hierarchy_response(
+    request: tsify::Ts<ApiRequest>,
+) -> Result<tsify::Ts<ApiResponse>, JsValue> {
+    let request = from_ts(request)?;
+    let response = crate::bundled_hierarchy_response(&request);
+    to_ts(&response)
 }
 
 fn invalid_argument(message: String) -> JsValue {

@@ -22,6 +22,8 @@ pub struct ItemsDocumentTab {
     pub navigation: ItemsNavigationState,
     pub outstanding_effects: Vec<EffectId>,
     pub detail: ItemDetailStatus,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub screen_entries: Vec<super::state::ScreenEntryState>,
 }
 
 #[cfg_attr(not(target_arch = "wasm32"), derive(uniffi::Record))]
@@ -43,6 +45,7 @@ impl ItemsDocumentTab {
             navigation,
             outstanding_effects: Vec::new(),
             detail: ItemDetailStatus::Idle,
+            screen_entries: Vec::new(),
         }
     }
 }
@@ -151,6 +154,12 @@ pub fn from_router_workspace(
                 ),
                 outstanding_effects: tab.outstanding_effects,
                 detail,
+                screen_entries: previous
+                    .tabs
+                    .iter()
+                    .find(|prev| prev.id == tab.id)
+                    .map(|prev| prev.screen_entries.clone())
+                    .unwrap_or_default(),
             }
         })
         .collect();
@@ -209,9 +218,56 @@ pub fn sync_active_detail(state: &mut ItemsState) {
     }
 }
 
+pub fn sync_active_screen_entries(state: &mut ItemsState) {
+    if let Some(active) = state.tabs.active() {
+        state.screen_entries = active.screen_entries.clone();
+    } else {
+        state.screen_entries = Vec::new();
+    }
+}
+
 pub fn sync_active_tab(state: &mut ItemsState) {
     sync_active_navigation(state);
     sync_active_detail(state);
+    sync_active_screen_entries(state);
+}
+
+pub fn hierarchy_tab_id(route: &ItemsRoute) -> Result<TabId, ItemsError> {
+    let value = match route {
+        ItemsRoute::Collections => "collections".to_owned(),
+        ItemsRoute::CollectionItems { collection_id } => {
+            format!("collections-{collection_id}")
+        }
+        ItemsRoute::CollectionItemDetail {
+            collection_id,
+            item_id,
+        } => format!("collections-{collection_id}-{item_id}"),
+        ItemsRoute::CollectionItemSubDetail {
+            collection_id,
+            item_id,
+            detail_id,
+        } => format!("collections-{collection_id}-{item_id}-{detail_id}"),
+        _ => return Err(ItemsError::EmptyItemId),
+    };
+    Ok(TabId::new(value)?)
+}
+
+pub fn find_route_tab_index(workspace: &ItemsTabWorkspace, route: &ItemsRoute) -> Option<usize> {
+    workspace
+        .tabs
+        .iter()
+        .position(|tab| tab.navigation.current_route == *route)
+}
+
+pub fn title_for_route(route: &ItemsRoute) -> String {
+    match route {
+        ItemsRoute::Collections => "Collections".to_owned(),
+        ItemsRoute::CollectionItems { collection_id } => collection_id.clone(),
+        ItemsRoute::CollectionItemDetail { item_id, .. } => item_id.clone(),
+        ItemsRoute::CollectionItemSubDetail { detail_id, .. } => detail_id.clone(),
+        ItemsRoute::List => "Items".to_owned(),
+        ItemsRoute::Detail { item_id } => item_id.clone(),
+    }
 }
 
 pub fn apply_workspace_event(
